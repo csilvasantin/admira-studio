@@ -756,6 +756,7 @@
   <script src="/assets/stock-playlist-progress.js?v=17.10.2026.r6.2255"></script>
   <script src="/assets/stock-playlist-data.js?v=17.10.2026.r6.2255"></script>
   <script type="module">
+    import * as tagLanguage from '/assets/stock-tag-language.mjs';
   import {normalizeMusic,isMusic,hasMusicCards,matchesMusicType,cardHtml,bindMusicCards} from "/assets/music/cards.mjs?v=14.10.2026.r22.1928";
   import {isXpace, blendFor, xpacePoster} from "/assets/xpaces/catalog.mjs";
   import {isFurniture3D} from "/assets/furniture/catalog.mjs";
@@ -826,7 +827,8 @@
     }
     // Suno es un motor oculto (norma de Carlos): en pantalla se ve como Admira Studio Music; los datos no cambian.
     const verMotor = m => /suno/i.test(String(m || '')) ? 'Admira Studio Music' : String(m || '');
-    const verTag = t => /^suno/i.test(String(t)) ? 'pixeria-music' : String(t);
+    document.addEventListener('stock:tag-labels',()=>{applyFilters();renderActiveTagBanner(); const editor=document.querySelector('.stock-tags-editor[data-edit-id]'); const item=editor && allItems.find(it=>String(it.id)===editor.dataset.editId); if(item)editor.outerHTML=renderTagsEditorHtml(item.id,item.tags);});
+    const verTag = t => /^suno/i.test(String(t)) ? 'pixeria-music' : tagLanguage.label(String(t));
     let currentView = []; // lista filtrada+ordenada actual (para navegar el lightbox)
     const language = document.documentElement.lang === 'en' ? 'en' : 'es';
     let navigationStorage;
@@ -876,7 +878,7 @@
       catch { return iso; }
     }
     function isFurni(it) {
-      const tags = Array.isArray(it.tags) ? it.tags.map(t => String(t).toLowerCase()) : [];
+      const tags = Array.isArray(it.tags) ? tagLanguage.aliases(it.tags) : [];
       return it.type === 'furni'
         || it.stockType === 'furni'
         || it.kind === 'furni'
@@ -1152,20 +1154,17 @@
     import('/assets/etiquetas-funcionales.mjs?v=20261024-1').then(m => { window.EtiquetasFuncionales = m; try { applyFilters(); } catch (_) {} }).catch(() => {});
     function renderTagsHtml(tags, id) {
       const safeId = String(id || '').replace(/[^A-Za-z0-9-]/g, '');
-      const chips = (Array.isArray(tags) ? tags : []).map(t => {
+      const chips = tagLanguage.visible(tags).map(t => {
         const safe = verTag(t).replace(/</g, '&lt;');
         const fx = tagFx(t);
         return `<button type="button" class="stock-tag${fx.cls}" draggable="true" data-drag-tag="${escAttr(t)}" data-tag="${escAttr(t)}" title="${fx.pre}Arrastra para copiar #${escAttr(verTag(t))} a otro contenido · Clic: filtrar · Doble-clic: renombrar">#${safe}</button>`;
       }).join('');
-      const dragAll = chips ? `<button type="button" class="stock-tags-drag" draggable="true" data-act="drag-tags" data-id="${safeId}" title="Arrastra para copiar todas las etiquetas a otro contenido">⇄ tags</button>` : '';
-      // "+ más": añade metatags propias para agrupar (a la derecha de las auto-tags).
-      // Se muestra SIEMPRE, incluso sin etiquetas, para poder agrupar cualquier asset.
-      const more = `<button type="button" class="stock-tag-more" data-act="add-tag-list" data-id="${safeId}" title="Añadir etiquetas propias para agrupar (varias separadas por comas)">+ más</button>`;
-      return `<div class="stock-tags">${chips}${dragAll}${more}</div>`;
+      const more = `<button type="button" class="stock-tag-more" draggable="true" data-act="add-tag-list" data-id="${safeId}" title="Add tags">+ Tags</button>`;
+      return `<div class="stock-tags">${chips}${more}</div>`;
     }
     function renderTagsEditorHtml(id, tags) {
       const safeId = String(id || '').replace(/[^A-Za-z0-9-]/g, '');
-      const chips = (Array.isArray(tags) ? tags : []).map(t => {
+      const chips = tagLanguage.visible(tags).map(t => {
         const safe = verTag(t).replace(/</g, '&lt;');
         return `<span class="stock-tag-edit"><button type="button" class="stock-tag${tagFx(t).cls}" data-tag="${escAttr(t)}" title="${tagFx(t).pre}Filtrar por #${escAttr(verTag(t))}">#${safe}</button><button type="button" class="stock-tag-x" data-act="remove-tag" data-tag="${escAttr(t)}" title="Quitar etiqueta" aria-label="Quitar #${escAttr(verTag(t))}">✕</button></span>`;
       }).join('');
@@ -1176,6 +1175,9 @@
     }
     async function saveTags(id, tags, opts) {
       try {
+        const previous = allItems.find(item=>item.id===id)?.tags || [];
+        await tagLanguage.prepare(tags.filter(t=>!previous.includes(t)));
+        tags = tagLanguage.unique(tags);
         const r = await fetch(`${STOCK_BASE}/stock/${encodeURIComponent(id)}/tags`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1234,7 +1236,7 @@
       const input = document.createElement('input');
       input.type = 'text';
       input.className = 'stock-tag-rename';
-      input.value = oldTag;
+      input.value = verTag(oldTag);
       input.size = Math.max(4, oldTag.length + 1);
       input.setAttribute('aria-label', 'Renombrar etiqueta ' + oldTag);
       tagBtn.replaceWith(input);
@@ -1417,7 +1419,7 @@
       const ls = (tags || []).map(t => String(t).toLowerCase()).filter(Boolean);
       if (!ls.length) return [];
       return (typeof allItems !== 'undefined' ? allItems : []).filter(it => {
-        const its = Array.isArray(it.tags) ? it.tags.map(t => String(t).toLowerCase()) : [];
+        const its = Array.isArray(it.tags) ? tagLanguage.aliases(it.tags) : [];
         return mode === 'and' ? ls.every(x => its.includes(x)) : ls.some(x => its.includes(x));
       });
     }
@@ -1432,7 +1434,7 @@
       }
       const matching = matchItemsByTags(filters.tags, filters.tagMode);
       const joiner = filters.tagMode === 'and' ? ' Y ' : ' O ';
-      const chips = filters.tags.map(t => `<button type="button" class="stock-tagf" data-tagf="${escAttr(t)}" title="Quitar #${escAttr(verTag(t))}">#${String(t).replace(/</g, '&lt;')} ✕</button>`).join(`<span class="stock-tagf-join">${joiner}</span>`);
+      const chips = filters.tags.map(t => `<button type="button" class="stock-tagf" data-tagf="${escAttr(t)}" title="Quitar #${escAttr(verTag(t))}">#${escAttr(verTag(t))} ✕</button>`).join(`<span class="stock-tagf-join">${joiner}</span>`);
       const modeBtn = filters.tags.length >= 2 ? `<button type="button" class="stock-tagmode" title="Alternar Y (todas) / O (cualquiera)">${filters.tagMode === 'and' ? 'Y · todas' : 'O · cualquiera'}</button>` : '';
       const critName = filters.tags.join(filters.tagMode === 'and' ? ' + ' : ' / ');
       banner.innerHTML = `<span class="stock-tagf-wrap">Filtrando: ${chips} ${modeBtn}</span><button type="button" class="stock-tag-playlist" title="Crear playlist con los ${matching.length} assets del criterio">🎵 Playlist (${matching.length})</button><button type="button" class="stock-tag-clear">✕ limpiar</button>`;
@@ -1605,13 +1607,13 @@
         if (!matchesType(it, filters.type)) return false;
         if (filters.motor && verMotor(it.motor) !== verMotor(filters.motor)) return false;
         if (filters.tags && filters.tags.length) {
-          const tags=Array.isArray(it.tags)?it.tags.map(t=>String(t).toLowerCase()):[];
+          const tags=tagLanguage.aliases(it.tags);
           const ok = filters.tagMode === 'and'
             ? filters.tags.every(ft => tags.includes(ft))
             : filters.tags.some(ft => tags.includes(ft));
           if (!ok) return false;
         }
-        if (filters.q && !window.AdmiraStockSearch.matches(it,filters.q)) return false;
+        if (filters.q && !window.AdmiraStockSearch.matches({...it,tags:tagLanguage.aliases(it.tags)},filters.q)) return false;
         return true;
       });
       const rawSorted = sortItems(items, sortMode);
@@ -1908,12 +1910,12 @@
       let nextTags = Array.isArray(it.tags) ? it.tags.slice() : [];
       if (removeBtn) {
         const t = removeBtn.dataset.tag;
-        nextTags = nextTags.filter(x => x !== t);
+        nextTags = nextTags.filter(x => tagLanguage.identity(x) !== tagLanguage.identity(t));
       } else {
-        const fresh = (prompt('Añadir etiqueta (1-2 palabras):') || '').trim().toLowerCase();
+        const [fresh] = await tagLanguage.askTags(false);
         if (!fresh) return;
         if (nextTags.includes(fresh)) { return; }
-        if (nextTags.length >= 12) { alert('Máximo 12 etiquetas por asset.'); return; }
+        if (tagLanguage.unique([...nextTags,fresh]).length > 12) { alert('Máximo 12 etiquetas por asset.'); return; }
         nextTags.push(fresh);
       }
       const saved = await saveTags(it.id, nextTags);
@@ -1985,8 +1987,6 @@
     bindMusicCards(lightboxInner,id=>allItems.find(it=>it.id===id),{onFormat:(id,format)=>musicFormats.set(id,format)});
     grid.addEventListener('click', async e => {
       if(e.target.closest('[data-music-action]'))return;
-      const dragTagsBtn = e.target.closest('[data-act="drag-tags"]');
-      if (dragTagsBtn) { e.preventDefault(); e.stopPropagation(); return; }
       // "+ más": añadir metatags propias a este asset desde la lista (agrupar sin abrir
       // el detalle). Acepta varias etiquetas separadas por comas. Reusa saveTags.
       const moreBtn = e.target.closest('[data-act="add-tag-list"]');
@@ -1995,13 +1995,11 @@
         const sid = moreBtn.dataset.id;
         const it = allItems.find(x => String(x.id || '').replace(/[^A-Za-z0-9-]/g, '') === sid);
         if (!it) return;
-        const raw = prompt('Añadir etiquetas para agrupar (varias separadas por comas):');
-        if (raw == null) return;
-        const fresh = raw.split(',').map(s => s.trim().toLowerCase().replace(/^#+/, '')).filter(Boolean);
+        const fresh = await tagLanguage.askTags();
         if (!fresh.length) return;
         const next = Array.isArray(it.tags) ? it.tags.slice() : [];
         for (const t of fresh) if (!next.includes(t)) next.push(t);
-        if (next.length > 12) { alert('Máximo 12 etiquetas por asset (auto + propias). Quita alguna antes.'); }
+        if (tagLanguage.unique(next).length > 12) { alert('Máximo 12 etiquetas por asset (auto + propias). Quita alguna antes.'); }
         const saved = await saveTags(it.id, next);
         if (saved) { it.tags = saved; applyFilters(); }
         return;
@@ -2027,7 +2025,7 @@
         e.preventDefault();
         e.stopPropagation();
         if (tagBtn.dataset.editing === '1') return;
-        const t = (tagBtn.dataset.tag || '').toLowerCase();
+        const t = tagLanguage.identity(tagBtn.dataset.tag || '');
         clearTimeout(window.__tagClickTimer);
         window.__tagClickTimer = setTimeout(() => {
           const i = filters.tags.indexOf(t);   // toggle dentro del conjunto activo
@@ -2120,7 +2118,7 @@
     }
     grid.addEventListener('dragstart', e => {
       const one = e.target.closest('[data-drag-tag]');
-      const all = e.target.closest('[data-act="drag-tags"]');
+      const all = e.target.closest('[data-act="add-tag-list"]');
       if (!one && !all) return;
       const card = e.target.closest('.stock-card');
       const source = card && allItems.find(it => String(it.id) === card.dataset.id);
@@ -3211,7 +3209,7 @@
       }
       function aggregate() {
         const m = new Map();
-        (typeof allItems !== 'undefined' ? allItems : []).forEach(it => { if (!Array.isArray(it.tags)) return; it.tags.forEach(t => { const key = String(t).toLowerCase(); const e = m.get(key) || { tag: String(t), count: 0 }; e.count++; m.set(key, e); }); });
+        (typeof allItems !== 'undefined' ? allItems : []).forEach(it => { if (!Array.isArray(it.tags)) return; tagLanguage.unique(it.tags).forEach(t => { const key = tagLanguage.identity(t); const e = m.get(key) || { tag: String(t), count: 0 }; e.count++; m.set(key, e); }); });
         return [...m.values()].sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
       }
       function similar(a, b) {
@@ -3243,7 +3241,7 @@
         }
         const ql = q.toLowerCase(), rows = list.filter(e => !ql || e.tag.toLowerCase().includes(ql));
         if (lst) lst.innerHTML = rows.length ? rows.map(e =>
-          '<div class="tm-row"><button type="button" class="tm-name" data-tm="filter" data-tag="' + escAttr(e.tag) + '" title="Filtrar por #' + escAttr(e.tag) + '">#' + escAttr(e.tag) + '</button><span class="tm-count">' + e.count + '</span><button type="button" class="pl-mini" data-tm="rename" data-tag="' + escAttr(e.tag) + '">renombrar</button><button type="button" class="pl-mini danger" data-tm="del" data-tag="' + escAttr(e.tag) + '">borrar</button></div>'
+          '<div class="tm-row"><button type="button" class="tm-name" data-tm="filter" data-tag="' + escAttr(e.tag) + '" title="Filtrar por #' + escAttr(e.tag) + '">#' + escAttr(verTag(e.tag)) + '</button><span class="tm-count">' + e.count + '</span><button type="button" class="pl-mini" data-tm="rename" data-tag="' + escAttr(e.tag) + '">renombrar</button><button type="button" class="pl-mini danger" data-tm="del" data-tag="' + escAttr(e.tag) + '">borrar</button></div>'
         ).join('') : '<div class="pl-empty">Sin etiquetas que coincidan.</div>';
       }
       async function merge(canon, members) {
@@ -3293,7 +3291,7 @@
       let projects = [], screens = [], tsel = new Set(), live = {}, assigning = false;
       const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       const isActive = () => filters.type === 'catalogo';
-      const tagsLc = it => Array.isArray(it && it.tags) ? it.tags.map(t => String(t).toLowerCase()) : [];
+      const tagsLc = it => Array.isArray(it && it.tags) ? tagLanguage.aliases(it.tags) : [];
       const metaCat=it=>{const m=it?.catalogo||it?.meta?.catalogo;return m&&typeof m==='object'?m:null;};
       const catIdOf = it => { const m = metaCat(it); if (m && m.id) return String(m.id); return tagsLc(it).find(t => CAT_ID_RE.test(t)) || ''; };
       const fmtDay = d => { if (!d) return ''; const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d)); return m ? `${m[3]}/${m[2]}/${m[1]}` : String(d); };
