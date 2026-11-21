@@ -68,14 +68,14 @@
         </fieldset>
 
         <label class="field" for="subtitleLanguage">SUBTÍTULOS / SUBTITLES
-          <select id="subtitleLanguage" aria-describedby="processingHelp">
+          <select id="subtitleLanguage">
             <option value="none">Sin subtítulos</option>
             <option value="es">Castellano</option>
             <option value="en">English</option>
           </select>
         </label>
         <label class="field" for="targetFormat">FORMATOS
-          <select id="targetFormat" aria-describedby="formatHelp processingHelp">
+          <select id="targetFormat" aria-describedby="formatHelp">
             <option value="original">Conservar formato original</option>
             <option value="vertical">Vertical · 9:16</option>
             <option value="horizontal">Horizontal · 16:9</option>
@@ -84,9 +84,14 @@
           </select>
           <small id="formatHelp"></small>
         </label>
-        <p class="processing-help" id="processingHelp">Conserva el original y su voz. La copia se ajusta sin recortar la imagen, con fondo desenfocado. Máximo 3 minutos; mantén Stock abierto. Revisa los subtítulos automáticos antes de usarlos.</p>
 
         </div>
+        <button class="import-button" id="importButton" type="submit" disabled>
+          <span class="pulse" aria-hidden="true"></span>
+          IMPORTAR EN ADMIRA STUDIO
+          <b aria-hidden="true">↗</b>
+        </button>
+
         <label class="field" for="priority">Prioridad de emisión
           <select id="priority">
             <option value="2">2 · Normal</option>
@@ -105,12 +110,6 @@
       <div class="route" aria-label="Flujo de importación">
         <span>Enlace</span><b>→</b><span>Importador</span><b>→</b><span>Stock</span>
       </div>
-
-      <button class="import-button" id="importButton" type="submit" disabled>
-        <span class="pulse" aria-hidden="true"></span>
-        IMPORTAR EN ADMIRA STUDIO
-        <b aria-hidden="true">↗</b>
-      </button>
 
       <label class="auto-row">
         <input id="autostart" type="checkbox" checked>
