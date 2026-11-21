@@ -93,13 +93,11 @@ legend, .field { color: #73a487; font-size: 9px; font-weight: 700; letter-spacin
 .field { display: grid; gap: 6px; }
 .field textarea, .field input, .field select { width: 100%; border: 1px solid rgba(106,152,123,.25); border-radius: 9px; background: rgba(0,8,4,.75); color: #e6ffef; padding: 10px; font: inherit; font-size: 12px; line-height: 1.45; resize: vertical; }
 .field textarea:focus, .field input:focus, .field select:focus { border-color: var(--green); box-shadow: 0 0 0 2px rgba(0,255,104,.08); }
-.processing-help { margin: 0; color: #8ab49a; font-size: 11px; line-height: 1.5; }
 .field select:disabled { opacity: .5; }
 .field textarea::placeholder, .field input::placeholder { color: #476050; }
 
 .auto-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px; border: 1px solid rgba(106,152,123,.18); border-radius: 9px; background: rgba(4,18,12,.48); cursor: pointer; }
 .auto-row input { accent-color: var(--green); }
-.import-button + .auto-row { margin-top: 10px; }
 .auto-row span { display: grid; gap: 3px; }
 .auto-row b { color: #caffda; font-size: 10px; }
 .auto-row small { color: #668171; font-size: 9px; line-height: 1.35; }

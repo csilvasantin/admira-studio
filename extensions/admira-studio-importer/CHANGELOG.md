@@ -1,5 +1,9 @@
 # Novedades de AdmiraStudioImporter
 
+## 1.0.9 · Botón de importación bajo Formatos
+
+El botón Importar en Admira Studio ocupa el lugar del texto de ayuda, justo después de los formatos.
+
 ## 1.0.8 · Prioridad de emisión
 
 Al importar se puede elegir una pantalla y añadir la pieza a la cola, darle paso inmediato o emitirla como aviso exclusivo. Por defecto se guarda en Stock.
