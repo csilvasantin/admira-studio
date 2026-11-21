@@ -3067,7 +3067,10 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
   // Se separan con comas (así una etiqueta puede llevar espacios) o, sin comas, con espacios; «#» siempre separa.
   function parseEtiquetas(texto) {
     const t = String(texto == null ? '' : texto).replace(/[\n;]+/g, ',');
-    const partes = (t.includes(',') ? t.split(',') : t.split(/\s+/)).flatMap(p => p.split('#'));
+    // A title occupies the rest of its hashtag, including spaces.
+    const partes = /#(?:t[ií]tulo|title)[:=]/i.test(t)
+      ? t.split(/[,#]/).flatMap(part => /^(?:t[ií]tulo|title)[:=]/i.test(part.trim()) ? [part] : part.trim().split(/\s+/))
+      : (t.includes(',') ? t.split(',') : t.split(/\s+/)).flatMap(p => p.split('#'));
     const out = [];
     for (const p of partes) {
       const e = p.trim().replace(/^[#·.\s]+|[#·.\s]+$/g, '').slice(0, 80);
