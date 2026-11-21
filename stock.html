@@ -563,7 +563,7 @@
       <div class="field"><label for="import-url">URL <small style="color:var(--muted);font-weight:400;letter-spacing:0;text-transform:none">(una o varias, una por línea)</small></label><textarea id="import-url" rows="2" autocomplete="off" spellcheck="false" placeholder="https://www.youtube.com/watch?v=…&#10;https://t.me/canal/123"></textarea></div>
       <div class="field">
         <label for="import-comment">Comentarios <small style="color:var(--muted);font-weight:400;letter-spacing:0;text-transform:none">(opcional · indexable por búsqueda en Stock)</small></label>
-        <textarea id="import-comment" rows="2" autocomplete="off" placeholder="Notas, etiquetas, contexto… (luego se puede buscar)"></textarea>
+        <textarea id="import-comment" rows="2" autocomplete="off" placeholder="#titulo: Sesión de los 80 #title: Eighties Session"></textarea>
       </div>
       <div class="field">
         <label>Formato</label>
@@ -746,6 +746,7 @@
 
   <script defer src="/matrix-rain.js?v=17.10.2026.r6.2255"></script>
   <script src="app.js?v=admira-studio-importer-20261024-2"></script>
+  <script src="/assets/content-title.js"></script>
   <script src="assets/stock-search.js?v=17.10.2026.r6.2255"></script>
   <link rel="stylesheet" href="/assets/stock-sync-creative.css?v=17.10.2026.r6.2255">
   <script src="/assets/stock-sync-core.js?v=17.10.2026.r6.2255"></script>
@@ -1339,7 +1340,7 @@
       const idAttr = String(it.id || '').replace(/[^A-Za-z0-9-]/g, '');
       const assetUrl = escAttr(it.url || '');
       const typeLabel = displayType(it);
-      const titleRaw = (it.title || '').trim();
+      const titleRaw = AdmiraContentTitle(it, 'es');
       const titleInline = titleRaw
         ? `<span class="stock-title-inline" title="${escAttr(titleRaw)}">${titleRaw.replace(/</g,'&lt;').slice(0, 90)}${titleRaw.length > 90 ? '…' : ''}</span>`
         : '';
@@ -1752,7 +1753,7 @@
       lightboxInner.innerHTML = media;
       // Cápsula desde URL: el tramo del b-roll y el crédito llevan a la fuente (assets/capsula-fuente-interactiva.js).
       try { window.AdmiraCapsulaFuente?.attach(lightboxInner.querySelector('video'), it); } catch (_) {}
-      const titleRaw = (it.title || '').trim();
+      const titleRaw = AdmiraContentTitle(it, 'es');
       const titleBlock = titleRaw ? `<p class="stock-title">${titleRaw.replace(/</g,'&lt;')}</p>` : '';
       const commentRaw = (it.comment || '').trim();
       const commentSafe = commentRaw.replace(/</g, '&lt;');
@@ -2564,7 +2565,7 @@
       const snap = it => ({
         kind: kindOf(it),
         src: it.url,
-        title: it.title || it.prompt || '',
+        title: AdmiraContentTitle(it) || it.prompt || '',
         mime: it.mime || null,
         label: labelOf(it),
         assetId: it.id || '',
@@ -3087,13 +3088,13 @@
         }).join('');
       }
 
-      function addItem(it) { if (it && !draft.items.some(x => x.id === it.id)) { draft.items.push({ id: it.id, type: displayType(it), url: it.url, title: it.title || it.prompt || it.id, mime: it.mime || null }); renderItems(); renderPick(); } }
+      function addItem(it) { if (it && !draft.items.some(x => x.id === it.id)) { draft.items.push({ id: it.id, type: displayType(it), url: it.url, title: AdmiraContentTitle(it) || it.prompt || it.id, mime: it.mime || null }); renderItems(); renderPick(); } }
       function removeItem(id) { draft.items = draft.items.filter(x => x.id !== id); renderItems(); renderPick(); }
 
       // Assets vivos que cumplen un criterio de etiquetas (para playlists
       // inteligentes). Se recalcula desde allItems → recoge lo recién publicado.
       function liveItemsForCriterion(tags, mode) {
-        return matchItemsByTags(tags, mode).map(it => ({ id: it.id, type: displayType(it), url: it.url, title: it.title || it.prompt || it.id, mime: it.mime || null }));
+        return matchItemsByTags(tags, mode).map(it => ({ id: it.id, type: displayType(it), url: it.url, title: AdmiraContentTitle(it) || it.prompt || it.id, mime: it.mime || null }));
       }
       // Aviso "playlist inteligente" en el builder + botón para convertirla en fija.
       function renderSmartNote() {
@@ -3132,7 +3133,7 @@
         if (opts && Array.isArray(opts.tags) && opts.tags.length) crit = { tags: opts.tags.slice(), mode: opts.tagMode || 'or' };
         else if (opts && opts.tag) crit = { tags: [String(opts.tag)], mode: 'or' };
         if (crit) { draft.criterionTags = crit.tags; draft.criterionMode = crit.mode; seedItems = liveItemsForCriterion(crit.tags, crit.mode); }
-        if (seedItems && seedItems.length) seedItems.forEach(it => { if (!draft.items.some(x => x.id === it.id)) draft.items.push({ id: it.id, type: displayType(it), url: it.url, title: it.title || it.prompt || it.id, mime: it.mime || null }); });
+        if (seedItems && seedItems.length) seedItems.forEach(it => { if (!draft.items.some(x => x.id === it.id)) draft.items.push({ id: it.id, type: displayType(it), url: it.url, title: AdmiraContentTitle(it) || it.prompt || it.id, mime: it.mime || null }); });
         $('plName').value = '';
         // Nombre sugerido (p.ej. al crear la playlist desde un filtro de etiqueta).
         if (opts && opts.name) { draft.name = String(opts.name); $('plName').value = draft.name; }
@@ -3551,7 +3552,7 @@
         const m = metaCat(it) || {};
         const pg = pagina(it);
         const tags = Array.from(new Set(tagsLc(it).concat(['catalogo', c.id]))).slice(0, 32);
-        return { id: it.id, stockId: it.id, title: it.title || it.id, sub: [m.cliente || c.cliente, isFinite(pg) ? `${T.pagina} ${pg}` : ''].filter(Boolean).join(' · ').slice(0, 300),
+        return { id: it.id, stockId: it.id, title: AdmiraContentTitle(it) || it.id, sub: [m.cliente || c.cliente, isFinite(pg) ? `${T.pagina} ${pg}` : ''].filter(Boolean).join(' · ').slice(0, 300),
           lane: 'publicidad', seconds: SLOT_SECONDS, asset: it.url, assetType: it.type === 'image' ? 'image' : 'video', tags };
       }
       async function assign() {
