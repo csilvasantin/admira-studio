@@ -109,7 +109,8 @@
     <section>
       <h2 id="vc-step2"></h2>
       <label id="vc-script-label" for="vc-text">Guion</label>
-      <textarea id="vc-text" maxlength="5000"></textarea>
+      <textarea id="vc-text" maxlength="5000" aria-describedby="vc-dictation-help"></textarea>
+      <small id="vc-dictation-help"></small>
       <div class="vc-row"><button class="pill" type="button" id="vc-dictate"></button>
         <label><select id="vc-voice-lang"><option value="es">ES</option><option value="en">EN</option></select></label></div>
       <details id="vc-offer">
@@ -132,7 +133,7 @@
       <p id="vc-status" role="status" aria-live="polite"></p>
     </section>
   </main>
-  <script type="module" src="/assets/vozcontenido-page.mjs?v=20261121-1"></script>
+  <script type="module" src="/assets/vozcontenido-page.mjs?v=20261122-1"></script>
   <script defer src="/assets/cuadratura.js?v=27.10.2026.r4.2140"></script>
 </body>
 </html>
