@@ -22,15 +22,17 @@
     if(on!=='on') return;                          // sitio normal SOLO con ?gate=off explícito
     var s=document.createElement('script'); s.src='/auth-gate.js?v=17.10.2026.r6.2255';
     (document.head||document.documentElement).appendChild(s);
-    // Si a los 10s el gate sigue bloqueando y no hay sesión, lo más probable es que el
-    // origen aún no esté autorizado en Google → mensaje claro en pantalla.
-    setTimeout(function(){
-      if(!document.documentElement.classList.contains('gate-locked')) return;
-      var el=document.getElementById('admira-err');
-      if(el && !el.textContent) el.textContent='\u2716 SI EL LOGIN NO ABRE: ORIGEN www.admira.studio PENDIENTE DE AUTORIZAR EN GOOGLE CLOUD';
-    }, 10000);
   })();
   </script>
+  <style>
+    .stock-session-status { display: none; }
+    html.gate-locked .stock-session-status {
+      display: block; visibility: visible !important; position: fixed; inset: 0;
+      z-index: 2147483647; margin: 0; padding: 2rem; background: #020602;
+      color: #c8ffd0; font: 1rem/1.5 system-ui, sans-serif;
+    }
+    .stock-session-status a { color: #70ff9a; }
+  </style>
   <!-- GATE-FIN -->
 
   <meta charset="utf-8">
@@ -46,8 +48,8 @@
   <title>Admira Studio · Stock</title>
   <meta name="description" content="Galería pública de assets generados por los motores IA — audio, música, imágenes y video — desplegados a Stock.">
   <!-- Admira · Xperience · design system del grupo (tokens + nav header) -->
-  <link rel="stylesheet" href="https://www.carlossilva.info/admira-design/tokens.css">
-  <link rel="stylesheet" href="https://www.carlossilva.info/admira-design/nav.css">
+  <link rel="stylesheet" href="https://www.carlossilva.info/admira-design/tokens.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="https://www.carlossilva.info/admira-design/nav.css" media="print" onload="this.media='all'">
   <link rel="preload" as="style" href="https://www.carlossilva.info/admira-design/contact-panel.css" onload="this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://www.carlossilva.info/admira-design/contact-panel.css"></noscript>
   <script defer src="https://www.carlossilva.info/admira-design/contact-panel.js"></script>
   <link rel="stylesheet" href="workspace.css?v=stock-media-stretch-20261105-3">
@@ -369,6 +371,7 @@
 <link rel="stylesheet" href="/assets/stock-detail-shell.css?v=capsule-inline-1">
 </head>
 <body data-page="stock">
+  <p class="stock-session-status" role="status">Comprobando tu sesión de Admira Studio… <a href="">Reintentar</a></p>
   <!-- Cuadratura: los paneles entran cerrados en cada carga (sin parpadeo) y se superponen al contenido -->
   <script>
   document.body.classList.add('pf-left-off','pf-right-off','pf-bottom-off');
