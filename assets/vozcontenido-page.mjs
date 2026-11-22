@@ -144,12 +144,21 @@ function pick(it) {
 $('vc-search').oninput = render;
 
 // Dictado con la API del navegador (Chrome/Edge/Safari).
+const dictationHelp = $('vc-dictation-help');
+if (dictationHelp) dictationHelp.textContent = t('Selecciona una frase para sustituirla con la voz, o coloca el cursor donde quieras dictar.', 'Select a phrase to replace it by voice, or place the cursor where you want to dictate.');
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null;
 $('vc-dictate').onclick = () => {
   if (!SR) { $('vc-text').focus(); return say(t('Usa el micrófono del teclado o escribe tu guion.', 'Use keyboard dictation or type your script.')); }
   if (rec) { rec.stop(); return; }
-  const base=$('vc-text').value.trimEnd();
+  const field = $('vc-text');
+  const original = field.value;
+  const start = field.selectionStart;
+  const end = field.selectionEnd;
+  const before = original.slice(0, start);
+  const after = original.slice(end);
+  let caret = end;
+  let changed = false;
   try {
     const active=new SR(); rec=active;
     active.lang=$('vc-voice-lang').value==='en'?'en-US':'es-ES';
@@ -157,10 +166,24 @@ $('vc-dictate').onclick = () => {
     active.onresult=e=>{
       if (rec!==active) return;
       const spoken=Array.from(e.results,r=>r[0].transcript.trim()).join(' ');
-      $('vc-text').value=[base,spoken].filter(Boolean).join(' ').slice(0,5000);
+      if (!spoken) return;
+      const prefix = before && !/\s$/.test(before) && !/^[.,;:!?)]/.test(spoken) ? ' ' : '';
+      const suffix = after && !/^[\s.,;:!?)]/.test(after) ? ' ' : '';
+      const room = field.maxLength - before.length - after.length - prefix.length - suffix.length;
+      if (spoken.length > room) {
+        if (changed) { field.value = original; changed = false; discardOutput(); }
+        say(t('El dictado supera el límite del guion.', 'Dictation exceeds the script limit.'), true);
+        return;
+      }
+      field.value = before + prefix + spoken + suffix + after;
+      caret = before.length + prefix.length + spoken.length;
+      changed = true;
       discardOutput();
     };
-    const finish=()=>{ if (rec!==active) return; rec=null; lock(false); $('vc-dictate').textContent=T.dictate; $('vc-dictate').setAttribute('aria-pressed','false'); };
+    const finish=()=>{ if (rec!==active) return; rec=null; lock(false);
+      field.focus();
+      field.setSelectionRange(changed ? caret : start, changed ? caret : end);
+      $('vc-dictate').textContent=T.dictate; $('vc-dictate').setAttribute('aria-pressed','false'); };
     active.onend=finish;
     active.onerror=e=>{ finish(); say(e.error==='not-allowed' ? t('Activa el permiso de micrófono o usa el teclado.', 'Allow microphone access or use your keyboard.') : t('Dictado interrumpido. Puedes revisar el texto y volver a dictar.', 'Dictation stopped. Review your text and try again.'),true); };
     active.start(); lock(true); $('vc-dictate').disabled=false; $('vc-dictate').textContent=T.stop; $('vc-dictate').setAttribute('aria-pressed','true');
