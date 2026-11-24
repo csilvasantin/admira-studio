@@ -1917,7 +1917,7 @@
       } else {
         const [fresh] = await tagLanguage.askTags(false);
         if (!fresh) return;
-        if (nextTags.includes(fresh)) { return; }
+        if (tagLanguage.unique(nextTags).some(t => tagLanguage.identity(t) === tagLanguage.identity(fresh))) { alert('Already tagged #' + fresh); return; }
         if (tagLanguage.unique([...nextTags,fresh]).length > 12) { alert('Máximo 12 etiquetas por asset.'); return; }
         nextTags.push(fresh);
       }

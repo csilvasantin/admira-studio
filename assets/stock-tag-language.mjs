@@ -11,7 +11,9 @@ for (const [spanish,english] of Object.entries({musica:'music',vertical:'portrai
 pairs.set('música',pairs.get('musica'));
 // Marcas y etiquetas de control (Carlos, 24-nov-2026): no se traducen. El traductor automático
 // convertía #streamdeck en «#streaming» en la vista en español y la etiqueta parecía no estar.
-for (const brand of ['streamdeck','corsair','iphone','elgato']) remember({es:brand,en:brand});
+// Destinos y teclas del iPhone Duo (Carlos, 24-nov-2026): #iphoneDuo enruta a la pantalla iphone-duo; el traductor
+// la pintaba como «#el-iphone» y parecía que no se había añadido.
+for (const brand of ['streamdeck','corsair','iphone','elgato','iphoneduo','iphone-duo',...Array.from({length:10},(_,n)=>'tecla'+n)]) remember({es:brand,en:brand});
 export const label = tag => pairs.get(norm(tag))?.[lang] || tag;
 export const identity = tag => pairs.get(norm(tag))?.es || norm(tag);
 export function aliases(tags){
@@ -23,7 +25,8 @@ export function unique(tags) {
 }
 const waiting=new Set(), attempted=new Set();
 let timer;
-function invariant(tag){return !/\p{L}/u.test(tag) || /^(?:https?:|@|[a-f\d]{12,}$)/i.test(tag);}
+// prefijo:valor (campaign:tecla1, pantalla:x) es una etiqueta de control: no se traduce.
+function invariant(tag){return !/\p{L}/u.test(tag) || /^(?:https?:|@|[a-f\d]{12,}$)/i.test(tag) || /^[a-z][\w-]*:[^/]/i.test(tag);}
 async function resolve(tags, source) {
   const res=await fetch('/api/stock-tag-labels',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tags,source})});
   if(!res.ok) throw Error(es?'Traducción no disponible':'Translation unavailable');
