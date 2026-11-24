@@ -1,3 +1,4 @@
+const KEEP=/^(?:streamdeck|corsair|iphone|elgato|iphoneduo|iphone-duo|tecla\d|[a-z][\w-]*:[^/].*)$/;
 const norm=s=>String(s||'').trim().toLowerCase().replace(/^#+/,'').replace(/\s+/g,'-');
 async function translate(ai,tag,from,to){
   const r=await ai.run('@cf/meta/m2m100-1.2b',{text:tag.replace(/-/g,' '),source_lang:from,target_lang:to});
@@ -14,6 +15,9 @@ export async function onRequestPost({request,env}){
     await db.prepare('CREATE TABLE IF NOT EXISTS stock_tag_labels (raw TEXT PRIMARY KEY, es TEXT NOT NULL, en TEXT NOT NULL)').run();
     const rows=await Promise.all(body.tags.map(async raw=>{
       const tag=norm(raw);
+      // Etiquetas de control y destino (24-nov-2026): se guardan y se ven tal cual, sin pasar por el traductor
+      // (antes #iphoneduo salía como «#el-iphone»).
+      if(KEEP.test(tag)) return {es:tag,en:tag,raw};
       const find=()=>db.prepare('SELECT es,en FROM stock_tag_labels WHERE raw=? OR es=? OR en=? ORDER BY (raw=?) DESC LIMIT 1').bind(tag,tag,tag,tag).first();
       let row=await find();
       if(!row){
