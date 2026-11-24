@@ -1,6 +1,6 @@
 import {textos, videoItems, sourceURL, voiceRequest, recorderMime, publishMeta} from './vozcontenido.mjs?v=20261109-1';
 
-import {priceCents, offerLabel, narration, paintOffer, validOffer} from './voz-oferta.mjs';
+import {priceCents, offerLabel, priceText, unitsText, unitsName, hasUnits, narration, paintOffer, validOffer} from './voz-oferta.mjs?v=20261124-1';
 
 const $ = id => document.getElementById(id);
 const lang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'es';
@@ -23,7 +23,7 @@ const labels = {
   'vc-script-label': t('Guion', 'Script'), 'vc-offers-label': t('Mis ofertas', 'My offers'),
   'vc-reload':t('Actualizar lista', 'Refresh list'), 'vc-save':t('Guardar oferta en mi cuenta', 'Save offer to my account'),
   'vc-offer-heading':t('Producto y precio', 'Product and price'), 'vc-product-label':t('Producto', 'Product'),
-  'vc-price-label':t('Precio (€)', 'Price (€)'), 'vc-offer-help':t('Escribe el mensaje sin el precio. Añadiremos el producto y su precio a la locución y al vídeo.', 'Write your message without the price. We add the product and price to the narration and video.'),
+  'vc-price-label':t('Precio (€)', 'Price (€)'), 'vc-units-label-label':t('Etiqueta de unidades (opcional)', 'Units label (optional)'), 'vc-units-value-label':t('Unidades (opcional)', 'Units (optional)'), 'vc-offer-help':t('Escribe el mensaje sin el precio. Añadiremos el producto y su precio a la locución y al vídeo.', 'Write your message without the price. We add the product and price to the narration and video.'),
 };
 for (const [id,label] of Object.entries(labels)) $(id).textContent=label;
 $('vc-play').setAttribute('aria-label',t('Previsualizar vídeo con voz','Preview video with voice'));
@@ -37,7 +37,10 @@ function priceDraft() {
   if (!name && !raw) return null;
   const cents=priceCents(raw);
   if (!name || cents === null) throw Error(priceError);
-  return {name,cents};
+  const uRaw=($('vc-units')?.value || '').trim().replace(/[.\s]/g,''), uLabel=($('vc-units-label')?.value || '').trim().slice(0,40);
+  if (!uRaw) return {name,cents};
+  if (!/^\d{1,9}$/.test(uRaw)) throw Error(priceError);
+  return {name,cents,units:Number(uRaw),...(uLabel?{unitsLabel:uLabel}:{})};
 }
 function requestVoice() {
   const language=$('vc-voice-lang').value;
@@ -63,7 +66,7 @@ function discardOutput() {
   $('vc-download').hidden=$('vc-open').hidden=true; voiceBlob=null; voiceFor='';
   refreshPreview();
 }
-for (const id of ['vc-product','vc-price','vc-text','vc-voice-lang']) $(id).addEventListener('input',discardOutput);
+for (const id of ['vc-product','vc-price','vc-units','vc-units-label','vc-text','vc-voice-lang']) $(id).addEventListener('input',discardOutput);
 $('vc-video').addEventListener('loadedmetadata',refreshPreview);
 function drawOfferList() {
   $('vc-offers').replaceChildren(new Option(freshLabel,''),
@@ -85,6 +88,7 @@ $('vc-offers').onchange=()=>{
   const offer=offers.find(o=>o.id===$('vc-offers').value);
   draftId=offer?.id || crypto.randomUUID(); version=offer?.version || 0;
   $('vc-product').value=offer?.name || ''; $('vc-price').value=offer ? (offer.cents/100).toFixed(2).replace('.',lang==='es'?',':'.') : '';
+  $('vc-units').value=Number.isSafeInteger(offer?.units) ? String(offer.units) : ''; $('vc-units-label').value=offer?.unitsLabel || '';
   $('vc-text').value=offer?.script || ''; $('vc-voice-lang').value=offer?.lang || lang; $('vc-offer').open=!!offer;
   if (offer) pick(all.find(v=>v.id===offer.videoId) || {id:offer.videoId,title:offer.videoTitle,url:'https://api.admira.store/stock/asset/'+encodeURIComponent(offer.videoId)});
   else { chosen=null; $('vc-video').removeAttribute('src'); $('vc-video').load(); discardOutput(); render(); }
@@ -238,7 +242,7 @@ $('vc-create').onclick = guard(async () => {
     say(T.saving);
     const {meta, extra} = publishMeta(chosen, {lang: $('vc-voice-lang').value, text: requestVoice().text, width: W, height: H, duration, mime: out.type});
     const offer=priceDraft();
-    if (offer) meta.title=(offer.name+' · '+offerLabel(offer,$('vc-voice-lang').value)+' · '+meta.title).slice(0,160);
+    if (offer) { const l=$('vc-voice-lang').value; meta.title=(offer.name+' · '+priceText(offer,l)+(hasUnits(offer)?' · '+unitsName(offer,l)+' '+unitsText(offer,l):'')+' · '+meta.title).slice(0,160); }
     const {publishAdaptation} = await import('/adaptaciones/stock-publish.mjs');
     const p = await publishAdaptation(out, meta, extra);
     if (!p.ok) throw Error(p.error || 'publish');

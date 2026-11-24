@@ -32,3 +32,20 @@ test('las ofertas son privadas, editables desde una segunda sesión y resistente
   assert.equal((await call('a'))[1].offers[0].cents,395);
   sqlite.close();
 });
+
+test('optional units corner field: painted opposite the price, narrated, sold out at 0', async () => {
+  const {paintOffer, narration, priceText, validOffer} = await import('../assets/voz-oferta.mjs');
+  const calls=[]; const ctx={save(){},restore(){},fillRect(){},fillText(t,x){calls.push([t,x,this.textAlign||'left']);},set font(v){},set fillStyle(v){},set textBaseline(v){},textAlign:'left'};
+  const offer={name:'Tesla Model 3',cents:5000000,units:50000,unitsLabel:'Número de vehículos'};
+  paintOffer(ctx,1280,720,offer,'es');
+  assert.deepEqual(calls.map(c=>c[0]),['Tesla Model 3',offerLabel(offer,'es'),'Número de vehículos','50.000']);
+  assert.equal(calls[2][2],'right');
+  assert.ok(narration('Hola.',offer,'es').endsWith('Tesla Model 3, '+offerLabel(offer,'es')+'. Número de vehículos: 50.000.'));
+  const out={...offer,units:0};
+  assert.equal(priceText(out,'es'),'Agotado');
+  assert.ok(!narration('Hola.',out,'es').includes('€'));
+  const plain={name:'Café',cents:350}; const c2=[]; paintOffer({...ctx,fillText(t){c2.push(t);}},720,1280,plain,'es');
+  assert.equal(c2.length,2);
+  assert.ok(validOffer({...offer,videoId:'a',videoTitle:'x',script:'Hola.',lang:'es'}));
+  assert.ok(!validOffer({...offer,units:-1,videoId:'a',videoTitle:'x',script:'Hola.',lang:'es'}));
+});
