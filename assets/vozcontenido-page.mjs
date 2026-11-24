@@ -210,13 +210,29 @@ async function record() {
     const ready=()=>finish(), failed=()=>finish(Error('video-load'));
     const timer=setTimeout(failed,20000); v.addEventListener('loadedmetadata',ready); v.addEventListener('error',failed);
   });
-  const ac = new AudioContext(); let stream, raf;
-  try { await ac.resume(); const buf = await ac.decodeAudioData(await blob.arrayBuffer());
+  const ac = new AudioContext(); let stream, raf, fb = null, fbURL = '';
+  // Sin gesto del usuario (p. ej. pestaña automatizada) Chrome deja el AudioContext
+  // suspendido y resume() no termina nunca. En ese caso la voz se graba desde un
+  // <video> silenciado: captureStream() entrega el audio aunque no suene en altavoz.
+  try { await Promise.race([ac.resume(), new Promise(ok => setTimeout(ok, 1500))]);
+  const live = ac.state === 'running';
+  const buf = await ac.decodeAudioData(await blob.arrayBuffer());
   const scale = Math.min(1, 1280 / Math.max(v.videoWidth, v.videoHeight));
   const W = Math.round(v.videoWidth * scale / 2) * 2, H = Math.round(v.videoHeight * scale / 2) * 2;
   const canvas = Object.assign(document.createElement('canvas'), {width: W, height: H}), ctx = canvas.getContext('2d');
-  const dest = ac.createMediaStreamDestination(), srcNode = ac.createBufferSource(); srcNode.buffer = buf; srcNode.connect(dest);
-  stream = new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+  let audioTracks, startVoice;
+  if (live) {
+    const dest = ac.createMediaStreamDestination(), srcNode = ac.createBufferSource(); srcNode.buffer = buf; srcNode.connect(dest);
+    audioTracks = dest.stream.getAudioTracks(); startVoice = () => srcNode.start();
+  } else {
+    fbURL = URL.createObjectURL(blob);
+    fb = Object.assign(document.createElement('video'), {muted: true, playsInline: true, preload: 'auto', src: fbURL});
+    await fb.play(); fb.pause(); fb.currentTime = 0;
+    audioTracks = fb.captureStream().getAudioTracks();
+    if (!audioTracks.length) throw Error('voice-capture');
+    startVoice = () => { fb.play(); };
+  }
+  stream = new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...audioTracks]);
   const mime = recorderMime(); const mr = new MediaRecorder(stream, mime ? {mimeType: mime, videoBitsPerSecond: 4e6} : {});
   const chunks = []; mr.ondataavailable = e => e.data.size && chunks.push(e.data);
   const duration = Math.max(buf.duration + 0.4, Math.min(v.duration || 0, 180));
@@ -226,12 +242,12 @@ async function record() {
     const timer=setTimeout(()=>{if (mr.state!=='inactive') mr.stop();},duration*1000);
     mr.onstop=()=>{clearTimeout(timer);resolve();};
     mr.onerror=e=>{clearTimeout(timer);reject(e.error || Error('recording'));};
-    try { mr.start(500); srcNode.start(); } catch(e){clearTimeout(timer);reject(e);}
+    try { mr.start(500); startVoice(); } catch(e){clearTimeout(timer);reject(e);}
   });
   const out=new Blob(chunks,{type:(mr.mimeType || mime || 'video/webm').split(';')[0]});
   if (!out.size) throw Error('recording-empty');
   return {out,W,H,duration};
-  } finally {cancelAnimationFrame(raf); v.pause(); v.loop=false; stream?.getTracks().forEach(track=>track.stop()); await ac.close();}
+  } finally {cancelAnimationFrame(raf); v.pause(); v.loop=false; fb?.pause(); if (fbURL) URL.revokeObjectURL(fbURL); stream?.getTracks().forEach(track=>track.stop()); await ac.close();}
 }
 $('vc-create').onclick = guard(async () => {
   $('vc-create').disabled = true;
