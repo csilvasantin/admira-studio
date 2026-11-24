@@ -9,6 +9,9 @@ function remember(p) {
 }
 for (const [spanish,english] of Object.entries({musica:'music',vertical:'portrait',horizontal:'landscape',bueno:'good',largo:'long','sin-subtitulos':'no-subtitles','formato-original':'original-format',video:'video',imagen:'image',sonido:'sound',audio:'audio',idea:'idea',titulo:'title',tutorial:'tutorial',demo:'demo',tecnologia:'technology',deporte:'sport',noticias:'news',historia:'history',viajes:'travel',animacion:'animation',cancion:'song',concierto:'concert'})) remember({es:spanish,en:english});
 pairs.set('música',pairs.get('musica'));
+// Marcas y etiquetas de control (Carlos, 24-nov-2026): no se traducen. El traductor automático
+// convertía #streamdeck en «#streaming» en la vista en español y la etiqueta parecía no estar.
+for (const brand of ['streamdeck','corsair','iphone','elgato']) remember({es:brand,en:brand});
 export const label = tag => pairs.get(norm(tag))?.[lang] || tag;
 export const identity = tag => pairs.get(norm(tag))?.es || norm(tag);
 export function aliases(tags){
