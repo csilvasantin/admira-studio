@@ -94,6 +94,7 @@ async function rememberContext(context) {
     channel: String((context && context.channel) || '').slice(0, 100),
     thumbnail: AdmiraImporter.thumbnailUrl(context && context.url),
     short: context?.short === true,
+    duration: Number(context?.duration) || null,
     width: Number(context?.width) || 0,
     height: Number(context?.height) || 0,
   };
