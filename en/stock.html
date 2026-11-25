@@ -1788,6 +1788,11 @@
         const host = lightboxInner.querySelector('.xpace-viewer');
         import('/assets/xpaces/viewer.mjs?v=14.10.2026.r22.1928').then(m => {if (!controller.signal.aborted) return m.mountXpace(host, it, {signal:controller.signal});}).catch(() => {if (!controller.signal.aborted) host.textContent = 'No se ha podido cargar el 3D. Cierra y vuelve a abrir para reintentar.';});
       }
+      const chapterVideo = lightboxInner.querySelector('video');
+      if (chapterVideo && it.motor === 'yt-dlp') {
+        import('/assets/stock-video-chapters.mjs').then(({attachChapters}) =>
+          attachChapters(chapterVideo, lightboxMeta, it)).catch(() => {});
+      }
       stockImportActions = mountStockImportActions({item:it, header:lightboxMeta.querySelector('.stock-lightbox-head'), detailRoot:lightboxMeta, stockBase:STOCK_BASE,
         onCreated:item=>document.dispatchEvent(new CustomEvent('stock:local-published',{detail:{item}}))});
       window.__lightboxItemId = it.id || null;
