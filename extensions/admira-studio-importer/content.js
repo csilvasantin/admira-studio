@@ -27,7 +27,7 @@ function pageContext() {
   const video = (!short || player) && (!playerId || playerId === id)
     ? (player || document).querySelector(short ? 'video' : 'video.html5-main-video') : null;
   const original = video && !video.closest('.ad-showing') ? video : null;
-  return { url, title, channel, short, width: original?.videoWidth, height: original?.videoHeight, thumbnail: AdmiraImporter.thumbnailUrl(url),
+  return { url, title, channel, short, duration: Number.isFinite(original?.duration) ? original.duration : null, width: original?.videoWidth, height: original?.videoHeight, thumbnail: AdmiraImporter.thumbnailUrl(url),
     keywords: matchingMetadata ? meta('meta[name="keywords"]').slice(0, 800) : '',
     description: matchingMetadata ? meta('meta[property="og:description"]').slice(0, 600) : '' };
 }
