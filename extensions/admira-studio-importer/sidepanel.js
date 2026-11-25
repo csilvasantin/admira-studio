@@ -236,6 +236,62 @@ ui.playPreview.addEventListener('click', async () => {
   }
 });
 
+let previewKey = '';
+let previewRequest;
+function realSize(bytes) {
+  return (bytes / 1e6).toLocaleString('es-ES', {maximumFractionDigits:2}) + ' MB (última importación)';
+}
+chrome.storage.onChanged.addListener((changes, area) => {
+  const value = changes['import-size-' + previewKey]?.newValue;
+  if (area === 'local' && value > 0) document.getElementById('sourceWeight').textContent = realSize(value);
+});
+function clock(seconds) {
+  if (!(seconds > 0 && Number.isFinite(seconds))) return 'Sin datos';
+  const total = Math.floor(seconds);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor(total / 60) % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : String(m)) + ':' + String(total % 60).padStart(2, '0');
+}
+
+async function showMediaDetails() {
+  const id = AdmiraImporter.videoId(context?.url);
+  const audio = document.querySelector('input[name="format"]:checked')?.value === 'audio';
+  const key = id ? id + (audio ? '-audio' : '-video') : '';
+  const duration = document.getElementById('sourceDuration');
+  const weight = document.getElementById('sourceWeight');
+  if (context?.duration > 0) duration.textContent = clock(context.duration);
+  if (key && previewKey === key) return;
+  previewKey = key;
+  previewRequest?.abort();
+  const request = new AbortController();
+  previewRequest = request;
+  duration.textContent = clock(context?.duration);
+  weight.textContent = key ? 'Consultando…' : 'Sin datos';
+  if (!key) return;
+  const timer = setTimeout(() => request.abort(), 65000);
+  try {
+    const response = await fetch('https://macstudio.tail48b61c.ts.net/admira/tube/meta', {
+      method: 'POST', headers: {'Content-Type':'application/json'}, credentials: 'omit',
+      body: JSON.stringify({url:context.url, importPreview:true}), signal:request.signal,
+    });
+    if (!response.ok) throw Error();
+    const data = await response.json();
+    if (request !== previewRequest) return;
+    if (data.duration > 0) duration.textContent = clock(data.duration);
+    weight.textContent = audio ? 'Tras convertir a MP3' : data.bytes > 0
+      ? '≈ ' + (data.bytes / 1e6).toLocaleString('es-ES', {maximumFractionDigits:1}) + ' MB'
+      : data.tooLarge ? 'Supera 1 GB' : 'Sin datos';
+    if (!audio && data.tooLarge && data.chapterEnd) weight.textContent += ' · Hasta ' + clock(data.chapterEnd) + ' aprox.';
+  } catch {
+    if (request === previewRequest) { weight.textContent = 'Sin datos'; previewKey = ''; }
+  } finally {
+    clearTimeout(timer);
+    const name = 'import-size-' + key;
+    const stored = await chrome.storage.local.get(name);
+    if (request === previewRequest && stored[name]) weight.textContent = realSize(stored[name]);
+  }
+}
+
 function render(next) {
   const previousUrl = context && context.url;
   const source = next && (AdmiraImporter.canonicalUrl(next.url) || AdmiraMediaLink.publicURL(next.url));
@@ -254,7 +310,7 @@ function render(next) {
     tagsEdited = false;
     formatEdited = false;
   }
-  if (!context) return;
+  if (!context) { void showMediaDetails(); return; }
   const external = !AdmiraImporter.videoId(context.url);
   document.getElementById('mediaOptions').hidden = external;
   document.getElementById('autoFormat').hidden = !external;
@@ -284,6 +340,7 @@ function render(next) {
 }
 
 function updateSubtitleAvailability() {
+  void showMediaDetails();
   const audio = document.querySelector('input[name="format"]:checked')?.value === 'audio';
   ui.subtitleLanguage.disabled = ui.targetFormat.disabled = audio;
   if (audio) {
@@ -321,7 +378,7 @@ async function refresh() {
     const { currentVideo } = await chrome.storage.session.get('currentVideo');
     if (currentVideo?.url === next.url) {
       next = { ...next, title: next.title || currentVideo.title, channel: currentVideo.channel,
-        width: currentVideo.width, height: currentVideo.height };
+        duration: next.duration || currentVideo.duration, width: currentVideo.width, height: currentVideo.height };
     }
   }
   if (sequence !== refreshSequence) return;
