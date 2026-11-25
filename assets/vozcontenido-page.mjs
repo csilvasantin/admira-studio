@@ -2,6 +2,7 @@ import {textos, videoItems, sourceURL, voiceRequest, recorderMime, publishMeta} 
 
 import {priceCents, offerLabel, priceText, unitsText, unitsName, hasUnits, narration, paintOffer, validOffer} from './voz-oferta.mjs?v=20261124-1';
 
+import {proposedCents} from './voz-precio.mjs';
 const $ = id => document.getElementById(id);
 const lang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'es';
 const T = textos(lang);
@@ -67,11 +68,71 @@ function discardOutput() {
   refreshPreview();
 }
 for (const id of ['vc-product','vc-price','vc-units','vc-units-label','vc-text','vc-voice-lang']) $(id).addEventListener('input',discardOutput);
+let candidate = null, previousPrice = null;
+const command = $('vc-command');
+const copyOffer = $('vc-copy-offer');
+copyOffer.textContent = t('Editar una copia','Edit a copy');
+copyOffer.onclick = () => {
+  if (!version || working || rec) return;
+  draftId = crypto.randomUUID();
+  version = 0;
+  $('vc-offers').value = '';
+  copyOffer.hidden = true;
+  resetPriceEdit();
+  discardOutput();
+  $('vc-offer-state').textContent = t('Editando una copia.','Editing a copy.');
+};
+function clearCommand() {
+  candidate = null;
+  command.value = '';
+  $('vc-confirm').hidden = true;
+  $('vc-price-change').textContent = '';
+}
+function resetPriceEdit() {
+  clearCommand();
+  previousPrice = null;
+  $('vc-undo').hidden = true;
+}
+function previewCommand() {
+  let offer = null;
+  try { offer = priceDraft(); } catch { /* An incomplete draft has no price to preview. */ }
+  candidate = offer && proposedCents(command.value, offer.cents);
+  $('vc-confirm').hidden = candidate === null;
+  $('vc-price-change').textContent = candidate !== null
+    ? offerLabel(offer, lang) + ' → ' + offerLabel({cents:candidate}, lang)
+    : command.value ? t('Revisa el producto, el precio y la orden.', 'Check the product, price and command.') : '';
+  refreshPreview();
+  if (candidate !== null) {
+    const canvas = $('vc-overlay');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    paintOffer(ctx,canvas.width,canvas.height,{...offer,cents:candidate},$('vc-voice-lang').value);
+  }
+}
+command.oninput = previewCommand;
+command.placeholder = t('Sube veinte céntimos','Add twenty cents');
+for (const [id,es,en] of [['vc-command-label','Cambio de precio','Price change'],['vc-command-mic','Dictar precio','Dictate price'],['vc-confirm','Confirmar precio','Confirm price'],['vc-undo','Deshacer','Undo']]) $(id).textContent=t(es,en);
+$('vc-confirm').onclick = () => {
+  if (candidate === null) return;
+  previousPrice = $('vc-price').value;
+  $('vc-price').value = (candidate/100).toFixed(2).replace('.',lang==='es'?',':'.');
+  clearCommand();
+  $('vc-undo').hidden = false;
+  discardOutput();
+};
+$('vc-undo').onclick = () => {
+  if (previousPrice === null) return;
+  $('vc-price').value = previousPrice;
+  resetPriceEdit();
+  discardOutput();
+};
+for (const id of ['vc-product','vc-price','vc-units','vc-units-label','vc-text','vc-voice-lang']) $(id).addEventListener('input',resetPriceEdit);
 $('vc-video').addEventListener('loadedmetadata',refreshPreview);
 function drawOfferList() {
   $('vc-offers').replaceChildren(new Option(freshLabel,''),
     ...offers.map(o=>new Option(o.name+' · '+offerLabel(o,lang),o.id)));
   $('vc-offers').value=version ? draftId : '';
+  copyOffer.hidden = !version;
 }
 async function loadOffers() {
   const turn=++listTurn;
@@ -85,8 +146,10 @@ async function loadOffers() {
 }
 $('vc-reload').onclick=loadOffers;
 $('vc-offers').onchange=()=>{
+  resetPriceEdit();
   const offer=offers.find(o=>o.id===$('vc-offers').value);
   draftId=offer?.id || crypto.randomUUID(); version=offer?.version || 0;
+  copyOffer.hidden = !version;
   $('vc-product').value=offer?.name || ''; $('vc-price').value=offer ? (offer.cents/100).toFixed(2).replace('.',lang==='es'?',':'.') : '';
   $('vc-units').value=Number.isSafeInteger(offer?.units) ? String(offer.units) : ''; $('vc-units-label').value=offer?.unitsLabel || '';
   $('vc-text').value=offer?.script || ''; $('vc-voice-lang').value=offer?.lang || lang; $('vc-offer').open=!!offer;
@@ -141,7 +204,7 @@ function render() {
 }
 function pick(it) {
   if (working || rec) return;
-  chosen = it; discardOutput();
+  resetPriceEdit(); chosen = it; discardOutput();
   $('vc-video').src = sourceURL(it); $('vc-video').load();
   render(); say('');
 }
@@ -150,24 +213,30 @@ $('vc-search').oninput = render;
 // Dictado con la API del navegador (Chrome/Edge/Safari).
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null;
-$('vc-dictate').onclick = () => {
+$('vc-command-mic').onclick = () => dictate(true);
+$('vc-dictate').onclick = () => dictate(false);
+function dictate(priceMode) {
+  const button = $(priceMode ? 'vc-command-mic' : 'vc-dictate');
+  const label = button.textContent;
+  if (priceMode && !SR) { command.focus(); return say(t('Dicta con el micrófono del teclado o escribe la orden.', 'Use keyboard dictation or type the command.')); }
   if (!SR) { $('vc-text').focus(); return say(t('Usa el micrófono del teclado o escribe tu guion.', 'Use keyboard dictation or type your script.')); }
   if (rec) { rec.stop(); return; }
   const base=$('vc-text').value.trimEnd();
   try {
     const active=new SR(); rec=active;
     active.lang=$('vc-voice-lang').value==='en'?'en-US':'es-ES';
-    active.continuous=true; active.interimResults=true;
+    active.continuous=!priceMode; active.interimResults=true;
     active.onresult=e=>{
       if (rec!==active) return;
       const spoken=Array.from(e.results,r=>r[0].transcript.trim()).join(' ');
+      if (priceMode) { command.value=spoken; previewCommand(); return; }
       $('vc-text').value=[base,spoken].filter(Boolean).join(' ').slice(0,5000);
       discardOutput();
     };
-    const finish=()=>{ if (rec!==active) return; rec=null; lock(false); $('vc-dictate').textContent=T.dictate; $('vc-dictate').setAttribute('aria-pressed','false'); };
+    const finish=()=>{ if (rec!==active) return; rec=null; lock(false); button.textContent=label; button.setAttribute('aria-pressed','false'); };
     active.onend=finish;
     active.onerror=e=>{ finish(); say(e.error==='not-allowed' ? t('Activa el permiso de micrófono o usa el teclado.', 'Allow microphone access or use your keyboard.') : t('Dictado interrumpido. Puedes revisar el texto y volver a dictar.', 'Dictation stopped. Review your text and try again.'),true); };
-    active.start(); lock(true); $('vc-dictate').disabled=false; $('vc-dictate').textContent=T.stop; $('vc-dictate').setAttribute('aria-pressed','true');
+    active.start(); lock(true); button.disabled=false; button.textContent=T.stop; button.setAttribute('aria-pressed','true');
     say(t('Escuchando…', 'Listening…'));
   } catch { rec=null; lock(false); say(t('El micrófono no está disponible. Puedes escribir el mensaje.', 'Microphone unavailable. You can type your message.'),true); }
 };
