@@ -42,6 +42,7 @@ export async function readImportMedia(response,{maxBytes=100000000,idleMs=15000,
 export async function downloadWithFailover({url,format='video',nodes=IMPORT_NODES,resume=null,
   fetcher=fetch,save=async()=>{},onProgress=()=>{},wait=ms=>new Promise(r=>setTimeout(r,ms)),now=()=>Date.now(),
   healthMs=4500,requestMs=12000,idleMs=15000,pollMs=1500,jobMs=210000,statusFailures=3,maxBytes=100000000}={}){
+  if (format === 'video') maxBytes = Math.min(maxBytes, 1_000_000_000);
   // A saved node means an existing remote job, not a new preference decision.
   const previous=nodes.find(n=>n.id===resume?.node),order=previous?[previous,...nodes.filter(n=>n.id!==previous.id)]:nodes;
   // A machine rejected before a reload may now be healthy. Exclusions belong
