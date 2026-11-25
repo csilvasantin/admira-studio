@@ -104,8 +104,6 @@ legend, .field { color: #73a487; font-size: 9px; font-weight: 700; letter-spacin
 .auto-row:has(input:disabled) { opacity: .5; cursor: default; }
 .auto-row input:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
-.route { display: flex; align-items: center; justify-content: center; gap: 8px; color: #587262; font-size: 9px; letter-spacing: .06em; }
-.route b { color: var(--green); }
 
 .import-button { display: flex; width: 100%; min-height: 52px; align-items: center; justify-content: center; gap: 9px; border: 1px solid var(--green); border-radius: 11px; background: var(--green); color: #00180a; font-weight: 900; font-size: 11px; letter-spacing: .065em; cursor: pointer; box-shadow: 0 0 30px rgba(0,255,104,.18); transition: transform .15s ease, box-shadow .15s ease; }
 .import-button:hover { transform: translateY(-1px); box-shadow: 0 0 38px rgba(0,255,104,.3); }
@@ -127,3 +125,6 @@ footer a:hover { color: var(--green); }
   .brand strong { font-size: 13px; }
   footer span { display: none; }
 }
+
+.media-details {display:flex; flex-wrap:wrap; gap:10px 22px; color:#a6baaf; font-size:12px}
+.media-details strong {color:#eaf6ef; font-variant-numeric:tabular-nums}

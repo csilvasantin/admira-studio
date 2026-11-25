@@ -97,11 +97,11 @@
     const targetFormat = data.format === 'audio' ? '' : customFormat ? 'original' : data.targetFormat === 'all' ? 'both' : data.targetFormat;
     if (language && !['none', 'es', 'en'].includes(language)) throw new Error('Selecciona un idioma de subtítulos válido.');
     if (targetFormat && !['original', 'vertical', 'horizontal', 'both'].includes(targetFormat)) throw new Error('Selecciona un formato válido.');
-    if (!language && !targetFormat && !scoped) return raw;
+    if (data.format !== 'audio' && !language && !targetFormat && !scoped) return raw;
     const text = raw.replace(/[\n;]+/g, ',');
     const parts = (text.includes(',') ? text.split(',') : text.split(/\s+/)).flatMap(p => p.split('#'));
     const formatTags = {original: 'formato-original', vertical: 'adaptar-vertical', horizontal: 'adaptar-horizontal', both: 'adaptar-ambos'};
-    const tags = [projectId ? `proyecto-${projectId}` : null,
+    const tags = [data.format === 'audio' ? 'winamp' : null, projectId ? `proyecto-${projectId}` : null,
       language === 'es' || language === 'en' || ['vertical', 'horizontal', 'both'].includes(targetFormat) ? 'capsula' : null,
       language === 'es' ? 'subtitulos-es' : language === 'en' ? 'subtitles-en' : language === 'none' ? 'sin-subtitulos' : null,
       formatTags[targetFormat]].filter(Boolean);
@@ -137,7 +137,7 @@
     }
     const title = String((data && data.title) || '').trim().slice(0, 180);
     const comment = String((data && data.comment) || '').trim().slice(0, 500);
-    const tags = tagsForImport(youtube ? data : {...data, targetFormat:'', subtitleLanguage:''});
+    const tags = tagsForImport(youtube ? data : {...data, format:'auto', targetFormat:'', subtitleLanguage:''});
     if(youtube && data.format !== 'audio' && (data.targetFormat === 'all' && !!data.projectId || /^(project|layout):[a-z0-9][a-z0-9:-]{0,79}$/.test(data.targetFormat || ''))) {
       if(!/^[a-z0-9][a-z0-9-]{0,79}$/.test(data.formatProject || data.projectId || ''))throw new Error('El formato necesita un proyecto.');
       target.searchParams.set('importProject',data.formatProject || data.projectId);
