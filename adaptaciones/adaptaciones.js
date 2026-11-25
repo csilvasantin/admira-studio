@@ -1092,6 +1092,29 @@ function pintarTarjeta(el, f) {
   if (f.especial) info = drawEspecial(el, f); else { const c = el.querySelector('canvas'); if (c) info = drawInto(c, f); }
   syncPrevio(el, f, info);
 }
+const wallFigure = $('#studio-wall');
+const wallCanvas = wallFigure.querySelector('canvas');
+let wallLayout;
+function updateWall(ficha) {
+  wallLayout = ficha?.instalaciones?.find(layout => layout.id === 'macstudio-vhv');
+  wallFigure.hidden = !wallLayout;
+  if (wallLayout) {
+    wallCanvas.width = Math.min(960,wallLayout.width);
+    wallCanvas.height = Math.round(wallCanvas.width * wallLayout.height / wallLayout.width);
+  }
+  drawDirty = true;
+}
+function drawWall() {
+  if (!wallLayout || !wallCanvas.offsetWidth || !mediaReady()) return;
+  const ctx = wallCanvas.getContext('2d');
+  const scale = wallCanvas.width / wallLayout.width;
+  const {el, dims} = drawSource(wallCanvas.width,wallCanvas.height,'cover',defaults());
+  ctx.clearRect(0,0,wallCanvas.width,wallCanvas.height);
+  for (const screen of wallLayout.screens) {
+    const crop = cropWindow(dims,screen.w,screen.h,defaults());
+    ctx.drawImage(el,crop.x,crop.y,crop.w,crop.h,screen.x*scale,screen.y*scale,screen.w*scale,screen.h*scale);
+  }
+}
 function loop(now) {
   if(anim) anim.tick(now ?? performance.now());
   const frame = anim ? anim.frameNo : video.currentTime;
@@ -1099,6 +1122,7 @@ function loop(now) {
   document.querySelectorAll('.fmt[data-f]').forEach((el) => { const f = FORMATOS.find((x) => x.id === el.dataset.f); if (f) pintarTarjeta(el, f); });
   const oc = document.querySelector('#grid .fmt-original canvas');
   if (oc && (isPicture() ? mediaReady() : video.readyState >= 2)) { const {el} = drawSource(oc.width, oc.height, 'contain', defaults()); oc.getContext('2d').clearRect(0, 0, oc.width, oc.height); oc.getContext('2d').drawImage(el, 0, 0, oc.width, oc.height); }
+  drawWall();
   drawDirty=false;lastFrame=frame;
   } else {
     // Previo animado: only «Crear» cards whose own clock runs, and only the visible ones.
@@ -2034,7 +2058,7 @@ async function switchProject(id) {
       : t('No se pudo leer la ficha del proyecto: se usa la biblioteca general.', 'Could not read the project file: using the general library.'); }
   }
   if (turn !== switching) return; // a later pick won while this ficha was loading
-  FICHA = ficha; state.proyecto = id;installationPanel.update(ficha);
+  FICHA = ficha; state.proyecto = id;installationPanel.update(ficha); updateWall(ficha);
   campaigns = projectScoped && id !== GENERAL ? projectCampaigns(ficha) : [...projectCampaigns(ficha), ...CAMPAIGNS];
   if (projectScoped) {
     $('#project-campaigns-heading').hidden = !campaigns.length;

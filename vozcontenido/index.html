@@ -98,6 +98,7 @@
       <label for="vc-offers" id="vc-offers-label">Mis ofertas</label>
       <select id="vc-offers"><option value=""></option></select>
       <button class="pill" id="vc-reload" type="button">Actualizar</button>
+      <button class="pill" id="vc-copy-offer" type="button" hidden>Editar una copia</button>
       <span id="vc-offer-state" role="status"></span>
     </section>
     <section>
@@ -119,6 +120,12 @@
         <label><span id="vc-price-label">Precio (€)</span><input id="vc-price" inputmode="decimal" placeholder="3,50" maxlength="10"></label>
         <label><span id="vc-units-label-label">Etiqueta de unidades (opcional)</span><input id="vc-units-label" maxlength="40" placeholder="Número de vehículos"></label>
         <label><span id="vc-units-value-label">Unidades (opcional)</span><input id="vc-units" inputmode="numeric" placeholder="50000" maxlength="12"></label></div>
+        <label for="vc-command" id="vc-command-label">Cambio de precio</label>
+        <div class="vc-row"><input id="vc-command" maxlength="80" placeholder="Sube veinte céntimos">
+          <button class="pill" type="button" id="vc-command-mic">Dictar precio</button></div>
+        <p id="vc-price-change" role="status"></p>
+        <div class="vc-row"><button class="pill" type="button" id="vc-confirm" hidden>Confirmar precio</button>
+          <button class="pill" type="button" id="vc-undo" hidden>Deshacer</button></div>
         <p id="vc-offer-preview" aria-live="polite"></p>
         <button class="pill" type="button" id="vc-save">Guardar oferta</button>
       </details>
@@ -134,7 +141,7 @@
       <p id="vc-status" role="status" aria-live="polite"></p>
     </section>
   </main>
-  <script type="module" src="/assets/vozcontenido-page.mjs?v=20261124-2"></script>
+  <script type="module" src="/assets/vozcontenido-page.mjs?v=20261125-1"></script>
   <script defer src="/assets/cuadratura.js?v=27.10.2026.r4.2140"></script>
 </body>
 </html>

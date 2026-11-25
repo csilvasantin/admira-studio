@@ -2290,6 +2290,7 @@
       const hadCache = !!(cached && cached.items.length);
       if (hadCache) {
         allItems = soloMio(cached.items);
+        highlightFromQuery();
         buildMotorOptions();
         applyFilters();
         feedMatrix();
@@ -2305,6 +2306,7 @@
           if (parcial.length <= pintados) return;   // no repintar por menos
           pintados = parcial.length;
           allItems = soloMio(parcial);
+          highlightFromQuery();
           buildMotorOptions();
           applyFilters();
           feedMatrix();
@@ -2511,7 +2513,7 @@
     function highlightFromQuery() {
       const id = new URLSearchParams(location.search).get('highlight');
       if (!id) return;
-      const safeId = id.replace(/[^A-Za-z0-9-]/g, '');
+      const safeId = id.replace(/[^A-Za-z0-9_-]/g, '');
       if (!safeId || safeId !== id) return;
       const item = allItems.find(it => it && it.id === safeId);
       if (!item) return;
@@ -3629,7 +3631,7 @@
       CATALOGO.init();
       if (CATALOGO.isActive()) CATALOGO.enter();
       await load();
-      setTimeout(highlightFromQuery, 80);
+      highlightFromQuery();
     })();
   })();
   </script>
