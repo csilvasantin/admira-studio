@@ -46,7 +46,7 @@ export async function downloadWithFailover({url,format='video',nodes=IMPORT_NODE
   const previous=nodes.find(n=>n.id===resume?.node),order=previous?[previous,...nodes.filter(n=>n.id!==previous.id)]:nodes;
   // A machine rejected before a reload may now be healthy. Exclusions belong
   // to this bounded attempt only, never permanently to a saved user job.
-  const failed=new Set();let lastError;
+  const failed=new Set();let lastError, jobError;
   async function persist(value){try{await save(value);}catch{throw new ImportFailure('import-storage',{terminal:true});}}
   for(const node of order){
     if(failed.has(node.id))continue;
@@ -69,7 +69,11 @@ export async function downloadWithFailover({url,format='video',nodes=IMPORT_NODE
         if(state.title)title=String(state.title).slice(0,200);
         onProgress({phase:'downloading',node:node.id,jobId,bytes:state.size||0});
         if(state.state==='done'){description=String(state.description||'').slice(0,4000);ready=true;break;}
-        if(!['running','queued'].includes(state.state))throw new ImportFailure('import-download');
+        if(!['running','queued'].includes(state.state)){
+          const reason = String(state.error || '');
+          if (reason === 'import-too-large') throw new ImportFailure(reason,{terminal:true});
+          throw new ImportFailure(/timeout/i.test(reason) ? 'import-timeout' : 'import-download');
+        }
         await wait(pollMs);
       }
       if(!ready)throw new ImportFailure('import-timeout');
@@ -80,11 +84,13 @@ export async function downloadWithFailover({url,format='video',nodes=IMPORT_NODE
       return {blob,title,description,node:node.id,kind:node.kind,jobId};
     }catch(error){
       if(error.terminal)throw error;
+      if(jobId && error instanceof ImportFailure)jobError=error;
       lastError=error;failed.add(node.id);
       await persist({node:node.id,jobId:null,failedNodes:[...failed]});
       onProgress({phase:'switching',node:node.id});
     }
   }
   await persist({node:resume?.node??nodes[0]?.id,jobId:null,failedNodes:[...failed],exhausted:true});
+  if(jobError)throw jobError;
   const error=new ImportFailure('import-offline');error.cause=lastError;throw error;
 }

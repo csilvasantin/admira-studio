@@ -1,0 +1,97 @@
+--- a/tube-server.js
++++ b/tube-server.js
+@@ -291,6 +291,12 @@
+     path.join(os.tmpdir(), `admira-tube-${id}.path`),
+     path.join(os.tmpdir(), `admira-tube-${id}.title`),
+   ];
++  // Only remove temporary files belonging to this job (partial DASH tracks included).
++  try {
++    for (const name of fs.readdirSync(os.tmpdir())) {
++      if (name.startsWith(`admira-tube-${id}.`)) paths.push(path.join(os.tmpdir(), name));
++    }
++  } catch {}
+   if (extra) paths.push(extra);
+   for (const p of paths) { try { fs.unlink(p, () => {}); } catch (e) {} }
+ }
+@@ -353,7 +359,7 @@
+ 
+   const outTpl = path.join(os.tmpdir(), `admira-tube-${id}.%(ext)s`);
+   const baseArgs = [
+-    '--no-playlist', '--max-filesize', '300M', '--no-mtime',
++    '--no-playlist', '--max-filesize', '2G', '--no-mtime',
+     '--extractor-args', TUBE_YT_CLIENTS,
+     '--print-to-file', 'after_move:filepath', path.join(os.tmpdir(), `admira-tube-${id}.path`),
+     '--print-to-file', 'before_dl:%(title)s', path.join(os.tmpdir(), `admira-tube-${id}.title`),
+@@ -361,20 +367,25 @@
+   ];
+   const formatArgs = (fmt === 'audio')
+     ? ['-f', 'bestaudio/best', '-x', '--audio-format', 'mp3', '--audio-quality', '0']
+-    : ['-f', TUBE_VIDEO_FORMAT, '--remux-video', 'mp4'];
++    : ['-f', TUBE_VIDEO_FORMAT, '--merge-output-format', 'mp4', '--remux-video', 'mp4', '--embed-chapters'];
+   const args = [...formatArgs, ...baseArgs, url];
+ 
+   const yt = spawn(YT_DLP_BIN, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+   let stderrBuf = '';
+   yt.stderr.on('data', (d) => { stderrBuf += d.toString(); if (stderrBuf.length > 16384) stderrBuf = stderrBuf.slice(-16384); });
+-  yt.stdout.on('data', () => {});
+-  job.timer = setTimeout(() => { job.timedOut = true; try { yt.kill('SIGTERM'); } catch (e) {} }, 180000);
++  let skippedSize = false;
++  let outputTail = '';
++  yt.stdout.on('data', data => {
++    outputTail = (outputTail + data).slice(-4096);
++    if (/larger than max-filesize|exceeds.*max-filesize/i.test(outputTail)) skippedSize = true;
++  });
++  job.timer = setTimeout(() => { job.timedOut = true; try { yt.kill('SIGTERM'); } catch (e) {} }, 30 * 60 * 1000);
+ 
+   yt.on('close', (code) => {
+     clearTimeout(job.timer); job.timer = null; job.code = code;
+-    if (code !== 0) {
++    if (code !== 0 || skippedSize || /larger than max-filesize/i.test(stderrBuf)) {
+       job.status = 'error';
+-      job.error = job.timedOut ? 'yt-dlp timeout' : `yt-dlp failed (code ${code})`;
++      job.error = job.timedOut ? 'import-timeout' : skippedSize || /larger than max-filesize/i.test(stderrBuf) ? 'import-too-large' : `yt-dlp failed (code ${code})`;
+       job.stderr = stderrBuf.slice(-800);
+       tubeCleanupFiles(id);
+     } else {
+@@ -383,17 +394,15 @@
+       let title = '';
+       try { title = fs.readFileSync(path.join(os.tmpdir(), `admira-tube-${id}.title`), 'utf8').trim().split('\n').pop() || ''; } catch (e) {}
+       if (!outFile || !fs.existsSync(outFile)) {
+-        const allowExt = (fmt === 'audio') ? /\.(mp3|m4a|opus|webm|aac|wav|ogg)$/i : /\.(mp4|webm|mkv|mov)$/i;
+-        try {
+-          const files = fs.readdirSync(os.tmpdir()).filter(f => f.startsWith(`admira-tube-${id}.`) && allowExt.test(f));
+-          if (files.length) outFile = path.join(os.tmpdir(), files[0]);
+-        } catch (e) {}
+-      }
+-      if (!outFile || !fs.existsSync(outFile)) {
+         job.status = 'error'; job.error = 'yt-dlp produced no file'; job.stderr = stderrBuf.slice(-400);
+       } else {
+         let size = 0; try { size = fs.statSync(outFile).size; } catch (e) {}
+-        job.status = 'done'; job.file = outFile; job.size = size; job.title = title;
++        job.file = outFile;
++        if (!size || size > 2 * 1024 ** 3) {
++          job.status = 'error'; job.error = size ? 'import-too-large' : 'import-download';
++        } else {
++          job.status = 'done'; job.size = size; job.title = title;
++        }
+       }
+     }
+     // Si nadie recoge el fichero en 10 min, se descarta (y se borra del disco).
+@@ -468,7 +477,7 @@
+ }
+ 
+ async function tubePublishToStockWhenReady(jobId, url, fmt, comment, tags) {
+-  const MAX_MS = 8 * 60 * 1000;
++  const MAX_MS = 31 * 60 * 1000;
+   const t0 = Date.now();
+   try {
+     while (true) {
+@@ -477,7 +486,7 @@
+       if (!job) throw new Error('job desaparecido');
+       if (job.status === 'done') break;
+       if (job.status === 'error') throw new Error(job.error || 'descarga fallida');
+-      if (Date.now() - t0 > MAX_MS) throw new Error('timeout descarga (>8min)');
++      if (Date.now() - t0 > MAX_MS) throw new Error('timeout descarga (>30min)');
+     }
+     const job = TUBE_JOBS.get(jobId);
+     if (!job || !job.file || !fs.existsSync(job.file)) throw new Error('fichero no disponible');

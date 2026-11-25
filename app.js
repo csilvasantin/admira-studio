@@ -3998,10 +3998,10 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
     // string 'fallback' si el server aún no tiene los endpoints nuevos (404).
     async function importViaJob(ep, url, fmt, progress, stat) {
       const began = Date.now();
-      const {downloadWithFailover,IMPORT_NODES}=await import('/assets/import-failover.mjs?v=import-ha-20261018-16');
+      const {downloadWithFailover,IMPORT_NODES}=await import('/assets/import-failover.mjs?v=long-20261125');
       const selected=IMPORT_NODES.find(n=>n.base===ep.jobBase);
       const nodes=selected?[selected,...IMPORT_NODES.filter(n=>n.id!==selected.id)]:IMPORT_NODES;
-      return downloadWithFailover({url,format:fmt,nodes,maxBytes:300*1024*1024,onProgress:state=>{
+      return downloadWithFailover({url,format:fmt,nodes,maxBytes:STOCK_PARTES_MAX,jobMs:31*60*1000,onProgress:state=>{
         if(stat)stat.textContent=state.phase==='switching'?(ETIQ_EN?'// Continuing the import automatically…':'// Continuando la importación automáticamente…'):(ETIQ_EN?'// Importing media…':'// Importando contenido…')+(state.bytes?' '+(state.bytes/1048576).toFixed(1)+' MB':'');
         progress?.update(state.bytes||0,state.total||0,(Date.now()-began)/1000);
       }});
@@ -4102,7 +4102,14 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
           stat.textContent = `${prefijo}✓ Importado (${sizeMB} MB en ${sec}s) · ❌ Stock: ${fallo}\n// el archivo sigue en el player; pulsa 📌 para reintentar`;
           return { ok: false, error: 'Stock: ' + fallo };
         } catch (e) {
-          const msg = String(e && e.message || e);
+          const reason = String(e && e.message || e);
+          const messages = {
+            'import-offline': ETIQ_EN ? 'Import nodes unavailable' : 'Los nodos de importación no responden',
+            'import-too-large': ETIQ_EN ? 'File exceeds the 2 GiB Stock limit' : 'El archivo supera el límite de Stock de 2 GiB',
+            'import-timeout': ETIQ_EN ? 'Download timed out' : 'La descarga excedió el tiempo de espera',
+            'import-download': ETIQ_EN ? 'The node could not download the media' : 'El nodo respondió, pero falló la descarga del contenido'
+          };
+          const msg = messages[reason] || reason;
           progress?.error(msg.slice(0, 80));
           stat.textContent = `${prefijo}No se ha podido completar la importación. La URL queda preparada para reintentar.\n// ${msg}`;
           return { ok: false, error: msg };
