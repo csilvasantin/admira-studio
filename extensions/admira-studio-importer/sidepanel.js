@@ -17,7 +17,6 @@ const ui = {
   channel: document.getElementById('videoChannel'),
   comment: document.getElementById('comment'),
   tags: document.getElementById('tags'),
-  tagHelp: document.getElementById('tagHelp'),
   autostart: document.getElementById('autostart'),
   subtitleLanguage: document.getElementById('subtitleLanguage'),
   targetFormat: document.getElementById('targetFormat'),
@@ -32,7 +31,7 @@ const ui = {
 let activeTab = null;
 let context = null;
 let selectedResult = null;
-let selectedQuery = '';
+let lastYoutubeTabUrl = '';
 let defaultComment = '';
 let searchSequence = 0;
 let tagsEdited = false;
@@ -134,7 +133,7 @@ ui.login.addEventListener('click', async () => {
   }
 });
 
-function showResults(results, searchQuery = '') {
+function showResults(results) {
   const items = results.map(result => {
     const item = document.createElement('li');
     const button = document.createElement('button');
@@ -153,7 +152,6 @@ function showResults(results, searchQuery = '') {
     button.append(image, description);
     button.addEventListener('click', () => {
       selectedResult = result;
-      selectedQuery = searchQuery;
       for (const entry of ui.results.querySelectorAll('button')) {
         entry.setAttribute('aria-pressed', String(entry === button));
       }
@@ -177,7 +175,6 @@ ui.search.addEventListener('submit', async event => {
   showResults([]);
   if (videoUrl) {
     selectedResult = context?.url === videoUrl ? context : { url: videoUrl, short: /\/shorts\//i.test(query) };
-    selectedQuery = '';
     render(selectedResult);
     ui.searchStatus.textContent = 'Enlace listo para importar.';
     return;
@@ -195,7 +192,7 @@ ui.search.addEventListener('submit', async event => {
     const response = await chrome.runtime.sendMessage({ type: 'SEARCH_YOUTUBE', query });
     if (sequence !== searchSequence) return;
     if (!response?.ok) throw new Error(response?.error || 'YouTube no está disponible.');
-    showResults(response.results, query);
+    showResults(response.results);
     ui.searchStatus.textContent = response.results.length ? 'Elige un vídeo para importarlo.' : 'No se encontraron vídeos. Prueba otra búsqueda.';
   } catch (error) {
     if (sequence === searchSequence) ui.searchStatus.textContent = error.message;
@@ -297,11 +294,30 @@ async function showMediaDetails() {
   }
 }
 
+let verifiedTitle = null;
+async function resolveYoutubeTitle(url) {
+  try {
+    const endpoint = new URL('https://www.youtube.com/oembed');
+    endpoint.searchParams.set('url', url);
+    endpoint.searchParams.set('format', 'json');
+    const response = await fetch(endpoint, { credentials: 'omit', signal: AbortSignal.timeout(6000) });
+    if (!response.ok) return;
+    const data = await response.json();
+    if (context?.url !== url || !data.title) return;
+    verifiedTitle = { url, title: data.title, channel: data.author_name || '' };
+    const resolved = { ...context, ...verifiedTitle };
+    if (selectedResult?.url === url) selectedResult = resolved;
+    render(resolved);
+  } catch { /* Private videos may have no public title. */ }
+}
+
 function render(next) {
   const previousUrl = context && context.url;
   const source = next && (AdmiraImporter.canonicalUrl(next.url) || AdmiraMediaLink.publicURL(next.url));
+  if (source !== previousUrl) verifiedTitle = null;
   context = source ? {
     ...next,
+    ...(verifiedTitle?.url === source ? verifiedTitle : {}),
     url: source,
     thumbnail: next.thumbnail || AdmiraImporter.thumbnailUrl(next.url),
   } : null;
@@ -317,6 +333,7 @@ function render(next) {
   }
   if (!context) { void showMediaDetails(); return; }
   const external = !AdmiraImporter.videoId(context.url);
+  if (!external && context.url !== previousUrl) void resolveYoutubeTitle(context.url);
   document.getElementById('mediaOptions').hidden = external;
   document.getElementById('autoFormat').hidden = !external;
   ui.poster.hidden = external;
@@ -335,11 +352,9 @@ function render(next) {
   ui.channel.textContent = context.channel || hostname;
   updateSubtitleAvailability();
   if (!tagsEdited) {
-    const suggested = AdmiraImporter.suggestTags(context, selectedQuery);
+    const suggested = AdmiraImporter.suggestTags(context);
     ui.tags.value = suggested.join(', ');
-    ui.tagHelp.textContent = selectedQuery
-      ? 'Etiquetas del vídeo y de tu búsqueda. Puedes editarlas.'
-      : external ? 'Añade las etiquetas del contenido.' : 'Etiquetas sugeridas a partir de los datos de YouTube. Puedes editarlas.';
+
   }
   showStatus('Listo para importar.', '');
 }
@@ -373,7 +388,7 @@ async function contextFromTab(tab) {
     const result = await chrome.tabs.sendMessage(tab.id, { type: 'GET_CONTEXT' });
     if (url && AdmiraImporter.canonicalUrl(result?.url) === url) return result;
   } catch {}
-  return url ? { url, title: String(tab.title || '').replace(/\s+-\s+YouTube\s*$/i, ''), thumbnail: AdmiraImporter.thumbnailUrl(url), short: /\/shorts\//.test(tab.url) } : null;
+  return url ? { url, thumbnail: AdmiraImporter.thumbnailUrl(url), short: /\/shorts\//.test(tab.url) } : null;
 }
 
 async function refresh() {
@@ -388,6 +403,12 @@ async function refresh() {
     }
   }
   if (sequence !== refreshSequence) return;
+  const tabUrl = AdmiraImporter.canonicalUrl(tab?.url);
+  if (tabUrl && lastYoutubeTabUrl && tabUrl !== lastYoutubeTabUrl) {
+    selectedResult = null;
+    showResults([]);
+  }
+  if (tabUrl) lastYoutubeTabUrl = tabUrl;
   activeTab = tab || null;
   if (!selectedResult) render(next);
 }

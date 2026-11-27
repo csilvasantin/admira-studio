@@ -196,7 +196,6 @@ async function prepareQuickImport(rawUrl, tab) {
   if (!url) return;
   let context = { url: rawUrl };
   if (AdmiraImporter.canonicalUrl(tab?.url) === url) {
-    context.title = String(tab.title || '').replace(/\s+-\s+YouTube\s*$/i, '');
     try {
       const current = await chrome.tabs.sendMessage(tab.id, { type: 'GET_CONTEXT' });
       if (AdmiraImporter.canonicalUrl(current?.url) === url) context = current;
