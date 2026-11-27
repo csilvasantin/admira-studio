@@ -52,7 +52,7 @@
   <link rel="stylesheet" href="https://www.carlossilva.info/admira-design/nav.css" media="print" onload="this.media='all'">
   <link rel="preload" as="style" href="https://www.carlossilva.info/admira-design/contact-panel.css" onload="this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://www.carlossilva.info/admira-design/contact-panel.css"></noscript>
   <script defer src="https://www.carlossilva.info/admira-design/contact-panel.js"></script>
-  <link rel="stylesheet" href="/workspace.css?v=stock-audio-20261127">
+  <link rel="stylesheet" href="/workspace.css?v=stock-music-20261127">
   <style>
     /* Contador de elementos en stock (en el título), con flash al crecer */
     .stock-count{ font-variant-numeric:tabular-nums; display:inline-block; }
@@ -760,7 +760,7 @@
   <script src="/assets/stock-playlist-data.js?v=17.10.2026.r6.2255"></script>
   <script type="module">
     import * as tagLanguage from '/assets/stock-tag-language.mjs';
-  import {normalizeMusic,isMusic,hasMusicCards,matchesMusicType,cardHtml,bindMusicCards} from "/assets/music/cards.mjs?v=14.10.2026.r22.1928";
+  import {durationText,normalizeMusic,isMusic,hasMusicCards,matchesMusicType,cardHtml,bindMusicCards} from "/assets/music/cards.mjs?v=stock-music-20261127";
   import {isXpace, blendFor, xpacePoster} from "/assets/xpaces/catalog.mjs";
   import {isFurniture3D} from "/assets/furniture/catalog.mjs";
   import {readNavigation,normalizeNavigation,navigationUrl,saveNavigation} from "/assets/stock-navigation-state.mjs";
@@ -955,6 +955,24 @@
       const pos = (i / (n - 1)) * 100;
       return `background-image:url('${url}');background-repeat:no-repeat;background-size:${n * 100}% 100%;background-position:${pos}% center;image-rendering:pixelated;`;
     }
+    const trackDurations = new Map();
+    function rememberTrackDuration(event) {
+      const audio = event.target;
+      if (!audio.matches?.('audio[data-track-id]') || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+      const value = durationText({duration:audio.duration});
+      trackDurations.set(audio.dataset.trackId, value);
+      const badge = audio.parentElement.querySelector('.stock-track-duration');
+      if (badge) { badge.textContent = value; badge.hidden = false; }
+    }
+    for (const host of [grid, lightboxInner]) {
+      host.addEventListener('loadedmetadata', rememberTrackDuration, true);
+      host.addEventListener('durationchange', rememberTrackDuration, true);
+    }
+    function audioControls(it, autoplay = false) {
+      const value = trackDurations.get(String(it.id)) || durationText(it);
+      return `<audio data-track-id="${escAttr(it.id)}" src="${escAttr(it.url)}" controls preload="metadata" ${autoplay ? 'autoplay' : ''}></audio>
+              <span class="stock-track-duration" ${value ? '' : 'hidden'}>${value}</span>`;
+    }
     function renderPreview(it) {
       if (hasMusicCards(it)) return musicPreview(it);
       if (isFurniture3D(it)) return `<img src="${escAttr(it.poster || it.thumbnail)}" alt="${escAttr(it.title)}" loading="lazy"><span class="xpace-badge">Mueble · 3D</span>`;
@@ -1013,7 +1031,7 @@
       if (it.type === 'audio' || it.type === 'locucion' || it.type === 'music') {
         const cover = it.thumbnail || '';
         return `${cover ? `<img class="stock-cover" src="${cover}" alt="" loading="lazy">` : '<div class="stock-cover-empty">▶</div>'}
-                <audio src="${escAttr(it.url)}" preload="metadata" controls></audio>`;
+                ${audioControls(it)}`;
       }
       // Una CÁPSULA no se reproduce: se lee. Es el conocimiento que un consejero saca
       // de una pieza —el cuerpo va en `comment`— y sin este caso caía en el volcado
@@ -1737,19 +1755,20 @@
       } else if (it.type === 'twin-npc') {
         media = `<img src="${it.url}" alt="" style="image-rendering:pixelated;object-fit:contain;background:#0a140a;">`;
       } else if (it.type === 'image' || it.type === 'digital-twin') {
-        media = `<img src="${it.thumbnail || it.url}" alt="">`;
+        media = `<img src="${escAttr(it.url || it.thumbnail)}" alt="">`;
       } else if (it.type === 'video' || it.type === 'animation') {
         media = `<video src="${it.url}" ${(it.poster || it.thumbnail) ? `poster="${escAttr(it.poster || it.thumbnail)}"` : ''} controls autoplay></video>`;
       } else if (it.type === 'audio' || it.type === 'locucion' || it.type === 'music') {
         const cover = it.thumbnail || '';
         media = `${cover ? `<img class="stock-cover" src="${cover}" alt="">` : '<div class="stock-cover-empty">▶</div>'}
-                 <audio src="${it.url}" controls autoplay></audio>`;
+                 ${audioControls(it, true)}`;
       } else if (isCapsule(it)) {
         const cara = it.thumbnail ? `<img class="stock-cover" src="${it.thumbnail}" alt="">` : '';
         media = `${cara}<pre class="stock-capsula">${String(it.comment || '').trim()}</pre>`;
       } else {
         media = `<pre>${JSON.stringify(it, null, 2)}</pre>`;
       }
+      lightboxInner.classList.toggle('expanded-media', !hasMusicCards(it) && ['image','audio','music','locucion'].includes(it.type));
       lightboxInner.innerHTML = media;
       // Cápsula desde URL: el tramo del b-roll y el crédito llevan a la fuente (assets/capsula-fuente-interactiva.js).
       try { window.AdmiraCapsulaFuente?.attach(lightboxInner.querySelector('video'), it); } catch (_) {}
