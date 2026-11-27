@@ -3,10 +3,6 @@
 
 const ROOT_ID = 'admira-studio-importer-root';
 
-function textFrom(selector) {
-  return String(document.querySelector(selector)?.textContent || '').replace(/\s+/g, ' ').trim();
-}
-
 function pageContext() {
   const url = AdmiraImporter.canonicalUrl(location.href);
   const meta = selector => document.querySelector(selector)?.content || '';
@@ -14,16 +10,12 @@ function pageContext() {
   const id = AdmiraImporter.videoId(url);
   const matchingMetadata = !!id && (metaUrl ? metaUrl === url : meta('meta[itemprop="videoId"]') === id);
   const short = location.pathname.startsWith('/shorts/');
-  const title = String((matchingMetadata && meta('meta[property="og:title"]'))
-    || (!short && textFrom('ytd-watch-metadata h1'))
-    || document.title || '').replace(/\s+-\s+YouTube\s*$/i, '').trim().slice(0, 180);
-  const channel = (short ? textFrom('ytd-reel-video-renderer[is-active] #channel-name a')
-    : textFrom('ytd-watch-metadata ytd-channel-name a')
-      || textFrom('#owner #channel-name a')
-      || textFrom('ytm-slim-owner-renderer .slim-owner-channel-name')).slice(0, 100);
   const player = short ? document.querySelector('ytd-reel-video-renderer[is-active]')
     : document.querySelector('ytd-watch-flexy[video-id]');
   const playerId = player?.getAttribute('video-id') || player?.getAttribute('videoid');
+  const playerMatches = !!id && playerId === id;
+  const title = String((matchingMetadata && meta('meta[property="og:title"]')) || '').trim().slice(0, 180);
+  const channel = playerMatches ? String(player.querySelector(short ? '#channel-name a' : '#owner #channel-name a')?.textContent || '').trim().slice(0, 100) : '';
   const video = (!short || player) && (!playerId || playerId === id)
     ? (player || document).querySelector(short ? 'video' : 'video.html5-main-video') : null;
   const original = video && !video.closest('.ad-showing') ? video : null;

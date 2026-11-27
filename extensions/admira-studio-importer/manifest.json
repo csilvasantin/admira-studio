@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "AdmiraStudioImporter",
   "short_name": "Admira Importer",
-  "version": "1.0.11",
+  "version": "1.0.12",
   "description": "Importa imágenes, vídeos y audios desde enlaces públicos de LinkedIn, YouTube y otras webs al Stock de Admira Studio.",
   "minimum_chrome_version": "116",
   "icons": {

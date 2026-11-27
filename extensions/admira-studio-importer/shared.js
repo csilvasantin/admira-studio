@@ -45,7 +45,7 @@
         && !STOP_WORDS.has(word) && (!/^\d+$/.test(word) || /^(19|20)\d{2}$/.test(word)));
   }
 
-  function suggestTags(context, searchQuery = '') {
+  function suggestTags(context) {
     if (!videoId(context?.url)) return [];
     const tags = new Set();
     const fold = value => String(value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -61,19 +61,19 @@
     const year = metadata.match(/(?:released on:|lanzamiento:|℗)\s*((?:19|20)\d{2})\b/)?.[1]
       || fold(rawTitle).match(/\b(?:19|20)\d{2}\b/)?.[0]
       || metadata.match(/\bemision\s+(?:del?\s+)?\d{1,2}[-/.]\d{1,2}[-/.]((?:19|20)\d{2})\b/)?.[1];
-    const music = /\b(?:musica|music|cancion|videoclip|album|vevo)\b|℗/.test(metadata);
-    if (music) add('musica');
-    if (year) add(year);
-    if (/\b(?:en|idioma) (?:castellano|espanol)\b/.test(metadata)) add('castellano');
-
+    const version = rawTitle.match(/\b(radio (?:edit|mix)|extended (?:mix|version)|album version)\b/i)?.[1];
     const quoted = title.match(/^(.+?)\s+["“]([^"”]+)["”]$/);
     const parts = quoted ? quoted.slice(1) : title.split(/\s+[-–—·]\s+/);
+    const song = version && parts.length >= 2;
     for (const phrase of parts.slice(0, 2)) {
-      if (tagWords(fold(phrase)).length && phrase.trim().split(/\s+/).length <= 8) add(phrase);
+      const label = song ? phrase.replace(/\s+(?:HQ|HD|4K)\s*$/i, '').replace(/\s*[(\[]?(?:radio (?:edit|mix)|extended (?:mix|version)|album version)[)\]]?\s*$/i, '').trim() : phrase;
+      if (tagWords(fold(label)).length && label.trim().split(/\s+/).length <= (song ? 16 : 8)) add(label.replace(/['’]/g, ''));
     }
-    if (tagWords(fold(channel)).length && channel.trim().split(/\s+/).length <= 6) add(channel);
-    const searchTag = fold(searchQuery).replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 64).replace(/^-|-$/g, '');
-    if (searchTag) tags.add(searchTag);
+    if (song) add(version);
+    if (song || /\b(?:musica|music|cancion|videoclip|album|vevo)\b|℗/.test(metadata)) add('musica');
+    if (year) add(year);
+    if (/\b(?:en|idioma) (?:castellano|espanol)\b/.test(metadata)) add('castellano');
+    if (parts.length === 1 && tagWords(fold(channel)).length && channel.trim().split(/\s+/).length <= 6) add(channel);
     return [...tags];
   }
 
