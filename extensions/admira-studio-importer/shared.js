@@ -126,7 +126,7 @@
     const target = new URL('https://www.admira.studio/stock.html');
     target.searchParams.set('importSource', 'chrome');
     target.searchParams.set('importUrl', sourceUrl);
-    target.searchParams.set('importFormat', !youtube ? 'auto' : data?.format === 'audio' ? 'audio' : 'video');
+    target.searchParams.set('importFormat', !youtube ? 'auto' : ['audio', 'both'].includes(data?.format) ? data.format : 'video');
     target.searchParams.set('importAutostart', data && data.autostart === false ? '0' : '1');
     const priority=data?.priority===undefined ? 2 : data.priority;
     if(![0,1,2].includes(priority))throw new Error('Prioridad no válida.');

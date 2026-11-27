@@ -3773,36 +3773,46 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
       wrap.hidden = false;
       wrap.dataset.kind = fmt; // for CSS styling (audio vs video)
       if (kind) kind.textContent = fmt === 'video' ? '🎬 VIDEO · descargando' : '🎵 AUDIO · descargando';
-      if (stats) stats.textContent = '0 MB · 0.0s';
-      if (fill) fill.style.width = '0%';
+      const started = performance.now();
+      let received = 0;
+      let total = 0;
+      const elapsed = () => ((performance.now() - started) / 1000).toFixed(1);
+      function renderStats() {
+        if (!stats) return;
+        const mb = (received / 1048576).toFixed(2);
+        const pct = Math.min(100, received / total * 100);
+        stats.textContent = total > 0
+          ? `${mb} / ${(total / 1048576).toFixed(2)} MB · ${pct.toFixed(0)}% · ${elapsed()}s`
+          : `${mb} MB · ${elapsed()}s`;
+      }
+      renderStats();
+      const timer = setInterval(renderStats, 250);
+      if (fill) { fill.style.width = '0%'; fill.style.background = ''; }
       if (indet) indet.hidden = false;
       return {
-        update(receivedBytes, totalBytes, sec) {
-          const mb = (receivedBytes / 1024 / 1024).toFixed(2);
-          if (totalBytes > 0) {
-            const pct = Math.min(100, (receivedBytes / totalBytes) * 100);
-            if (fill) fill.style.width = pct.toFixed(1) + '%';
-            if (indet) indet.hidden = true;
-            if (stats) stats.textContent = `${mb} / ${(totalBytes / 1024 / 1024).toFixed(2)} MB · ${pct.toFixed(0)}% · ${sec.toFixed(1)}s`;
-          } else {
-            if (indet) indet.hidden = false;
-            if (stats) stats.textContent = `${mb} MB · ${sec.toFixed(1)}s`;
-          }
+        update(receivedBytes, totalBytes) {
+          received = receivedBytes;
+          total = totalBytes;
+          if (fill && total > 0) fill.style.width = Math.min(100, received / total * 100).toFixed(1) + '%';
+          if (indet) indet.hidden = total > 0;
+          renderStats();
         },
-        done(receivedBytes, sec) {
-          const mb = (receivedBytes / 1024 / 1024).toFixed(2);
+        done(receivedBytes) {
+          clearInterval(timer);
+          const mb = (receivedBytes / 1048576).toFixed(2);
           if (fill) fill.style.width = '100%';
           if (indet) indet.hidden = true;
           if (kind) kind.textContent = (fmt === 'video' ? '🎬 VIDEO' : '🎵 AUDIO') + ' · ✅ listo';
-          if (stats) stats.textContent = `${mb} MB · ${sec.toFixed(1)}s`;
+          if (stats) stats.textContent = `${mb} MB · ${elapsed()}s`;
         },
         error(msg) {
+          clearInterval(timer);
           if (kind) kind.textContent = (fmt === 'video' ? '🎬 VIDEO' : '🎵 AUDIO') + ' · ❌ error';
           if (indet) indet.hidden = true;
           if (fill) fill.style.background = '#ff6d6d';
           if (stats) stats.textContent = String(msg || '').slice(0, 80);
         },
-        hide() { if (wrap) wrap.hidden = true; },
+        hide() { clearInterval(timer); wrap.hidden = true; },
       };
     }
 
@@ -3956,12 +3966,13 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
             + hechos.map(h => `// ${h.ok ? '✅' : '❌'} ${h.nombre}${h.ok ? '' : ' — ' + String(h.error).slice(0, 160)}`).join('\n');
         }
         if (ok.length && ok.length === total) {
-          const newId = ok[ok.length - 1].id || '';
+          const selected = ok.find(h => h.fmt === 'video' && h.url === chromeCustomFormat?.url) || ok[ok.length - 1];
+          const newId = selected.id || '';
           setTimeout(() => {
             try { dlg.close(); } catch {}
             const destination=new URL('https://www.admira.studio/stock.html');
             if(newId)destination.searchParams.set('highlight',newId);
-            if(chromeCustomFormat&&ok.length===1&&ok[0].url===chromeCustomFormat.url){destination.searchParams.set('adapterProject',chromeCustomFormat.project);destination.searchParams.set('adapterFormat',chromeCustomFormat.custom);}
+            if(chromeCustomFormat&&selected.fmt==='video'&&selected.url===chromeCustomFormat.url){destination.searchParams.set('adapterProject',chromeCustomFormat.project);destination.searchParams.set('adapterFormat',chromeCustomFormat.custom);}
             location.href=destination.href;
           }, total > 1 ? 1800 : 900);
         }
@@ -4054,7 +4065,9 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
           const importedTitle = out.title || '';
           const sec = ((Date.now() - t0) / 1000).toFixed(1);
           const sizeMB = (blob.size / 1024 / 1024).toFixed(2);
-          progress?.done(blob.size, parseFloat(sec));
+          progress?.update(blob.size, blob.size);
+          const progressKind = document.getElementById('importProgressKind');
+          if (progressKind) progressKind.textContent = (fmt === 'video' ? '🎬 VIDEO' : '🎵 AUDIO') + ' · subiendo a Stock';
           const blobUrl = URL.createObjectURL(blob);
           const kind = fmt === 'video' ? 'video' : 'audio';
           const elTag = kind;
@@ -4067,7 +4080,9 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
             prompt: url,
             title: importedTitle || null,
             comment: comment || null,
-            tags: etiquetasImport(kind),
+            tags: kind === 'audio'
+              ? ['winamp', ...(etiquetasImport(kind) || []).filter(tag => !/^(?:winamp|adaptar-(?:vertical|horizontal|ambos)|formato-original|sin-subtitulos|subtitulos-es|subtitles-en)$/i.test(tag))]
+              : etiquetasImport(kind),
             searchContext:{version:1,description:typeof out.description==='string' ? out.description : ''},
             costEst: `gratis · ${sizeMB}MB · ${sec}s`,
             url: blobUrl,
@@ -4092,13 +4107,15 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
           const publishBtn = player?.querySelector('.publish-btn');
           // Más de 8 MB: sube por partes; el texto de estado enseña el avance.
           const result = await publishToStock(importMeta, publishBtn, {
-            onProgress: (hecho, total) => { stat.textContent = `${prefijo}✓ Importado (${sizeMB} MB en ${sec}s) · subiendo a Stock… ${Math.floor(hecho / total * 100)} %`; },
+            onProgress: (hecho, total) => { progress?.update(hecho, total); stat.textContent = `${prefijo}✓ Importado (${sizeMB} MB en ${sec}s) · subiendo a Stock… ${Math.floor(hecho / total * 100)} %`; },
           });
           if (result && result.ok) {
+            progress?.done(blob.size);
             stat.textContent = `${prefijo}✓ Importado (${sizeMB} MB en ${sec}s) · ✅ en Stock`;
             return { ok: true, id: result.id || '' };
           }
           const fallo = (result && result.error || 'fallo').slice(0, 120);
+          progress?.error(fallo);
           stat.textContent = `${prefijo}✓ Importado (${sizeMB} MB en ${sec}s) · ❌ Stock: ${fallo}\n// el archivo sigue en el player; pulsa 📌 para reintentar`;
           return { ok: false, error: 'Stock: ' + fallo };
         } catch (e) {
@@ -4130,7 +4147,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
 
     async function runImport() {
       if (importInFlight || !lastImportArgs) return;
-      const { urls, fmt, comment } = lastImportArgs;
+      const { jobs, comment } = lastImportArgs;
       const stat = document.getElementById('importStatus');
       stat.style.display = 'block';
       retryBtn.hidden = true;
@@ -4148,36 +4165,39 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
           return;
         }
 
-        const total = urls.length;
+        const total = jobs.length;
         const hechos = [];
         for (let i = 0; i < total; i++) {
-          const url = urls[i];
+          const { url, fmt } = jobs[i];
+          stat.dataset.importFormat = fmt;
+          stat.dataset.importUrl = url;
           const prefijo = total > 1 ? `// [${i + 1}/${total}] ` : '// ';
           stat.textContent = `${prefijo}${ep.kind} OK · descargando ${fmt}…\n// puede tardar 10-60s según media\n// ${url}`;
           const r = await importarUna(ep, url, fmt, comment, stat, prefijo);
-          hechos.push({ url, ...(r || { ok: false, error: 'sin resultado' }) });
+          hechos.push({ url, fmt, ...(r || { ok: false, error: 'sin resultado' }) });
           if (total > 1 && i < total - 1) await new Promise(r2 => setTimeout(r2, 600));
         }
 
         const ok = hechos.filter(h => h.ok);
         if (total > 1) {
           stat.textContent = `// ${ok.length} de ${total} en el Stock\n`
-            + hechos.map(h => `// ${h.ok ? '✅' : '❌'} ${h.url}${h.ok ? '' : ' — ' + String(h.error).slice(0, 140)}`).join('\n');
+            + hechos.map(h => `// ${h.ok ? '✅' : '❌'} ${h.fmt.toUpperCase()} · ${h.url}${h.ok ? '' : ' — ' + String(h.error).slice(0, 140)}`).join('\n');
         }
         // Las que fallaron se quedan en el campo para poder reintentarlas solas.
-        const fallidas = hechos.filter(h => !h.ok).map(h => h.url);
+        const fallidas = hechos.filter(h => !h.ok);
         if (fallidas.length) {
           const campo = document.getElementById('import-url');
-          if (campo) campo.value = fallidas.join('\n');
-          lastImportArgs = { urls: fallidas, fmt, comment };
+          if (campo) campo.value = [...new Set(fallidas.map(h => h.url))].join('\n');
+          lastImportArgs = { jobs: fallidas, comment };
           retryBtn.hidden = false;
         } else if (ok.length) {
-          const newId = ok[ok.length - 1].id || '';
+          const selected = ok.find(h => h.fmt === 'video' && h.url === chromeCustomFormat?.url) || ok[ok.length - 1];
+          const newId = selected.id || '';
           setTimeout(() => {
             try { dlg.close(); } catch {}
             const destination=new URL('https://www.admira.studio/stock.html');
             if(newId)destination.searchParams.set('highlight',newId);
-            if(chromeCustomFormat&&ok.length===1&&ok[0].url===chromeCustomFormat.url){destination.searchParams.set('adapterProject',chromeCustomFormat.project);destination.searchParams.set('adapterFormat',chromeCustomFormat.custom);}
+            if(chromeCustomFormat&&selected.fmt==='video'&&selected.url===chromeCustomFormat.url){destination.searchParams.set('adapterProject',chromeCustomFormat.project);destination.searchParams.set('adapterFormat',chromeCustomFormat.custom);}
             location.href=destination.href;
           }, total > 1 ? 1800 : 900);
         }
@@ -4191,14 +4211,20 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
     chromeImportButton?.addEventListener('click', () => {
       const raw = document.getElementById('import-url').value;
       const urls = parseUrls(raw);
-      const fmt = document.querySelector('input[name="import-fmt"]:checked')?.value || 'video';
+      const formats = [...document.querySelectorAll('input[name="import-fmt"]:checked')].map(input => input.value);
+      if (!formats.length) {
+        const stat = document.getElementById('importStatus');
+        stat.style.display = 'block';
+        stat.textContent = ETIQ_EN ? 'Select video, audio or both.' : 'Selecciona vídeo, audio o ambos.';
+        return;
+      }
       const comment = (document.getElementById('import-comment')?.value || '').trim();
       if (!urls.length) {
         const stat = document.getElementById('importStatus');
         if (stat && raw.trim()) { stat.style.display = 'block'; stat.textContent = '// Ninguna URL válida: tienen que empezar por http:// o https://'; }
         return;
       }
-      lastImportArgs = { urls, fmt, comment };
+      lastImportArgs = { jobs: urls.flatMap(url => formats.map(fmt => ({ url, fmt }))), comment };
       runImport();
     });
 
@@ -4226,7 +4252,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
       const params = new URLSearchParams(location.search);
       if (params.get('importSource') !== 'chrome') return;
       const url = youtubeUrlFromChrome(params.get('importUrl'));
-      const format = params.get('importFormat') === 'audio' ? 'audio' : 'video';
+      const format = ['audio', 'both'].includes(params.get('importFormat')) ? params.get('importFormat') : 'video';
       const comment = String(params.get('importComment') || '').slice(0, 500);
       const tags = String(params.get('importTags') || '').slice(0, 400);
       const title = String(params.get('importTitle') || '').slice(0, 180);
@@ -4258,12 +4284,11 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
         const urlField = document.getElementById('import-url');
         const commentField = document.getElementById('import-comment');
         const tagsField = campoEtiquetasImport();
-        const formatField = document.querySelector(`input[name="import-fmt"][value="${format}"]`);
         if (urlField) urlField.value = url;
         if (commentField) commentField.value = comment;
         if (tagsField && tags) tagsField.value = tags;
-        if (formatField) {
-          formatField.checked = true;
+        for (const formatField of document.querySelectorAll('input[name="import-fmt"]')) {
+          formatField.checked = format === 'both' || formatField.value === format;
           formatField.dispatchEvent(new Event('change', { bubbles: true }));
         }
         const stat = document.getElementById('importStatus');

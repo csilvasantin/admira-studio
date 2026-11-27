@@ -52,7 +52,7 @@
   <link rel="stylesheet" href="https://www.carlossilva.info/admira-design/nav.css" media="print" onload="this.media='all'">
   <link rel="preload" as="style" href="https://www.carlossilva.info/admira-design/contact-panel.css" onload="this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://www.carlossilva.info/admira-design/contact-panel.css"></noscript>
   <script defer src="https://www.carlossilva.info/admira-design/contact-panel.js"></script>
-  <link rel="stylesheet" href="/workspace.css?v=stock-media-stretch-20261105-3">
+  <link rel="stylesheet" href="/workspace.css?v=stock-audio-20261127">
   <style>
     /* Contador de elementos en stock (en el título), con flash al crecer */
     .stock-count{ font-variant-numeric:tabular-nums; display:inline-block; }
@@ -569,14 +569,14 @@
       </div>
       <div class="field">
         <label>Formato</label>
-        <div class="import-fmt" role="radiogroup" aria-label="Formato de importación">
+        <div class="import-fmt" role="group" aria-label="Formato de importación">
           <label class="import-fmt-chip is-audio">
-            <input type="radio" name="import-fmt" value="audio">
+            <input type="checkbox" name="import-fmt" value="audio">
             <span class="import-fmt-icon" aria-hidden="true">🎵</span>
-            <span class="import-fmt-label"><b>AUDIO</b><small>mp3 · sólo pista de audio</small></span>
+            <span class="import-fmt-label"><b>AUDIO</b><small>MP3 · Winamp</small></span>
           </label>
           <label class="import-fmt-chip is-video">
-            <input type="radio" name="import-fmt" value="video" checked>
+            <input type="checkbox" name="import-fmt" value="video" checked>
             <span class="import-fmt-icon" aria-hidden="true">🎬</span>
             <span class="import-fmt-label"><b>VIDEO</b><small>mp4 · video + audio</small></span>
           </label>
@@ -747,7 +747,7 @@
   </dialog>
 
   <script defer src="/matrix-rain.js?v=17.10.2026.r6.2255"></script>
-  <script src="/app.js?v=admira-studio-importer-20261024-2"></script>
+  <script src="/app.js?v=stock-audio-20261127"></script>
   <script src="/assets/content-title.js"></script>
   <script src="/assets/stock-search.js?v=17.10.2026.r6.2255"></script>
   <link rel="stylesheet" href="/assets/stock-sync-creative.css?v=17.10.2026.r6.2255">
@@ -1013,7 +1013,7 @@
       if (it.type === 'audio' || it.type === 'locucion' || it.type === 'music') {
         const cover = it.thumbnail || '';
         return `${cover ? `<img class="stock-cover" src="${cover}" alt="" loading="lazy">` : '<div class="stock-cover-empty">▶</div>'}
-                <audio src="${it.url}" preload="none" controls></audio>`;
+                <audio src="${escAttr(it.url)}" preload="metadata" controls></audio>`;
       }
       // Una CÁPSULA no se reproduce: se lee. Es el conocimiento que un consejero saca
       // de una pieza —el cuerpo va en `comment`— y sin este caso caía en el volcado
