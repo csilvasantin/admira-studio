@@ -2879,12 +2879,14 @@ body[data-page="stock"] .primary-nav a[data-nav="stock"] {
 
 /* La portada y los controles de audio comparten la altura de la ficha en lista. */
 @media (min-width: 481px) {
-  .stock-grid.view-list .stock-card-media:has(> audio) {
+  .stock-grid.view-list .stock-card-media:has(> audio),
+  .stock-grid.view-list .stock-card[data-type="image"] .stock-card-media {
     align-self: stretch;
     aspect-ratio: auto;
     min-height: 80px;
   }
-  .stock-grid.view-list .stock-card-media:has(> audio) > :is(.stock-cover, .stock-cover-empty) {
+  .stock-grid.view-list .stock-card-media:has(> audio) > :is(.stock-cover, .stock-cover-empty),
+  .stock-grid.view-list .stock-card[data-type="image"] .stock-card-media > img {
     position: absolute;
     inset: 0;
     object-fit: cover;
@@ -2933,6 +2935,16 @@ body[data-page="stock"] .primary-nav a[data-nav="stock"] {
 }
 .stock-lightbox-inner audio { width: min(640px, 100%); }
 .stock-lightbox-inner .stock-cover { max-height: 60vh; }
+.stock-lightbox-inner.expanded-media { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.stock-lightbox-inner.expanded-media:has(> audio) { grid-template-rows: minmax(0, 1fr) auto; }
+.stock-lightbox-inner.expanded-media > :is(img, .stock-cover-empty) {
+  width: 100%; height: 100%; min-height: 0; max-height: none; object-fit: contain;
+}
+.stock-lightbox-inner.expanded-media > audio { width: 100%; }
+.stock-track-duration {
+  position: absolute; right: 4px; bottom: 34px; z-index: 2;
+  background: #101510; color: white; padding: 2px 5px; font: 12px monospace;
+}
 .stock-lightbox-meta {
   color: var(--ink);
   font-family: inherit;

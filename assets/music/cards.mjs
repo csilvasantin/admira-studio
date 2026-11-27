@@ -6,7 +6,9 @@ export function sunoSource(item) {
     (item?.motor==='local' && ['audio','music'].includes(item?.type) && (Array.isArray(item.tags)?item.tags:[]).some(tag=>/^suno$/i.test(String(tag))));
 }
 export function isMusic(item) {
-  return item?.type === 'music' || (sunoSource(item) && ['audio','video'].includes(item?.type)) ||
+  const taggedAudio = item?.type === 'audio' && Array.isArray(item.tags) && item.tags.some(tag =>
+    /^(?:music|musica|música|song|canción|cancion)$/i.test(String(tag).trim().replace(/^#/, '')));
+  return taggedAudio || item?.type === 'music' || (sunoSource(item) && ['audio','video'].includes(item?.type)) ||
     (item?.musicCard?.schema === 'admira.music-card.v1' && typeof item.musicCard.trackId === 'string');
 }
 export function normalizeMusic(item) {
