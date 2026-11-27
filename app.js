@@ -3956,12 +3956,13 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
             + hechos.map(h => `// ${h.ok ? '✅' : '❌'} ${h.nombre}${h.ok ? '' : ' — ' + String(h.error).slice(0, 160)}`).join('\n');
         }
         if (ok.length && ok.length === total) {
-          const newId = ok[ok.length - 1].id || '';
+          const selected = ok.find(h => h.fmt === 'video' && h.url === chromeCustomFormat?.url) || ok[ok.length - 1];
+          const newId = selected.id || '';
           setTimeout(() => {
             try { dlg.close(); } catch {}
             const destination=new URL('https://www.admira.studio/stock.html');
             if(newId)destination.searchParams.set('highlight',newId);
-            if(chromeCustomFormat&&ok.length===1&&ok[0].url===chromeCustomFormat.url){destination.searchParams.set('adapterProject',chromeCustomFormat.project);destination.searchParams.set('adapterFormat',chromeCustomFormat.custom);}
+            if(chromeCustomFormat&&selected.fmt==='video'&&selected.url===chromeCustomFormat.url){destination.searchParams.set('adapterProject',chromeCustomFormat.project);destination.searchParams.set('adapterFormat',chromeCustomFormat.custom);}
             location.href=destination.href;
           }, total > 1 ? 1800 : 900);
         }
@@ -4067,7 +4068,9 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
             prompt: url,
             title: importedTitle || null,
             comment: comment || null,
-            tags: etiquetasImport(kind),
+            tags: kind === 'audio'
+              ? ['winamp', ...(etiquetasImport(kind) || []).filter(tag => !/^(?:winamp|adaptar-(?:vertical|horizontal|ambos)|formato-original|sin-subtitulos|subtitulos-es|subtitles-en)$/i.test(tag))]
+              : etiquetasImport(kind),
             searchContext:{version:1,description:typeof out.description==='string' ? out.description : ''},
             costEst: `gratis · ${sizeMB}MB · ${sec}s`,
             url: blobUrl,
@@ -4130,7 +4133,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
 
     async function runImport() {
       if (importInFlight || !lastImportArgs) return;
-      const { urls, fmt, comment } = lastImportArgs;
+      const { jobs, comment } = lastImportArgs;
       const stat = document.getElementById('importStatus');
       stat.style.display = 'block';
       retryBtn.hidden = true;
@@ -4148,36 +4151,39 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
           return;
         }
 
-        const total = urls.length;
+        const total = jobs.length;
         const hechos = [];
         for (let i = 0; i < total; i++) {
-          const url = urls[i];
+          const { url, fmt } = jobs[i];
+          stat.dataset.importFormat = fmt;
+          stat.dataset.importUrl = url;
           const prefijo = total > 1 ? `// [${i + 1}/${total}] ` : '// ';
           stat.textContent = `${prefijo}${ep.kind} OK · descargando ${fmt}…\n// puede tardar 10-60s según media\n// ${url}`;
           const r = await importarUna(ep, url, fmt, comment, stat, prefijo);
-          hechos.push({ url, ...(r || { ok: false, error: 'sin resultado' }) });
+          hechos.push({ url, fmt, ...(r || { ok: false, error: 'sin resultado' }) });
           if (total > 1 && i < total - 1) await new Promise(r2 => setTimeout(r2, 600));
         }
 
         const ok = hechos.filter(h => h.ok);
         if (total > 1) {
           stat.textContent = `// ${ok.length} de ${total} en el Stock\n`
-            + hechos.map(h => `// ${h.ok ? '✅' : '❌'} ${h.url}${h.ok ? '' : ' — ' + String(h.error).slice(0, 140)}`).join('\n');
+            + hechos.map(h => `// ${h.ok ? '✅' : '❌'} ${h.fmt.toUpperCase()} · ${h.url}${h.ok ? '' : ' — ' + String(h.error).slice(0, 140)}`).join('\n');
         }
         // Las que fallaron se quedan en el campo para poder reintentarlas solas.
-        const fallidas = hechos.filter(h => !h.ok).map(h => h.url);
+        const fallidas = hechos.filter(h => !h.ok);
         if (fallidas.length) {
           const campo = document.getElementById('import-url');
-          if (campo) campo.value = fallidas.join('\n');
-          lastImportArgs = { urls: fallidas, fmt, comment };
+          if (campo) campo.value = [...new Set(fallidas.map(h => h.url))].join('\n');
+          lastImportArgs = { jobs: fallidas, comment };
           retryBtn.hidden = false;
         } else if (ok.length) {
-          const newId = ok[ok.length - 1].id || '';
+          const selected = ok.find(h => h.fmt === 'video' && h.url === chromeCustomFormat?.url) || ok[ok.length - 1];
+          const newId = selected.id || '';
           setTimeout(() => {
             try { dlg.close(); } catch {}
             const destination=new URL('https://www.admira.studio/stock.html');
             if(newId)destination.searchParams.set('highlight',newId);
-            if(chromeCustomFormat&&ok.length===1&&ok[0].url===chromeCustomFormat.url){destination.searchParams.set('adapterProject',chromeCustomFormat.project);destination.searchParams.set('adapterFormat',chromeCustomFormat.custom);}
+            if(chromeCustomFormat&&selected.fmt==='video'&&selected.url===chromeCustomFormat.url){destination.searchParams.set('adapterProject',chromeCustomFormat.project);destination.searchParams.set('adapterFormat',chromeCustomFormat.custom);}
             location.href=destination.href;
           }, total > 1 ? 1800 : 900);
         }
@@ -4191,14 +4197,20 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
     chromeImportButton?.addEventListener('click', () => {
       const raw = document.getElementById('import-url').value;
       const urls = parseUrls(raw);
-      const fmt = document.querySelector('input[name="import-fmt"]:checked')?.value || 'video';
+      const formats = [...document.querySelectorAll('input[name="import-fmt"]:checked')].map(input => input.value);
+      if (!formats.length) {
+        const stat = document.getElementById('importStatus');
+        stat.style.display = 'block';
+        stat.textContent = ETIQ_EN ? 'Select video, audio or both.' : 'Selecciona vídeo, audio o ambos.';
+        return;
+      }
       const comment = (document.getElementById('import-comment')?.value || '').trim();
       if (!urls.length) {
         const stat = document.getElementById('importStatus');
         if (stat && raw.trim()) { stat.style.display = 'block'; stat.textContent = '// Ninguna URL válida: tienen que empezar por http:// o https://'; }
         return;
       }
-      lastImportArgs = { urls, fmt, comment };
+      lastImportArgs = { jobs: urls.flatMap(url => formats.map(fmt => ({ url, fmt }))), comment };
       runImport();
     });
 
@@ -4226,7 +4238,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
       const params = new URLSearchParams(location.search);
       if (params.get('importSource') !== 'chrome') return;
       const url = youtubeUrlFromChrome(params.get('importUrl'));
-      const format = params.get('importFormat') === 'audio' ? 'audio' : 'video';
+      const format = ['audio', 'both'].includes(params.get('importFormat')) ? params.get('importFormat') : 'video';
       const comment = String(params.get('importComment') || '').slice(0, 500);
       const tags = String(params.get('importTags') || '').slice(0, 400);
       const title = String(params.get('importTitle') || '').slice(0, 180);
@@ -4258,12 +4270,11 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
         const urlField = document.getElementById('import-url');
         const commentField = document.getElementById('import-comment');
         const tagsField = campoEtiquetasImport();
-        const formatField = document.querySelector(`input[name="import-fmt"][value="${format}"]`);
         if (urlField) urlField.value = url;
         if (commentField) commentField.value = comment;
         if (tagsField && tags) tagsField.value = tags;
-        if (formatField) {
-          formatField.checked = true;
+        for (const formatField of document.querySelectorAll('input[name="import-fmt"]')) {
+          formatField.checked = format === 'both' || formatField.value === format;
           formatField.dispatchEvent(new Event('change', { bubbles: true }));
         }
         const stat = document.getElementById('importStatus');

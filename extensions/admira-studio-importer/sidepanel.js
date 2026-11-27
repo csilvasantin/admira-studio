@@ -55,8 +55,13 @@ function selectedProject() {
   return projectSession.projects.some(project => project.id === id) ? id : null;
 }
 
+function selectedMediaFormat() {
+  const selected = [...document.querySelectorAll('input[name="format"]:checked')];
+  return selected.length === 2 ? 'both' : selected[0]?.value || '';
+}
+
 function updateImportAvailability() {
-  ui.button.disabled = importing || selectedProject() === null;
+  ui.button.disabled = importing || selectedProject() === null || (!!AdmiraImporter.videoId(context?.url) && !selectedMediaFormat());
 }
 
 async function refreshProjectSession() {
@@ -255,7 +260,7 @@ function clock(seconds) {
 
 async function showMediaDetails() {
   const id = AdmiraImporter.videoId(context?.url);
-  const audio = document.querySelector('input[name="format"]:checked')?.value === 'audio';
+  const audio = selectedMediaFormat() === 'audio';
   const key = id ? id + (audio ? '-audio' : '-video') : '';
   const duration = document.getElementById('sourceDuration');
   const weight = document.getElementById('sourceWeight');
@@ -340,8 +345,9 @@ function render(next) {
 }
 
 function updateSubtitleAvailability() {
+  updateImportAvailability();
   void showMediaDetails();
-  const audio = document.querySelector('input[name="format"]:checked')?.value === 'audio';
+  const audio = selectedMediaFormat() === 'audio';
   ui.subtitleLanguage.disabled = ui.targetFormat.disabled = audio;
   if (audio) {
     ui.subtitleLanguage.value = 'none';
@@ -388,8 +394,9 @@ async function refresh() {
 
 async function loadPreferences() {
   const saved = await chrome.storage.sync.get({ format: 'video', autostart: true });
-  const radio = document.querySelector(`input[name="format"][value="${saved.format === 'audio' ? 'audio' : 'video'}"]`);
-  if (radio) radio.checked = true;
+  for (const input of document.querySelectorAll('input[name="format"]')) {
+    input.checked = saved.format === 'both' || input.value === (saved.format === 'audio' ? 'audio' : 'video');
+  }
   ui.autostart.checked = saved.autostart !== false;
   updateSubtitleAvailability();
 }
@@ -410,7 +417,8 @@ ui.form.addEventListener('submit', async event => {
   const projectId = selectedProject();
   if (!context || importing || projectId === null) return;
   const account = projectSession.account;
-  const format = AdmiraImporter.videoId(context.url) ? document.querySelector('input[name="format"]:checked')?.value || 'video' : 'auto';
+  const format = AdmiraImporter.videoId(context.url) ? selectedMediaFormat() : 'auto';
+  if (!format) return;
   const data = {
     url: context.url,
     title: context.title,
@@ -421,8 +429,8 @@ ui.form.addEventListener('submit', async event => {
     priority:Number(priorityInput.value || 2),
     queue:queueInput.checked,
     autostart: ui.autostart.checked,
-    subtitleLanguage: format === 'video' ? ui.subtitleLanguage.value : '',
-    targetFormat: format === 'video' ? ui.targetFormat.value : '',
+    subtitleLanguage: ['video', 'both'].includes(format) ? ui.subtitleLanguage.value : '',
+    targetFormat: ['video', 'both'].includes(format) ? ui.targetFormat.value : '',
   };
   const openerTabId = activeTab?.id;
   const importingActiveVideo = AdmiraImporter.canonicalUrl(activeTab?.url) === context.url;
