@@ -2877,6 +2877,20 @@ body[data-page="stock"] .primary-nav a[data-nav="stock"] {
   }
 }
 
+/* La portada y los controles de audio comparten la altura de la ficha en lista. */
+@media (min-width: 481px) {
+  .stock-grid.view-list .stock-card-media:has(> audio) {
+    align-self: stretch;
+    aspect-ratio: auto;
+    min-height: 80px;
+  }
+  .stock-grid.view-list .stock-card-media:has(> audio) > :is(.stock-cover, .stock-cover-empty) {
+    position: absolute;
+    inset: 0;
+    object-fit: cover;
+  }
+}
+
 /* ── Lightbox: maximizar un asset ── */
 .stock-lightbox {
   position: fixed; inset: 0; z-index: 1500;

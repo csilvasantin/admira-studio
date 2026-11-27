@@ -3773,36 +3773,46 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
       wrap.hidden = false;
       wrap.dataset.kind = fmt; // for CSS styling (audio vs video)
       if (kind) kind.textContent = fmt === 'video' ? '🎬 VIDEO · descargando' : '🎵 AUDIO · descargando';
-      if (stats) stats.textContent = '0 MB · 0.0s';
-      if (fill) fill.style.width = '0%';
+      const started = performance.now();
+      let received = 0;
+      let total = 0;
+      const elapsed = () => ((performance.now() - started) / 1000).toFixed(1);
+      function renderStats() {
+        if (!stats) return;
+        const mb = (received / 1048576).toFixed(2);
+        const pct = Math.min(100, received / total * 100);
+        stats.textContent = total > 0
+          ? `${mb} / ${(total / 1048576).toFixed(2)} MB · ${pct.toFixed(0)}% · ${elapsed()}s`
+          : `${mb} MB · ${elapsed()}s`;
+      }
+      renderStats();
+      const timer = setInterval(renderStats, 250);
+      if (fill) { fill.style.width = '0%'; fill.style.background = ''; }
       if (indet) indet.hidden = false;
       return {
-        update(receivedBytes, totalBytes, sec) {
-          const mb = (receivedBytes / 1024 / 1024).toFixed(2);
-          if (totalBytes > 0) {
-            const pct = Math.min(100, (receivedBytes / totalBytes) * 100);
-            if (fill) fill.style.width = pct.toFixed(1) + '%';
-            if (indet) indet.hidden = true;
-            if (stats) stats.textContent = `${mb} / ${(totalBytes / 1024 / 1024).toFixed(2)} MB · ${pct.toFixed(0)}% · ${sec.toFixed(1)}s`;
-          } else {
-            if (indet) indet.hidden = false;
-            if (stats) stats.textContent = `${mb} MB · ${sec.toFixed(1)}s`;
-          }
+        update(receivedBytes, totalBytes) {
+          received = receivedBytes;
+          total = totalBytes;
+          if (fill && total > 0) fill.style.width = Math.min(100, received / total * 100).toFixed(1) + '%';
+          if (indet) indet.hidden = total > 0;
+          renderStats();
         },
-        done(receivedBytes, sec) {
-          const mb = (receivedBytes / 1024 / 1024).toFixed(2);
+        done(receivedBytes) {
+          clearInterval(timer);
+          const mb = (receivedBytes / 1048576).toFixed(2);
           if (fill) fill.style.width = '100%';
           if (indet) indet.hidden = true;
           if (kind) kind.textContent = (fmt === 'video' ? '🎬 VIDEO' : '🎵 AUDIO') + ' · ✅ listo';
-          if (stats) stats.textContent = `${mb} MB · ${sec.toFixed(1)}s`;
+          if (stats) stats.textContent = `${mb} MB · ${elapsed()}s`;
         },
         error(msg) {
+          clearInterval(timer);
           if (kind) kind.textContent = (fmt === 'video' ? '🎬 VIDEO' : '🎵 AUDIO') + ' · ❌ error';
           if (indet) indet.hidden = true;
           if (fill) fill.style.background = '#ff6d6d';
           if (stats) stats.textContent = String(msg || '').slice(0, 80);
         },
-        hide() { if (wrap) wrap.hidden = true; },
+        hide() { clearInterval(timer); wrap.hidden = true; },
       };
     }
 
@@ -4055,7 +4065,9 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
           const importedTitle = out.title || '';
           const sec = ((Date.now() - t0) / 1000).toFixed(1);
           const sizeMB = (blob.size / 1024 / 1024).toFixed(2);
-          progress?.done(blob.size, parseFloat(sec));
+          progress?.update(blob.size, blob.size);
+          const progressKind = document.getElementById('importProgressKind');
+          if (progressKind) progressKind.textContent = (fmt === 'video' ? '🎬 VIDEO' : '🎵 AUDIO') + ' · subiendo a Stock';
           const blobUrl = URL.createObjectURL(blob);
           const kind = fmt === 'video' ? 'video' : 'audio';
           const elTag = kind;
@@ -4095,13 +4107,15 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
           const publishBtn = player?.querySelector('.publish-btn');
           // Más de 8 MB: sube por partes; el texto de estado enseña el avance.
           const result = await publishToStock(importMeta, publishBtn, {
-            onProgress: (hecho, total) => { stat.textContent = `${prefijo}✓ Importado (${sizeMB} MB en ${sec}s) · subiendo a Stock… ${Math.floor(hecho / total * 100)} %`; },
+            onProgress: (hecho, total) => { progress?.update(hecho, total); stat.textContent = `${prefijo}✓ Importado (${sizeMB} MB en ${sec}s) · subiendo a Stock… ${Math.floor(hecho / total * 100)} %`; },
           });
           if (result && result.ok) {
+            progress?.done(blob.size);
             stat.textContent = `${prefijo}✓ Importado (${sizeMB} MB en ${sec}s) · ✅ en Stock`;
             return { ok: true, id: result.id || '' };
           }
           const fallo = (result && result.error || 'fallo').slice(0, 120);
+          progress?.error(fallo);
           stat.textContent = `${prefijo}✓ Importado (${sizeMB} MB en ${sec}s) · ❌ Stock: ${fallo}\n// el archivo sigue en el player; pulsa 📌 para reintentar`;
           return { ok: false, error: 'Stock: ' + fallo };
         } catch (e) {
