@@ -60,6 +60,10 @@ function selectedMediaFormat() {
 }
 
 function updateImportAvailability() {
+  const project = projectSession?.projects?.find(item => item.id === selectedProject());
+  const hint = document.getElementById('projectTag');
+  hint.textContent = project ? 'Etiqueta automática: #' + AdmiraImporter.projectTag(project.id, project.name) : '';
+  hint.hidden = !project;
   ui.button.disabled = importing || selectedProject() === null || (!!AdmiraImporter.videoId(context?.url) && !selectedMediaFormat());
 }
 
@@ -447,6 +451,7 @@ ui.form.addEventListener('submit', async event => {
     tags: ui.tags.value.trim(),
     format,
     projectId,
+    projectName: projectSession.projects.find(project => project.id === projectId)?.name,
     priority:Number(priorityInput.value || 2),
     queue:queueInput.checked,
     autostart: ui.autostart.checked,

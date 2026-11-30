@@ -84,6 +84,12 @@
     return width > height ? 'vertical' : 'horizontal';
   }
 
+  function projectTag(id, name) {
+    if (!id) return '';
+    return String(name || id).normalize('NFD').replace(/\p{M}/gu, '')
+      .toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 80).replace(/-$/, '') || id;
+  }
+
   // Stock accepts ten tags. Keep the requested action ahead of optional labels,
   // and reject overflow rather than silently losing a client or the subtitle request.
   function tagsForImport(data) {
@@ -101,7 +107,7 @@
     const text = raw.replace(/[\n;]+/g, ',');
     const parts = (text.includes(',') ? text.split(',') : text.split(/\s+/)).flatMap(p => p.split('#'));
     const formatTags = {original: 'formato-original', vertical: 'adaptar-vertical', horizontal: 'adaptar-horizontal', both: 'adaptar-ambos'};
-    const tags = [data.format === 'audio' ? 'winamp' : null, projectId ? `proyecto-${projectId}` : null,
+    const tags = [projectTag(projectId, data.projectName), data.format === 'audio' ? 'winamp' : null, projectId ? `proyecto-${projectId}` : null,
       language === 'es' || language === 'en' || ['vertical', 'horizontal', 'both'].includes(targetFormat) ? 'capsula' : null,
       language === 'es' ? 'subtitulos-es' : language === 'en' ? 'subtitles-en' : language === 'none' ? 'sin-subtitulos' : null,
       formatTags[targetFormat]].filter(Boolean);
@@ -149,5 +155,5 @@
     return target.toString();
   }
 
-  global.AdmiraImporter = Object.freeze({ videoId, canonicalUrl, thumbnailUrl, suggestTags, suggestedFormat, tagsForImport, handoffUrl });
+  global.AdmiraImporter = Object.freeze({ videoId, canonicalUrl, thumbnailUrl, suggestTags, suggestedFormat, projectTag, tagsForImport, handoffUrl });
 })(globalThis);

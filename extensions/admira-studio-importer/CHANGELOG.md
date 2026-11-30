@@ -1,5 +1,9 @@
 # Novedades de AdmiraStudioImporter
 
+## 1.0.14 · Etiqueta automática de proyecto
+
+El panel muestra la etiqueta del proyecto seleccionado y la envía a Stock junto con las etiquetas adicionales. «Todos los proyectos» permite importar sin etiqueta de proyecto.
+
 ## 1.0.13 · Aviso y actualización automática
 
 - La extensión pide a Chrome que busque actualizaciones al arrancar, al abrir el panel y cada 3 horas. Cuando Chrome ha descargado la versión nueva, se aplica sola en cuanto el panel está cerrado y no hay una importación saliendo del panel.
