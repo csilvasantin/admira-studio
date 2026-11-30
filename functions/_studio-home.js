@@ -1,3 +1,5 @@
+import {GUEST_HOME_FRAME_SCRIPT} from './_house-frame.js';
+
 const HOME_PATHS = new Set(['/', '/index.html', '/en', '/en/', '/en/index.html']);
 
 export function studioHomeForGuest(request, response) {
@@ -41,6 +43,7 @@ export function studioHomeForGuest(request, response) {
     <a class="sign-in" href="${href}"><span aria-hidden="true">↪</span>${copy.signIn}</a>
   </header>
   <main><h1>${copy.title}</h1><p>${copy.intro}</p></main>
+  <script>${GUEST_HOME_FRAME_SCRIPT}</script>
 </body>
 </html>`, {headers:{
     'content-type':'text/html; charset=utf-8',

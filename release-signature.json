@@ -1,16 +1,16 @@
 {
-  "version": "v.27.10.2026.r4.21:40",
-  "author": "DeepAgent Codex",
-  "agent": "Codex",
-  "deployer": "DeepAgent Codex",
-  "machine": "MacStudio",
-  "signature": "DeepAgent Codex · MacStudio",
-  "git": "d069c84868033dc74eed435b0f54286a22426753",
-  "gitShort": "d069c84",
-  "gitFull": "d069c84868033dc74eed435b0f54286a22426753",
+  "version": "v.30.11.2026.r5.11:58",
+  "author": "GrokBotMacStudio",
+  "agent": "GrokBotMacStudio",
+  "deployer": "GrokBotMacStudio",
+  "machine": "Mac Studio",
+  "signature": "GrokBotMacStudio · Mac Studio",
+  "git": "303e0c3a53d0d1722ed89ffc5d8641eec89b9690",
+  "gitShort": "303e0c3",
+  "gitFull": "303e0c3a53d0d1722ed89ffc5d8641eec89b9690",
   "dirty": false,
   "novedades": [
-    "Assets · generador 2D trasladado a admira.store/assets; Admira Studio centrado en importar, crear y adaptar multimedia."
+    "El acceso de Google permite verse solo dentro de los dominios de AdmiraNeXT; si está en un iframe, Iniciar sesión se abre en una pestaña real."
   ],
   "sourcePatches": [
     ".source-patches/assets-generator-move.json"

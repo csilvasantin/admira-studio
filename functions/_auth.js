@@ -1,3 +1,10 @@
+import {
+  loginContentSecurityPolicy,
+  continuationContentSecurityPolicy,
+  agentContentSecurityPolicy,
+  FRAMED_LOGIN_SCRIPT,
+} from './_house-frame.js';
+
 const CLIENT_ID = '861856772040-e1ri6kpu6maagtb6crdfbb923hsaalgb.apps.googleusercontent.com';
 const CALLBACK_URI = 'https://admira.studio/auth/callback';
 // dominio propio: LaLiga bloquea workers.dev en horas de fútbol, FLT-1633
@@ -365,13 +372,13 @@ function loginCsrfValid(request, formToken) {
   return !(officialCookies.length && (field.length < 32 || !officialCookies.some((value) => sameValue(value, field))));
 }
 
-function secureHeaders(contentType = 'text/html; charset=utf-8') {
+function secureHeaders(contentType = 'text/html; charset=utf-8', nonce = '') {
   return {
     'content-type':contentType,
     'cache-control':'no-store',
     'x-robots-tag':'noindex, nofollow',
     'referrer-policy':'no-referrer',
-    'content-security-policy':"default-src 'none'; script-src https://accounts.google.com/gsi/client; frame-src https://accounts.google.com/gsi/; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src data: https://*.googleusercontent.com; connect-src https://accounts.google.com/gsi/; form-action 'self' https://accounts.google.com; frame-ancestors 'none'; base-uri 'none'"
+    'content-security-policy':loginContentSecurityPolicy(nonce)
   };
 }
 
@@ -379,12 +386,12 @@ function secureHeaders(contentType = 'text/html; charset=utf-8') {
 // las descifra con un script que la CSP de esta página no deja correr, así que se quedaban sin leer.
 function loginPage(nonce, error = '') {
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admira Studio · Acceso</title><style>
-  :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 35%,#18240e,#070a04 68%);color:#f4e2b0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.box{width:100%;max-width:430px;min-width:0;padding:36px 30px;border:1px solid #b5651d;border-radius:16px;background:#120d06;box-shadow:0 25px 80px #000b;text-align:center}.mark{color:#e8c25a;font:700 12px ui-monospace,monospace;letter-spacing:.24em;text-transform:uppercase}h1{margin:16px 0 8px;font-size:28px}p{margin:0 0 24px;color:#baaa86;line-height:1.55}.picker{display:flex;justify-content:center;min-height:44px;max-width:100%;overflow:hidden}@media (max-width:430px){body{padding:14px}.box{padding:28px 18px}}.error{margin-top:18px;color:#ff8f7a;font:600 13px ui-monospace,monospace}.foot{margin-top:24px;color:#74684f;font:11px ui-monospace,monospace}</style></head><body><main class="box"><div class="mark">Admira Studio · Google</div><h1>Acceso con Google</h1><p>Entra una vez con tu cuenta autorizada de Google. Tu sesión se conserva durante 24 horas en las pestañas y ventanas de este navegador y perfil.</p><div id="g_id_onload" data-client_id="${CLIENT_ID}" data-login_uri="${CALLBACK_URI}" data-nonce="${escapeHtml(nonce)}" data-ux_mode="redirect" data-auto_prompt="false"></div><div class="picker"><div class="g_id_signin" data-type="standard" data-shape="rectangular" data-theme="outline" data-text="continue_with" data-size="large" data-ux_mode="redirect"></div></div>${error ? `<div class="error">${escapeHtml(error)}</div>` : ''}<div class="foot"><!--email_off-->csilva@admira.com · csilvasantin@gmail.com<!--/email_off--></div></main><script src="https://accounts.google.com/gsi/client" async defer></script></body></html>`;
+  :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 35%,#18240e,#070a04 68%);color:#f4e2b0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.box{width:100%;max-width:430px;min-width:0;padding:36px 30px;border:1px solid #b5651d;border-radius:16px;background:#120d06;box-shadow:0 25px 80px #000b;text-align:center}.mark{color:#e8c25a;font:700 12px ui-monospace,monospace;letter-spacing:.24em;text-transform:uppercase}h1{margin:16px 0 8px;font-size:28px}p{margin:0 0 24px;color:#baaa86;line-height:1.55}.picker{display:flex;justify-content:center;min-height:44px;max-width:100%;overflow:hidden}@media (max-width:430px){body{padding:14px}.box{padding:28px 18px}}.error{margin-top:18px;color:#ff8f7a;font:600 13px ui-monospace,monospace}.foot{margin-top:24px;color:#74684f;font:11px ui-monospace,monospace}</style></head><body><main class="box"><div class="mark">Admira Studio · Google</div><h1>Acceso con Google</h1><p>Entra una vez con tu cuenta autorizada de Google. Tu sesión se conserva durante 24 horas en las pestañas y ventanas de este navegador y perfil.</p><div id="g_id_onload" data-client_id="${CLIENT_ID}" data-login_uri="${CALLBACK_URI}" data-nonce="${escapeHtml(nonce)}" data-ux_mode="redirect" data-auto_prompt="false"></div><div class="picker"><div class="g_id_signin" data-type="standard" data-shape="rectangular" data-theme="outline" data-text="continue_with" data-size="large" data-ux_mode="redirect"></div></div>${error ? `<div class="error">${escapeHtml(error)}</div>` : ''}<div class="foot"><!--email_off-->csilva@admira.com · csilvasantin@gmail.com<!--/email_off--></div></main><script src="https://accounts.google.com/gsi/client" async defer></script><script nonce="${escapeHtml(nonce)}">${FRAMED_LOGIN_SCRIPT}</script></body></html>`;
 }
 
 async function loginResponse(env, returnTo = '/', error = '', status = 401) {
   const challenge = await createChallenge(env, returnTo);
-  const response = new Response(loginPage(challenge.nonce, error), {status, headers:{...secureHeaders(), 'referrer-policy':'strict-origin-when-cross-origin'}});
+  const response = new Response(loginPage(challenge.nonce, error), {status, headers:{...secureHeaders('text/html; charset=utf-8', challenge.nonce), 'referrer-policy':'strict-origin-when-cross-origin'}});
   response.headers.append('Set-Cookie', `${CHALLENGE_COOKIE}=${challenge.nonce}; Path=/; Max-Age=600; HttpOnly; Secure; SameSite=None`);
   return response;
 }
@@ -393,7 +400,7 @@ function continuationResponse(returnTo) {
   const destination = safeReturnTo(returnTo);
   return new Response(`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${escapeHtml(destination)}"><title>Entrando · Admira Studio</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#070a04;color:#e8c25a;font:600 14px ui-monospace,monospace}</style></head><body>Sesión verificada. Entrando…</body></html>`, {
     status:200,
-    headers:{...secureHeaders(), refresh:`0;url=${destination}`, 'content-security-policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"}
+    headers:{...secureHeaders(), refresh:`0;url=${destination}`, 'content-security-policy':continuationContentSecurityPolicy()}
   });
 }
 
@@ -444,7 +451,7 @@ function agentHeaders() {
     'cache-control':'no-store',
     'x-robots-tag':'noindex, nofollow',
     'referrer-policy':'no-referrer',
-    'content-security-policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
+    'content-security-policy':agentContentSecurityPolicy()
   };
 }
 

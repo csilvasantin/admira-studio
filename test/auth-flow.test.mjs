@@ -101,3 +101,64 @@ test('el pie del acceso enseña las direcciones: Cloudflare no las cambia por «
   const html = await response.text();
   assert.match(html, /<div class="foot"><!--email_off-->csilva@admira\.com · csilvasantin@gmail\.com<!--\/email_off--><\/div>/);
 });
+
+import {
+  houseFrameAncestors,
+  HOUSE_FRAME_ORIGINS,
+  loginContentSecurityPolicy,
+  GUEST_HOME_FRAME_SCRIPT,
+  FRAMED_LOGIN_SCRIPT,
+} from '../functions/_house-frame.js';
+import {studioHomeForGuest} from '../functions/_studio-home.js';
+
+test('frame-ancestors permite solo orígenes de casa, nunca none ni extraños', () => {
+  const list = houseFrameAncestors();
+  assert.match(list, /^'self' /);
+  assert.doesNotMatch(list, /'none'/);
+  for (const origin of [
+    'https://admira.live', 'https://www.admira.live',
+    'https://admiranext.com', 'https://www.admiranext.com',
+    'https://admira.store', 'https://www.admira.store',
+    'https://admira.tv', 'https://www.admira.tv',
+    'https://admira.studio', 'https://www.admira.studio',
+  ]) {
+    assert.ok(HOUSE_FRAME_ORIGINS.includes(origin), origin);
+    assert.match(list, new RegExp(origin.replaceAll('.', '\\.')));
+  }
+  assert.doesNotMatch(list, /carlossilva\.info/);
+  assert.doesNotMatch(list, /clearchannel\.tv/);
+  const csp = loginContentSecurityPolicy('abc123');
+  assert.match(csp, /frame-ancestors 'self' https:\/\/admira\.live/);
+  assert.match(csp, /script-src 'nonce-abc123' https:\/\/accounts\.google\.com\/gsi\/client/);
+  assert.doesNotMatch(csp, /frame-ancestors 'none'/);
+});
+
+test('el acceso de Google declara los orígenes de casa y el script con nonce', async () => {
+  const response = await handleAuth(new Request('https://admira.studio/auth/login'),
+    {AUTH_DB:fakeDatabase(), PIXERIA_SIGNING_KEY:'test-signing-key'});
+  const csp = response.headers.get('content-security-policy');
+  assert.match(csp, /frame-ancestors 'self' https:\/\/admira\.live/);
+  assert.doesNotMatch(csp, /frame-ancestors 'none'/);
+  assert.match(csp, /style-src 'unsafe-inline' https:\/\/accounts\.google\.com\/gsi\/style/);
+  const html = await response.text();
+  assert.match(html, /type:'framed-login'/);
+  assert.match(html, /<script nonce="[0-9a-f-]+">/);
+  assert.ok(html.includes(FRAMED_LOGIN_SCRIPT));
+});
+
+test('la portada de invitado, si está en un iframe, pide al Netscape abrir Iniciar sesión fuera', async () => {
+  const login = '/auth/login?return_to=%2F';
+  const response = studioHomeForGuest(
+    new Request('https://admira.studio/'),
+    new Response(null, {status:302, headers:{location:login}})
+  );
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /Crea contenidos con IA/);
+  assert.match(html, /Iniciar sesión/);
+  assert.match(html, /<script>/);
+  assert.ok(html.includes(GUEST_HOME_FRAME_SCRIPT));
+  assert.match(html, /open-external/);
+  assert.match(html, /auth\/login/);
+});
+
