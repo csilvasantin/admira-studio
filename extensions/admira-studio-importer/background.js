@@ -245,7 +245,8 @@ const UPDATE_PERIOD_MINUTES = 180;
 const UPDATE_MIN_INTERVAL_MS = 5 * 60 * 1000;
 const PANEL_URL = chrome.runtime.getURL('sidepanel.html');
 const panelPorts = new Set();
-let importBusy = false;
+const busyPorts = new Set(); // paneles con una importación saliendo (uno por ventana)
+const isImportBusy = () => busyPorts.size > 0;
 let updateCheck = null;
 
 function scheduleUpdateChecks() {
@@ -317,13 +318,13 @@ function checkForUpdates({ force = false } = {}) {
 async function maybeApplyUpdate({ now = false } = {}) {
   const state = await readUpdateState();
   if (!state.downloaded || !AdmiraUpdate.isNewer(state.ready, chrome.runtime.getManifest().version)) return false;
-  if (!now && (panelPorts.size > 0 || importBusy)) return false;
+  if (!now && (panelPorts.size > 0 || isImportBusy())) return false;
   chrome.runtime.reload();
   return true;
 }
 
 async function applyUpdateFromPanel() {
-  if (importBusy) return { waiting: true };
+  if (isImportBusy()) return { waiting: true };
   let state = await readUpdateState();
   if (state.install !== 'unpacked' && !state.downloaded) state = await checkForUpdates({ force: true });
   if (state.downloaded && AdmiraUpdate.isNewer(state.ready, chrome.runtime.getManifest().version)) {
@@ -346,12 +347,12 @@ chrome.runtime.onConnect.addListener(port => {
   panelPorts.add(port);
   port.onMessage.addListener(message => {
     if (typeof message?.importing !== 'boolean') return;
-    importBusy = message.importing;
-    if (!importBusy) maybeApplyUpdate().catch(() => {});
+    if (message.importing) busyPorts.add(port); else busyPorts.delete(port);
+    if (!isImportBusy()) maybeApplyUpdate().catch(() => {});
   });
   port.onDisconnect.addListener(() => {
     panelPorts.delete(port);
-    importBusy = false;
+    busyPorts.delete(port);
     maybeApplyUpdate().catch(() => {});
   });
 });

@@ -96,8 +96,13 @@ test('background: aplica la actualización descargada solo con el panel cerrado 
   await tick(); await tick();
   assert.equal(h.calls.reload, 0, 'con el panel abierto no se recarga');
   assert.equal(h.calls.badge.at(-1), '↑');
-  panel.send({ importing: true });
+  const other = h.panelPort();
+  other.send({ importing: true });
   panel.close();
+  await tick(); await tick();
+  assert.equal(h.calls.reload, 0, 'otro panel sigue importando: no se recarga');
+  other.send({ importing: false });
+  other.close();
   await tick(); await tick();
   assert.equal(h.calls.reload, 1, 'al cerrar el panel se aplica');
 });
