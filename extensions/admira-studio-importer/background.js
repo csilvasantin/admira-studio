@@ -1,7 +1,7 @@
 /* global AdmiraImporter */
 'use strict';
 
-importScripts('media-link.js', 'shared.js', 'youtube-search.js', 'project-formats.js');
+importScripts('media-link.js', 'shared.js', 'youtube-search.js', 'project-formats.js', 'update-check.js');
 
 const MENU_ID = 'admira-studio-import-youtube';
 const STUDIO_ORIGIN = 'https://admira.studio';
@@ -114,6 +114,7 @@ async function openImporter(data, openerTabId) {
 }
 
 chrome.runtime.onInstalled.addListener(() => {
+  scheduleUpdateChecks();
   chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
@@ -126,6 +127,7 @@ chrome.runtime.onInstalled.addListener(() => {
 });
 
 chrome.runtime.onStartup.addListener(() => {
+  scheduleUpdateChecks();
   chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
 });
 
@@ -140,6 +142,18 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     readProjectSession()
       .then(state => sendResponse({ ok: true, ...state }))
       .catch(error => sendResponse({ ok: false, error: error.message }));
+    return true;
+  }
+  if (message.type === 'GET_UPDATE_STATE' && fromPanel) {
+    checkForUpdates({ force: message.force === true })
+      .then(state => sendResponse({ ok: true, state }))
+      .catch(error => sendResponse({ ok: false, error: String(error && error.message || error) }));
+    return true;
+  }
+  if (message.type === 'APPLY_UPDATE' && fromPanel) {
+    applyUpdateFromPanel()
+      .then(result => sendResponse({ ok: true, ...result }))
+      .catch(error => sendResponse({ ok: false, error: String(error && error.message || error) }));
     return true;
   }
   if (message.type === 'SEARCH_YOUTUBE' && fromPanel) {
@@ -218,3 +232,133 @@ chrome.commands.onCommand.addListener(async command => {
   if (!tab) return;
   prepareQuickImport(tab.url, tab).catch(() => {});
 });
+
+/* ---------- Actualizaciones (1.0.13) ----------
+ * 1. Chrome: chrome.runtime.requestUpdateCheck() al arrancar, al abrir el panel y cada 3 h (chrome.alarms).
+ *    Cuando Chrome descarga la versión nueva (onUpdateAvailable) se aplica con chrome.runtime.reload()
+ *    en cuanto el panel está cerrado y no hay una importación saliendo del panel.
+ * 2. Respaldo: release.json en admira.studio indica la versión publicada en la Web Store. Si es mayor
+ *    que la instalada, el panel muestra «Nueva versión X disponible» y el botón «Actualizar».
+ */
+const UPDATE_ALARM = 'admira-importer-update-check';
+const UPDATE_PERIOD_MINUTES = 180;
+const UPDATE_MIN_INTERVAL_MS = 5 * 60 * 1000;
+const PANEL_URL = chrome.runtime.getURL('sidepanel.html');
+const panelPorts = new Set();
+let importBusy = false;
+let updateCheck = null;
+
+function scheduleUpdateChecks() {
+  if (!chrome.alarms) return;
+  chrome.alarms.get(UPDATE_ALARM).then(alarm => {
+    if (!alarm) chrome.alarms.create(UPDATE_ALARM, { delayInMinutes: 1, periodInMinutes: UPDATE_PERIOD_MINUTES });
+  }).catch(() => {});
+}
+
+async function readUpdateState() {
+  return (await chrome.storage.local.get('updateState')).updateState || {};
+}
+
+async function writeUpdateState(patch) {
+  const state = { ...(await readUpdateState()), ...patch };
+  await chrome.storage.local.set({ updateState: state });
+  showUpdateBadge(state);
+  return state;
+}
+
+function showUpdateBadge(state) {
+  const pending = AdmiraUpdate.notice(state, chrome.runtime.getManifest().version);
+  chrome.action.setBadgeBackgroundColor({ color: '#00c853' }).catch(() => {});
+  chrome.action.setBadgeText({ text: pending ? '↑' : '' }).catch(() => {});
+  chrome.action.setTitle({ title: pending ? `${pending.title} · AdmiraStudioImporter` : 'Abrir AdmiraStudioImporter' }).catch(() => {});
+}
+
+async function publishedVersion() {
+  const response = await fetch(AdmiraUpdate.RELEASE_URL, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(6000) });
+  if (!response.ok) throw new Error(`release.json ${response.status}`);
+  const payload = await response.json();
+  return AdmiraUpdate.parse(payload?.version) ? String(payload.version).trim() : '';
+}
+
+async function chromeUpdateCheck() {
+  const result = await chrome.runtime.requestUpdateCheck();
+  // Promesa (Chrome ≥109): {status, version}. Algunas versiones devuelven [status, details].
+  if (Array.isArray(result)) return { status: result[0], version: result[1]?.version || '' };
+  return { status: result?.status || '', version: result?.version || '' };
+}
+
+function checkForUpdates({ force = false } = {}) {
+  updateCheck ??= (async () => {
+    const manifest = chrome.runtime.getManifest();
+    const previous = await readUpdateState();
+    if (!force && previous.current === manifest.version && Date.now() - (previous.checkedAt || 0) < UPDATE_MIN_INTERVAL_MS) return previous;
+    let self = null;
+    try { self = await chrome.management.getSelf(); } catch {}
+    const patch = { current: manifest.version, install: AdmiraUpdate.installKind(manifest, self), checkedAt: Date.now() };
+    if (previous.current && previous.current !== manifest.version) Object.assign(patch, { ready: '', downloaded: false });
+    if (patch.install !== 'unpacked') {
+      try {
+        const chromeResult = await chromeUpdateCheck();
+        patch.chromeStatus = chromeResult.status;
+        if (chromeResult.status === 'update_available' && AdmiraUpdate.isNewer(chromeResult.version, manifest.version)) patch.ready = chromeResult.version;
+      } catch (error) { patch.chromeStatus = 'error'; }
+    }
+    try {
+      const latest = await publishedVersion();
+      if (latest) patch.latest = latest;
+    } catch { /* Sin red o release.json no desplegado: se conserva el último valor conocido. */ }
+    const state = await writeUpdateState(patch);
+    maybeApplyUpdate().catch(() => {});
+    return state;
+  })().finally(() => { updateCheck = null; });
+  return updateCheck;
+}
+
+async function maybeApplyUpdate({ now = false } = {}) {
+  const state = await readUpdateState();
+  if (!state.downloaded || !AdmiraUpdate.isNewer(state.ready, chrome.runtime.getManifest().version)) return false;
+  if (!now && (panelPorts.size > 0 || importBusy)) return false;
+  chrome.runtime.reload();
+  return true;
+}
+
+async function applyUpdateFromPanel() {
+  if (importBusy) return { waiting: true };
+  let state = await readUpdateState();
+  if (state.install !== 'unpacked' && !state.downloaded) state = await checkForUpdates({ force: true });
+  if (state.downloaded && AdmiraUpdate.isNewer(state.ready, chrome.runtime.getManifest().version)) {
+    setTimeout(() => maybeApplyUpdate({ now: true }).catch(() => {}), 150);
+    return { reloading: true };
+  }
+  // Chrome todavía no la ofrece (revisión en curso, red, copia descomprimida): se abre la ficha de la Web Store.
+  await chrome.tabs.create({ url: AdmiraUpdate.STORE_URL, active: true });
+  return { openedStore: true };
+}
+
+chrome.runtime.onUpdateAvailable.addListener(details => {
+  writeUpdateState({ ready: details?.version || '', downloaded: true })
+    .then(() => maybeApplyUpdate())
+    .catch(() => {});
+});
+
+chrome.runtime.onConnect.addListener(port => {
+  if (port.name !== 'admira-sidepanel' || port.sender?.url?.split('#')[0].split('?')[0] !== PANEL_URL) return;
+  panelPorts.add(port);
+  port.onMessage.addListener(message => {
+    if (typeof message?.importing !== 'boolean') return;
+    importBusy = message.importing;
+    if (!importBusy) maybeApplyUpdate().catch(() => {});
+  });
+  port.onDisconnect.addListener(() => {
+    panelPorts.delete(port);
+    importBusy = false;
+    maybeApplyUpdate().catch(() => {});
+  });
+});
+
+chrome.alarms?.onAlarm.addListener(alarm => {
+  if (alarm.name === UPDATE_ALARM) checkForUpdates({ force: true }).catch(() => {});
+});
+
+scheduleUpdateChecks();
+checkForUpdates().catch(() => {});

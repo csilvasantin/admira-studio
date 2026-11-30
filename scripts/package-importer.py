@@ -2,6 +2,7 @@
 """Build a reviewable extension ZIP; never installs or submits it."""
 import argparse
 import json
+import re
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 
@@ -10,8 +11,18 @@ parser.add_argument('output', type=Path)
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1] / 'extensions/admira-studio-importer'
 manifest = json.loads((root / 'manifest.json').read_text())
-files = ['manifest.json', 'background.js', 'content.js', 'content.css', 'media-link.js', 'shared.js', 'youtube-search.js', 'project-formats.js', 'sidepanel.html', 'sidepanel.css', 'sidepanel.js', *manifest['icons'].values()]
-assert manifest['manifest_version'] == 3 and manifest['version'] == '1.0.9'
+files = ['manifest.json', 'background.js', 'content.js', 'content.css', 'media-link.js', 'shared.js', 'stock-size.js', 'youtube-search.js', 'project-formats.js', 'update-check.js', 'sidepanel.html', 'sidepanel.css', 'sidepanel.js', *manifest['icons'].values()]
+# Actualiza esta comprobación en cada versión nueva (README, «Publicar»).
+assert manifest['manifest_version'] == 3 and manifest['version'] == '1.0.13', manifest['version']
+# Todo lo que el manifest, el service worker y el panel cargan tiene que viajar en el ZIP.
+referenced = {manifest['background']['service_worker'], manifest['side_panel']['default_path']}
+for script in manifest.get('content_scripts', []):
+    referenced.update(script.get('js', []) + script.get('css', []))
+referenced.update(re.findall(r"'([\w.-]+\.js)'", re.search(r'importScripts\(([^)]*)\)', (root / 'background.js').read_text()).group(1)))
+referenced.update(re.findall(r'<script src="([\w.-]+)"', (root / 'sidepanel.html').read_text()))
+referenced.update(re.findall(r'<link rel="stylesheet" href="([\w.-]+)"', (root / 'sidepanel.html').read_text()))
+missing = sorted(referenced - set(files))
+assert not missing, f'Faltan en el ZIP: {missing}'
 assert len(files) == len(set(files))
 assert all((root / name).is_file() and (root / name).resolve().is_relative_to(root) for name in files)
 args.output.parent.mkdir(parents=True, exist_ok=True)

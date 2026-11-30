@@ -21,6 +21,13 @@
         <select class="project-button" id="importProject" aria-label="Proyecto de destino" hidden></select>
       </div>
     </header>
+    <section class="update-banner" id="updateBanner" role="status" aria-live="polite" hidden>
+      <div class="update-copy">
+        <strong id="updateTitle">Nueva versión disponible</strong>
+        <small id="updateDetail"></small>
+      </div>
+      <button type="button" class="update-button" id="updateButton">Actualizar</button>
+    </section>
     <p class="project-status" id="projectStatus" role="status"></p>
 
     <form class="youtube-search" id="youtubeSearch" role="search" aria-label="YouTube">
@@ -128,6 +135,7 @@
   <script src="media-link.js"></script>
   <script src="shared.js"></script>
   <script src="project-formats.js"></script>
+  <script src="update-check.js"></script>
   <script src="sidepanel.js"></script>
 </body>
 </html>
