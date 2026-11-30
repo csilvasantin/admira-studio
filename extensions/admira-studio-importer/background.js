@@ -248,6 +248,7 @@ const panelPorts = new Set();
 const busyPorts = new Set(); // paneles con una importación saliendo (uno por ventana)
 const isImportBusy = () => busyPorts.size > 0;
 let updateCheck = null;
+let reloadRequested = false;
 
 function scheduleUpdateChecks() {
   if (!chrome.alarms) return;
@@ -319,6 +320,8 @@ async function maybeApplyUpdate({ now = false } = {}) {
   const state = await readUpdateState();
   if (!state.downloaded || !AdmiraUpdate.isNewer(state.ready, chrome.runtime.getManifest().version)) return false;
   if (!now && (panelPorts.size > 0 || isImportBusy())) return false;
+  if (reloadRequested) return true;
+  reloadRequested = true;
   chrome.runtime.reload();
   return true;
 }
