@@ -183,16 +183,16 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     const data = message.data || {};
     readProjectSession().then(state => {
       if (!state.authenticated || state.account !== message.account) throw new Error('La sesión de Google ha cambiado. Revisa el proyecto y vuelve a intentarlo.');
-      const valid = data.projectId === '' ? state.allProjects : state.projects.some(project => project.id === data.projectId);
+      const project = state.projects.find(item => item.id === data.projectId);
+      data.projectName = project?.name;
+      const valid = data.projectId === '' ? state.allProjects : !!project;
       if (!valid) throw new Error('Elige un proyecto disponible para tu cuenta.');
       if (data.targetFormat === 'all' && data.projectId) {
-        const project=state.projects.find(p=>p.id===data.projectId);
         if(project?.formatsKnown===false)throw new Error('No se pudieron verificar todos los formatos. Vuelve a cargar los proyectos.');
         if(project?.hasCustom) data.formatProject=project.formatProject;
         else data.targetFormat='both';
       }
       if (/^(project|layout):/.test(data.targetFormat || '')) {
-        const project=state.projects.find(p=>p.id===data.projectId);
         if(!project?.formats?.some(f=>f.value===data.targetFormat))throw new Error('El formato ya no está disponible en este proyecto.');
         data.formatProject=project.formatProject;
       }
