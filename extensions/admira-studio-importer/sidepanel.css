@@ -128,3 +128,13 @@ footer a:hover { color: var(--green); }
 
 .media-details {display:flex; flex-wrap:wrap; gap:10px 22px; color:#a6baaf; font-size:12px}
 .media-details strong {color:#eaf6ef; font-variant-numeric:tabular-nums}
+
+.update-banner { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; padding: 10px 12px; border: 1px solid var(--green); border-radius: 10px; background: linear-gradient(135deg, rgba(0,255,104,.16), rgba(3,18,12,.92)); box-shadow: 0 0 18px rgba(0,255,104,.18); }
+.update-banner[hidden] { display: none; }
+.update-banner[data-kind="unpacked"] { border-color: #ffd166; background: linear-gradient(135deg, rgba(255,209,102,.14), rgba(3,18,12,.92)); }
+.update-copy { min-width: 0; flex: 1; }
+.update-copy strong { display: block; color: #fff; font-size: 12px; }
+.update-copy small { display: block; margin-top: 3px; color: #b9e8cb; font-size: 10px; line-height: 1.45; }
+.update-button { flex: none; min-height: 30px; padding: 5px 10px; border: 0; border-radius: 8px; background: var(--green); color: #00170a; font: 800 11px ui-monospace, monospace; cursor: pointer; }
+.update-button:disabled { opacity: .6; cursor: progress; }
+.update-button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }

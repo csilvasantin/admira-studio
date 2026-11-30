@@ -456,6 +456,7 @@ ui.form.addEventListener('submit', async event => {
   const openerTabId = activeTab?.id;
   const importingActiveVideo = AdmiraImporter.canonicalUrl(activeTab?.url) === context.url;
   importing = true;
+  reportImporting(true);
   updateImportAvailability();
   showStatus('Abriendo Admira Studio y preparando el Stock…', '');
   try {
@@ -475,6 +476,7 @@ ui.form.addEventListener('submit', async event => {
     void refreshProjectSession();
   } finally {
     importing = false;
+    reportImporting(false);
     updateImportAvailability();
   }
 });
@@ -491,3 +493,68 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
 window.addEventListener('focus', () => void refreshProjectSession());
 void refreshProjectSession();
 Promise.all([loadPreferences(), refresh()]).catch(error => showStatus(String(error && error.message || error), 'error'));
+
+/* ---------- Aviso de actualización (1.0.13) ---------- */
+const updateUi = {
+  banner: document.getElementById('updateBanner'),
+  title: document.getElementById('updateTitle'),
+  detail: document.getElementById('updateDetail'),
+  button: document.getElementById('updateButton'),
+};
+let panelPort = null;
+
+function connectPanelPort() {
+  if (!chrome.runtime.connect) return;
+  try {
+    panelPort = chrome.runtime.connect({ name: 'admira-sidepanel' });
+    panelPort.onDisconnect.addListener(() => { panelPort = null; setTimeout(connectPanelPort, 1000); });
+  } catch { panelPort = null; }
+}
+
+function reportImporting(busy) {
+  try { panelPort?.postMessage({ importing: busy }); } catch {}
+}
+
+function renderUpdateNotice(state) {
+  if (!updateUi.banner || !globalThis.AdmiraUpdate) return;
+  const notice = AdmiraUpdate.notice(state, manifest.version);
+  updateUi.banner.hidden = !notice;
+  if (!notice) return;
+  updateUi.banner.dataset.kind = notice.kind;
+  updateUi.title.textContent = notice.title;
+  updateUi.detail.textContent = notice.detail;
+  updateUi.button.textContent = notice.action;
+  updateUi.button.disabled = false;
+}
+
+async function refreshUpdateNotice(force = false) {
+  try {
+    const response = await chrome.runtime.sendMessage({ type: 'GET_UPDATE_STATE', force });
+    if (response?.ok) renderUpdateNotice(response.state);
+  } catch {}
+}
+
+updateUi.button?.addEventListener('click', async () => {
+  if (importing) { updateUi.detail.textContent = 'Termina la importación en curso y vuelve a pulsar Actualizar.'; return; }
+  updateUi.button.disabled = true;
+  updateUi.detail.textContent = 'Comprobando la actualización…';
+  try {
+    const response = await chrome.runtime.sendMessage({ type: 'APPLY_UPDATE' });
+    if (!response?.ok) throw new Error(response?.error || 'No se pudo comprobar la actualización.');
+    if (response.reloading) updateUi.detail.textContent = 'Actualizando… el panel se cerrará un momento.';
+    else if (response.openedStore) updateUi.detail.textContent = 'Se ha abierto la Chrome Web Store: pulsa allí para actualizar o reinstalar.';
+    else if (response.waiting) updateUi.detail.textContent = 'Termina la importación en curso y vuelve a pulsar Actualizar.';
+  } catch (error) {
+    window.open?.(globalThis.AdmiraUpdate?.STORE_URL, '_blank', 'noopener');
+    updateUi.detail.textContent = String(error && error.message || error);
+  } finally {
+    updateUi.button.disabled = false;
+  }
+});
+
+chrome.storage.onChanged?.addListener((changes, area) => {
+  if (area === 'local' && changes.updateState) renderUpdateNotice(changes.updateState.newValue);
+});
+
+connectPanelPort();
+void refreshUpdateNotice();

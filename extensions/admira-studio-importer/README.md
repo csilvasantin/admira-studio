@@ -82,6 +82,15 @@ Cada release debe actualizar **antes de preparar el ZIP**:
 
 Las notas de una versión deben describir su paquete exacto. Las mejoras web y las propuestas todavía sin desplegar se registran por separado. La fecha de aprobación solo se da como exacta si consta en la evidencia; en otro caso se indica cuándo se observó el estado.
 
+### Actualizaciones y `release.json` (desde 1.0.13)
+
+- Las instalaciones desde la Web Store se actualizan solas: la extensión llama a `chrome.runtime.requestUpdateCheck()` al arrancar, al abrir el panel y cada 3 h (`chrome.alarms`), y aplica la versión descargada (`onUpdateAvailable` → `chrome.runtime.reload()`) cuando el panel está cerrado y no hay una importación saliendo del panel.
+- `release.json` (servido en `https://admira.studio/extensions/admira-studio-importer/release.json`, público en `functions/_middleware.js`) indica la versión **publicada** en la Web Store. Si es mayor que la instalada, el panel muestra «Nueva versión X disponible» y el botón **Actualizar** (aplica la actualización o abre la ficha). **Cámbiala solo cuando la ficha pública muestre la versión nueva**, no al enviarla a revisión.
+- Las copias «descomprimida» (modo desarrollador o ZIP del repo) no se actualizan nunca; el aviso pide instalar la de la Web Store.
+- Para ver la versión que sirve Google: `curl -s "https://clients2.google.com/service/update2/crx?response=updatecheck&prodversion=131.0&acceptformat=crx3&x=id%3Dempmdckpifcmhnlalcmkpceanaehedhl%26uc"`.
+
+Pasos de una versión nueva: subir `version` en `manifest.json` y en la comprobación de `scripts/package-importer.py`; CHANGELOG y `support.html#novedades`; generar el ZIP; subirlo en el Developer Dashboard y, si se usa publicación diferida, pulsar **Publicar** tras la aprobación; cuando la ficha muestre la versión, actualizar `release.json` y desplegar la web.
+
 Prepara el ZIP con `scripts/package-importer.py`: incluye los archivos de ejecución y los iconos, con `manifest.json` en la raíz. La documentación y la ayuda web no se añaden al paquete. Para cada versión futura, actualiza la versión y la comprobación del empaquetador; conserva intacto cualquier ZIP ya enviado a Google. Después se sube el nuevo paquete al Chrome Web Store Developer Dashboard.
 
 Los textos, justificaciones y recursos gráficos preparados para la ficha están en `extensions/admira-studio-importer-store/`.

@@ -8,6 +8,8 @@ const PUBLIC_EXTENSION_DOCUMENTS = new Set([
   '/extensions/admira-studio-importer/privacy.html',
   '/extensions/admira-studio-importer/support',
   '/extensions/admira-studio-importer/support.html',
+  // Solo el número de versión publicada en la Chrome Web Store; lo lee el aviso de actualización 1.0.13.
+  '/extensions/admira-studio-importer/release.json',
 ]);
 
 // El avatar digital se añade a las páginas que ya pasaron la verja (encargo avatar · 4-oct-2026).

@@ -1,5 +1,20 @@
 # Novedades de AdmiraStudioImporter
 
+## 1.0.13 · Aviso y actualización automática
+
+- La extensión pide a Chrome que busque actualizaciones al arrancar, al abrir el panel y cada 3 horas. Cuando Chrome ha descargado la versión nueva, se aplica sola en cuanto el panel está cerrado y no hay una importación saliendo del panel.
+- Si hay una versión publicada más reciente, el panel muestra «Nueva versión X disponible» con el botón **Actualizar**: aplica la actualización si Chrome ya la tiene o, si no, abre la ficha de la Chrome Web Store. El icono muestra «↑» mientras haya una actualización pendiente.
+- Las copias cargadas como «descomprimida» (modo desarrollador) no se actualizan nunca: el aviso pide instalarla desde la Web Store.
+- Las versiones se comparan número a número (1.0.12 es mayor que 1.0.9).
+- La versión publicada se lee de `https://admira.studio/extensions/admira-studio-importer/release.json`, dentro del permiso de host ya existente. Permiso nuevo: `alarms` (sin aviso de permisos en Chrome).
+- El empaquetador incluye `stock-size.js` (lo carga el manifest desde la 1.0.10) y comprueba que viajen todos los archivos que cargan el manifest, el service worker y el panel.
+
+## 1.0.12 · Etiquetas del vídeo seleccionado y panel compacto
+
+## 1.0.11 · Vídeo y audio en una sola importación
+
+## 1.0.10 · Duración, peso y selección bajo 1 GB
+
 ## 1.0.9 · Botón de importación bajo Formatos
 
 El botón Importar en Admira Studio ocupa el lugar del texto de ayuda, justo después de los formatos.
