@@ -1,4 +1,5 @@
-const KEEP=/^(?:streamdeck|corsair|iphone|elgato|iphoneduo|iphone-duo|tecla\d|[a-z][\w-]*:[^/].*)$/;
+// Destinos de los ventiladores (1-dic-2026): #AdmiraMediaPlayer, #AdmiraNeXT05 y #ventiladorN no se traducen (enrutan).
+const KEEP=/^(?:streamdeck|corsair|iphone|elgato|iphoneduo|iphone-duo|tecla\d|admiramediaplayer|windowsmediaplayer|admiranext\d{2}|ventilador\d{0,2}|[a-z][\w-]*:[^/].*)$/;
 const norm=s=>String(s||'').trim().toLowerCase().replace(/^#+/,'').replace(/\s+/g,'-');
 async function translate(ai,tag,from,to){
   const r=await ai.run('@cf/meta/m2m100-1.2b',{text:tag.replace(/-/g,' '),source_lang:from,target_lang:to});

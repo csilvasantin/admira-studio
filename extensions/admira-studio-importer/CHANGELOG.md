@@ -1,5 +1,11 @@
 # Novedades de AdmiraStudioImporter
 
+## 1.0.15 · Ventiladores de AdmiraNeXT05
+
+- Atajo «VENTILADORES ADMIRANEXT05»: añade `#AdmiraMediaPlayer` (directo, rotación de los 7) o `#AdmiraNeXT05 #ventiladorN` (superdirecto: la pieza se queda fija en ese ventilador hasta que llegue otra).
+- «#ventilador 3», «ventilador-3» o «#ventilador #3» se guardan como una sola etiqueta, `ventilador3`.
+- Aviso si se importa como solo AUDIO con destino a los ventiladores: sus pantallas solo enseñan vídeo o imagen.
+
 ## 1.0.14 · Etiqueta automática de proyecto
 
 El panel muestra la etiqueta del proyecto seleccionado y la envía a Stock junto con las etiquetas adicionales. «Todos los proyectos» permite importar sin etiqueta de proyecto.

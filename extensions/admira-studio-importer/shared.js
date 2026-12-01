@@ -92,8 +92,16 @@
 
   // Stock accepts ten tags. Keep the requested action ahead of optional labels,
   // and reject overflow rather than silently losing a client or the subtitle request.
+  // Ventiladores de AdmiraNeXT05 (Carlos, 1-dic-2026): «#ventilador 3», «ventilador-3» o «#ventilador #3» es UNA
+  // etiqueta, ventilador3. Antes el espacio la partía en «ventilador» y «3» y el número se perdía al enrutar.
+  function joinFanTags(text) {
+    return String(text || '').replace(/(#?)ventilador\s*[-_]?\s*#?(\d{1,2})(?!\d)/gi, (_, h, n) => `${h}ventilador${n}`);
+  }
+  const FAN_TAG = /(?:^|[\s,#])(?:admiramediaplayer|ventilador\d{1,2})(?=$|[\s,])/i;
+  const wantsFans = text => FAN_TAG.test(joinFanTags(text));
+
   function tagsForImport(data) {
-    const raw = String((data && data.tags) || '').trim().slice(0, 400);
+    const raw = joinFanTags(String((data && data.tags) || '').trim()).slice(0, 400);
     if (!data) return raw;
     const scoped = data.projectId !== undefined;
     const projectId = data.projectId || '';
@@ -155,5 +163,5 @@
     return target.toString();
   }
 
-  global.AdmiraImporter = Object.freeze({ videoId, canonicalUrl, thumbnailUrl, suggestTags, suggestedFormat, projectTag, tagsForImport, handoffUrl });
+  global.AdmiraImporter = Object.freeze({ videoId, canonicalUrl, thumbnailUrl, suggestTags, suggestedFormat, projectTag, tagsForImport, handoffUrl, joinFanTags, wantsFans });
 })(globalThis);
