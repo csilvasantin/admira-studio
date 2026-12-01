@@ -431,7 +431,15 @@ async function refresh() {
   }
   if (tabUrl) lastYoutubeTabUrl = tabUrl;
   activeTab = tab || null;
-  if (!selectedResult) render(next);
+  const key = 'quickSource-' + tab?.id;
+  const pending = (await chrome.storage.session.get(key))[key];
+  if (sequence !== refreshSequence) return;
+  if (pending && !importing) {
+    selectedResult = next?.url === pending ? next : { url: pending };
+    ui.query.value = pending;
+    await chrome.storage.session.remove(key);
+    render(selectedResult);
+  } else if (!selectedResult) render(next);
 }
 
 async function loadPreferences() {
@@ -450,9 +458,75 @@ function resetDelivery(){
 function updateDelivery(){
   document.getElementById('queue-option').hidden=priorityInput.value!=='2';
   document.getElementById('priority-help').textContent=priorityInput.value==='2'&&!queueInput.checked
-    ? 'Sin destino, se guarda en Stock.' : 'Elige la pantalla en Studio antes de empezar la importación.';
+    ? 'Sin destino, se guarda en Stock.' : 'Elige la pantalla en el panel antes de empezar.';
 }
 priorityInput.onchange=queueInput.onchange=updateDelivery;
+
+async function runPanelImport(target) {
+  const view = document.getElementById('panelImport');
+  const message = document.getElementById('panelImportMessage');
+  const back = document.getElementById('panelImportBack');
+  const frame = document.createElement('iframe');
+  frame.title = 'Importación en curso';
+  const url = new URL(target);
+  url.hostname = 'admira.studio';
+  url.pathname = '/stock';
+  url.searchParams.set('importPanel', '1');
+  view.showModal();
+  message.textContent = 'Mantén abierto el panel hasta que termine la importación.';
+  let timer;
+  try {
+    const destination = await new Promise(resolve => {
+      let saved = false;
+      function finish(result) {
+        window.removeEventListener('message', receive);
+        back.removeEventListener('click', cancel);
+        resolve(result);
+      }
+      function cancel() {
+        if (!frame.hidden && !confirm('¿Salir de la importación en curso?')) return;
+        finish(null);
+      }
+      function receive(event) {
+        if (event.source !== frame.contentWindow || !['https://admira.studio', 'https://www.admira.studio'].includes(event.origin)) return;
+        const data = event.data;
+        if (data?.type === 'IMPORT_PANEL_READY') {
+          clearTimeout(timer);
+          frame.hidden = false;
+        }
+        if (data?.type === 'IMPORT_PANEL_CLOSED') finish(null);
+        if (data?.type === 'IMPORT_PANEL_COMPLETE') saved = true;
+        if (data?.type === 'IMPORT_PANEL_RESULT' && (saved || data.highlight)) {
+          const result = new URL('/stock', url.origin);
+          for (const key of ['highlight', 'adapterProject', 'adapterFormat']) {
+            if (typeof data[key] === 'string' && data[key]) result.searchParams.set(key, data[key]);
+          }
+          finish(result.href);
+        }
+      }
+      window.addEventListener('message', receive);
+      back.addEventListener('click', cancel);
+      frame.hidden = true;
+      frame.src = url.href;
+      view.append(frame);
+      timer = setTimeout(() => {
+        message.textContent = 'El formulario tarda en cargar. Comprueba tu sesión de Admira Studio y vuelve a intentarlo.';
+      }, 20000);
+    });
+    if (destination) {
+      showStatus('Importación completada en Stock.', 'ok');
+      await chrome.tabs.create({ url: destination });
+    } else showStatus('Has salido de la importación.', '');
+  } finally {
+    clearTimeout(timer);
+    frame.remove();
+    view.close();
+  }
+}
+document.getElementById('panelImport').addEventListener('cancel', event => {
+  event.preventDefault();
+  document.getElementById('panelImportBack').click();
+});
 
 ui.form.addEventListener('submit', async event => {
   event.preventDefault();
@@ -480,7 +554,7 @@ ui.form.addEventListener('submit', async event => {
   importing = true;
   reportImporting(true);
   updateImportAvailability();
-  showStatus('Abriendo Admira Studio y preparando el Stock…', '');
+  showStatus('Preparando la importación…', '');
   try {
     // Validate before opening a tab or saving preferences. The background repeats
     // this validation when it builds the handoff.
@@ -490,9 +564,7 @@ ui.form.addEventListener('submit', async event => {
     if (!response || !response.ok) throw new Error(response && response.error || 'No se pudo abrir Admira Studio');
     resetDelivery();
     if (openerTabId && importingActiveVideo) chrome.tabs.sendMessage(openerTabId, { type: 'IMPORT_STARTED' }).catch(() => {});
-    showStatus(data.queue || data.priority!==2 ? 'Elige la pantalla de destino en Admira Studio.' : data.autostart
-      ? `✓ Importación iniciada.${['es', 'en'].includes(data.subtitleLanguage) ? ` Subtítulos en ${data.subtitleLanguage === 'es' ? 'castellano' : 'inglés'}.` : ''}${data.targetFormat && data.targetFormat !== 'original' ? ' Se prepararán los formatos elegidos.' : ''} El progreso continúa en Stock; mantenlo abierto.`
-      : '✓ Importación preparada para confirmar en Admira Studio.', 'ok');
+    await runPanelImport(response.target);
   } catch (error) {
     showStatus(`No se pudo abrir: ${String(error && error.message || error)}`, 'error');
     void refreshProjectSession();
@@ -503,6 +575,9 @@ ui.form.addEventListener('submit', async event => {
   }
 });
 
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'session' && Object.entries(changes).some(([key, value]) => key.startsWith('quickSource-') && value.newValue)) void refresh();
+});
 chrome.tabs.onActivated.addListener(refresh);
 chrome.runtime.onMessage.addListener((message, sender) => {
   if (message?.type === 'VIDEO_CONTEXT_CHANGED' && sender.tab?.id === activeTab?.id) void refresh();

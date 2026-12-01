@@ -102,17 +102,6 @@ async function rememberContext(context) {
   return clean;
 }
 
-async function openImporter(data, openerTabId) {
-  const target = AdmiraImporter.handoffUrl(data);
-  if (!target) {
-    setBadge(openerTabId, '!', '#ff335f');
-    return false;
-  }
-  await chrome.tabs.create({ url: target, active: true, openerTabId });
-  setBadge(openerTabId, 'OK', '#00c853');
-  return true;
-}
-
 chrome.runtime.onInstalled.addListener(() => {
   scheduleUpdateChecks();
   chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
@@ -179,7 +168,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
   if (message.type === 'OPEN_IMPORT' && fromPanel) {
-    const tabId = Number.isInteger(message.openerTabId) ? message.openerTabId : sender.tab && sender.tab.id;
     const data = message.data || {};
     readProjectSession().then(state => {
       if (!state.authenticated || state.account !== message.account) throw new Error('La sesión de Google ha cambiado. Revisa el proyecto y vuelve a intentarlo.');
@@ -196,41 +184,30 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         if(!project?.formats?.some(f=>f.value===data.targetFormat))throw new Error('El formato ya no está disponible en este proyecto.');
         data.formatProject=project.formatProject;
       }
-      return openImporter(data, tabId);
+      return AdmiraImporter.handoffUrl(data);
     })
-      .then(ok => sendResponse({ ok }))
+      .then(target => sendResponse({ ok: !!target, target }))
       .catch(error => sendResponse({ ok: false, error: String(error && error.message || error) }));
     return true;
   }
   return false;
 });
 
-async function prepareQuickImport(rawUrl, tab) {
-  const url = AdmiraImporter.canonicalUrl(rawUrl) || AdmiraMediaLink.publicURL(rawUrl);
-  if (!url) return;
-  let context = { url: rawUrl };
-  if (AdmiraImporter.canonicalUrl(tab?.url) === url) {
-    try {
-      const current = await chrome.tabs.sendMessage(tab.id, { type: 'GET_CONTEXT' });
-      if (AdmiraImporter.canonicalUrl(current?.url) === url) context = current;
-    } catch {}
-  }
-  await openImporter({
-    url, title: context.title, tags: AdmiraImporter.suggestTags(context).join(', '),
-    targetFormat: AdmiraImporter.suggestedFormat(context), subtitleLanguage: 'none', format: 'video', autostart: false,
-  }, tab?.id);
+function quickImport(raw, tab) {
+  const url = AdmiraImporter.canonicalUrl(raw) || AdmiraMediaLink.publicURL(raw);
+  if (!url || !Number.isInteger(tab?.id)) return;
+  const opening = chrome.sidePanel.open({ tabId: tab.id });
+  const key = 'quickSource-' + tab.id;
+  Promise.all([opening, chrome.storage.session.set({ [key]: url })])
+    .catch(() => setBadge(tab.id, '!', '#ff335f'));
 }
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
-  if (info.menuItemId !== MENU_ID) return;
-  prepareQuickImport(info.srcUrl || info.linkUrl || info.pageUrl || tab?.url, tab).catch(() => {});
+  if (info.menuItemId === MENU_ID) quickImport(info.srcUrl || info.linkUrl || info.pageUrl, tab);
 });
 
-chrome.commands.onCommand.addListener(async command => {
-  if (command !== 'import-current-video') return;
-  const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-  if (!tab) return;
-  prepareQuickImport(tab.url, tab).catch(() => {});
+chrome.commands.onCommand.addListener((command, tab) => {
+  if (command === 'import-current-video') quickImport(tab?.url, tab);
 });
 
 /* ---------- Actualizaciones (1.0.13) ----------
