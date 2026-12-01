@@ -138,3 +138,7 @@ footer a:hover { color: var(--green); }
 .update-button { flex: none; min-height: 30px; padding: 5px 10px; border: 0; border-radius: 8px; background: var(--green); color: #00170a; font: 800 11px ui-monospace, monospace; cursor: pointer; }
 .update-button:disabled { opacity: .6; cursor: progress; }
 .update-button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+#panelImport[open] { position: fixed; inset: 0; margin: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; padding: 0; border: 0; background: #020806; color: inherit; display: flex; flex-direction: column; }
+.panel-import-head { display: flex; align-items: center; gap: 12px; padding: 8px; }
+#panelImport iframe { width: 100%; flex: 1; border: 0; }

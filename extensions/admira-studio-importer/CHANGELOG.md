@@ -1,5 +1,9 @@
 # Novedades de AdmiraStudioImporter
 
+## 1.0.16 · Importación en el panel lateral
+
+Confirma, sigue el progreso y reintenta desde el panel. Mantén el panel abierto hasta que aparezca el resultado en Stock.
+
 ## 1.0.15 · Ventiladores de AdmiraNeXT05
 
 - Atajo «VENTILADORES ADMIRANEXT05»: añade `#AdmiraMediaPlayer` (directo, rotación de los 7) o `#AdmiraNeXT05 #ventiladorN` (superdirecto: la pieza se queda fija en ese ventilador hasta que llegue otra).

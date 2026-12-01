@@ -135,7 +135,7 @@
 
       <label class="auto-row">
         <input id="autostart" type="checkbox" checked>
-        <span><b>Importación automática</b><small>Abre Admira Studio y comienza sin otro clic.</small></span>
+        <span><b>Importación automática</b><small>Empieza en este panel sin otra confirmación.</small></span>
       </label>
 
       <p class="status" id="status" role="status" aria-live="polite">Listo para importar.</p>
@@ -147,6 +147,10 @@
       <a href="https://www.admira.studio/extensions/admira-studio-importer/support" target="_blank" rel="noopener">SOPORTE ↗</a>
     </footer>
   </main>
+  <dialog id="panelImport" aria-label="Importación">
+    <div class="panel-import-head"><button type="button" id="panelImportBack">Volver</button>
+      <small id="panelImportMessage" role="status"></small></div>
+  </dialog>
   <script src="media-link.js"></script>
   <script src="shared.js"></script>
   <script src="project-formats.js"></script>
