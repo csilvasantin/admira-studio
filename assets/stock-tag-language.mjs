@@ -13,7 +13,9 @@ pairs.set('música',pairs.get('musica'));
 // convertía #streamdeck en «#streaming» en la vista en español y la etiqueta parecía no estar.
 // Destinos y teclas del iPhone Duo (Carlos, 24-nov-2026): #iphoneDuo enruta a la pantalla iphone-duo; el traductor
 // la pintaba como «#el-iphone» y parecía que no se había añadido.
-for (const brand of ['streamdeck','corsair','iphone','elgato','iphoneduo','iphone-duo',...Array.from({length:10},(_,n)=>'tecla'+n)]) remember({es:brand,en:brand});
+// Ventiladores (1-dic-2026): #AdmiraMediaPlayer, #AdmiraNeXT01…05 y #ventilador/#ventilador1…7 enrutan contenido; no se traducen.
+for (const brand of ['streamdeck','corsair','iphone','elgato','iphoneduo','iphone-duo',...Array.from({length:10},(_,n)=>'tecla'+n),
+  'admiramediaplayer','windowsmediaplayer',...Array.from({length:5},(_,n)=>'admiranext0'+(n+1)),'ventilador',...Array.from({length:7},(_,n)=>'ventilador'+(n+1))]) remember({es:brand,en:brand});
 export const label = tag => pairs.get(norm(tag))?.[lang] || tag;
 export const identity = tag => pairs.get(norm(tag))?.es || norm(tag);
 export function aliases(tags){

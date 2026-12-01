@@ -384,6 +384,23 @@ function updateSubtitleAvailability() {
     : 'Orientación original pendiente. Puedes elegir la adaptación.';
 }
 document.querySelectorAll('input[name="format"]').forEach(input => input.addEventListener('change', updateSubtitleAvailability));
+// Ventiladores de AdmiraNeXT05 (1-dic-2026): el atajo añade las etiquetas del destino y se avisa si va como solo audio.
+const fanShortcut = document.getElementById('fanShortcut'), fanWarning = document.getElementById('fanWarning');
+function updateFanWarning() {
+  const format = AdmiraImporter.videoId(context?.url) ? selectedMediaFormat() : 'auto';
+  fanWarning.hidden = !(AdmiraImporter.wantsFans(ui.tags.value) && format === 'audio');
+}
+fanShortcut.addEventListener('change', () => {
+  const add = fanShortcut.value; fanShortcut.value = '';
+  if (!add) return;
+  const current = ui.tags.value.split(',').map(t => t.trim()).filter(Boolean)
+    .filter(t => !(/^#?ventilador\d{1,2}$/i.test(t) && /ventilador/i.test(add)));
+  for (const t of add.split(',').map(t => t.trim())) if (!current.some(c => c.replace(/^#/, '').toLowerCase() === t.toLowerCase())) current.push(t);
+  ui.tags.value = current.join(', ');
+  updateFanWarning();
+});
+ui.tags.addEventListener('input', updateFanWarning);
+document.querySelectorAll('input[name="format"]').forEach(input => input.addEventListener('change', updateFanWarning));
 
 async function contextFromTab(tab) {
   if (!tab || !tab.id) return null;
