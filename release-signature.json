@@ -1,18 +1,16 @@
 {
-  "version": "v.30.11.2026.r5.11:58",
-  "author": "GrokBotMacStudio",
-  "agent": "GrokBotMacStudio",
-  "deployer": "GrokBotMacStudio",
-  "machine": "Mac Studio",
-  "signature": "GrokBotMacStudio · Mac Studio",
-  "git": "303e0c3a53d0d1722ed89ffc5d8641eec89b9690",
-  "gitShort": "303e0c3",
-  "gitFull": "303e0c3a53d0d1722ed89ffc5d8641eec89b9690",
+  "version": "v.02.12.2026.r1.11:55",
+  "author": "SubNeo",
+  "agent": "SubNeo",
+  "deployer": "SubNeo",
+  "machine": "MacStudio",
+  "signature": "SubNeo · MacStudio",
+  "git": "71ea45fbd6dd4d56ff7b19261c4fc821dddecab5",
+  "gitShort": "71ea45f",
+  "gitFull": "71ea45fbd6dd4d56ff7b19261c4fc821dddecab5",
   "dirty": false,
   "novedades": [
-    "El acceso de Google permite verse solo dentro de los dominios de AdmiraNeXT; si está en un iframe, Iniciar sesión se abre en una pestaña real."
-  ],
-  "sourcePatches": [
-    ".source-patches/assets-generator-move.json"
+    "Etiquetas: #AdmiraMediaPlayer y toda etiqueta que empiece por admira (y las marcas) ya no pasan por el traductor; antes salía como «#admirador» y no llegaba a la playlist del Admira Media Player (encargo #8078).",
+    "Los chips de etiquetas del Stock llevan translate=\"no\" para que tampoco los toque el traductor del navegador."
   ]
 }

@@ -2,10 +2,14 @@ const es = document.documentElement.lang !== 'en';
 const lang = es ? 'es' : 'en';
 const norm = value => String(value).replace(/^#+/, '').toLowerCase().trim();
 const pairs = new Map();
+// Encargo #8078 (Carlos, 2-dic-2026): #AdmiraMediaPlayer salía como «#admirador» y no llegaba a la playlist
+// del Admira Media Player de Win95. Las etiquetas que empiezan por admira y las marcas no se traducen nunca,
+// aunque el traductor (o una fila vieja de stock_tag_labels) diga otra cosa. «Mucho cuidado con el traductor.»
+const MARCA=/^(?:admira[\w-]*|streamdeck|corsair|iphone[\w-]*|elgato|windowsmediaplayer|winamp|yokup|xpaceos|pixeria[\w-]*|tecla\d|ventilador\d{0,2})$/i;
 for (let i=0;i<=2;i++) remember({es:'prioridad'+i,en:'priority'+i});
 
 function remember(p) {
-  for (const alias of [p.es,p.en,p.raw]) if (alias) pairs.set(norm(alias),p);
+  for (const alias of [p.es,p.en,p.raw]) if (alias && !(MARCA.test(norm(alias)) && p.es!==p.en)) pairs.set(norm(alias),p);
 }
 for (const [spanish,english] of Object.entries({musica:'music',vertical:'portrait',horizontal:'landscape',bueno:'good',largo:'long','sin-subtitulos':'no-subtitles','formato-original':'original-format',video:'video',imagen:'image',sonido:'sound',audio:'audio',idea:'idea',titulo:'title',tutorial:'tutorial',demo:'demo',tecnologia:'technology',deporte:'sport',noticias:'news',historia:'history',viajes:'travel',animacion:'animation',cancion:'song',concierto:'concert'})) remember({es:spanish,en:english});
 pairs.set('música',pairs.get('musica'));
@@ -16,7 +20,7 @@ pairs.set('música',pairs.get('musica'));
 // Ventiladores (1-dic-2026): #AdmiraMediaPlayer, #AdmiraNeXT01…05 y #ventilador/#ventilador1…7 enrutan contenido; no se traducen.
 for (const brand of ['streamdeck','corsair','iphone','elgato','iphoneduo','iphone-duo',...Array.from({length:10},(_,n)=>'tecla'+n),
   'admiramediaplayer','windowsmediaplayer',...Array.from({length:5},(_,n)=>'admiranext0'+(n+1)),'ventilador',...Array.from({length:7},(_,n)=>'ventilador'+(n+1))]) remember({es:brand,en:brand});
-export const label = tag => pairs.get(norm(tag))?.[lang] || tag;
+export const label = tag => invariant(norm(tag)) ? tag : (pairs.get(norm(tag))?.[lang] || tag);
 export const identity = tag => pairs.get(norm(tag))?.es || norm(tag);
 export function aliases(tags){
   return (tags||[]).flatMap(t=>{const p=pairs.get(norm(t));return p?[norm(t),p.es,p.en]:[norm(t)];});
@@ -28,7 +32,7 @@ export function unique(tags) {
 const waiting=new Set(), attempted=new Set();
 let timer;
 // prefijo:valor (campaign:tecla1, pantalla:x) es una etiqueta de control: no se traduce.
-function invariant(tag){return !/\p{L}/u.test(tag) || /^(?:https?:|@|[a-f\d]{12,}$)/i.test(tag) || /^[a-z][\w-]*:[^/]/i.test(tag);}
+export function invariant(tag){return MARCA.test(tag) || !/\p{L}/u.test(tag) || /^(?:https?:|@|[a-f\d]{12,}$)/i.test(tag) || /^[a-z][\w-]*:[^/]/i.test(tag);}
 async function resolve(tags, source) {
   const res=await fetch('/api/stock-tag-labels',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tags,source})});
   if(!res.ok) throw Error(es?'Traducción no disponible':'Translation unavailable');

@@ -1,23 +1,21 @@
 {
-  "version": "v.30.11.2026.r5.11:58",
-  "deployedAt": "2026-11-30T10:58:52Z",
-  "author": "GrokBotMacStudio",
-  "agent": "GrokBotMacStudio",
-  "deployer": "GrokBotMacStudio",
-  "machine": "Mac Studio",
-  "signature": "GrokBotMacStudio · Mac Studio",
-  "git": "303e0c3a53d0d1722ed89ffc5d8641eec89b9690",
-  "gitFull": "303e0c3a53d0d1722ed89ffc5d8641eec89b9690",
-  "gitShort": "303e0c3",
+  "version": "v.02.12.2026.r1.11:55",
+  "deployedAt": "2026-12-02T10:55:16Z",
+  "author": "SubNeo",
+  "agent": "SubNeo",
+  "deployer": "SubNeo",
+  "machine": "MacStudio",
+  "signature": "SubNeo · MacStudio",
+  "git": "71ea45fbd6dd4d56ff7b19261c4fc821dddecab5",
+  "gitFull": "71ea45fbd6dd4d56ff7b19261c4fc821dddecab5",
+  "gitShort": "71ea45f",
   "dirty": false,
   "novedades": [
-    "El acceso de Google permite verse solo dentro de los dominios de AdmiraNeXT; si está en un iframe, Iniciar sesión se abre en una pestaña real.",
-    "Assets · generador 2D trasladado a admira.store/assets; Admira Studio centrado en importar, crear y adaptar multimedia.",
-    "AdmiraStudioImporter: nuevo historial de novedades por versión en la ayuda, con las diferencias entre 1.0.1 y 1.0.2 y su estado de publicación.",
-    "La 1.0.2 continúa aprobada con publicación diferida; las novedades web no cambian el paquete ni la extensión instalada."
+    "Etiquetas: #AdmiraMediaPlayer y toda etiqueta que empiece por admira (y las marcas) ya no pasan por el traductor; antes salía como «#admirador» y no llegaba a la playlist del Admira Media Player (encargo #8078).",
+    "Los chips de etiquetas del Stock llevan translate=\"no\" para que tampoco los toque el traductor del navegador."
   ],
   "rollback": {
-    "git": "80e975be5a96cc1f90519ec16da8f6e204e040fb"
+    "git": "0c01a4169d28be6ec06af2fc4e9e86402f9ca482"
   },
   "sourcePatches": [
     ".source-patches/altadis-18-formato-url.json",
