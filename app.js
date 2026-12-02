@@ -3128,8 +3128,24 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
     // twelve. Keep every user tag; this processing tag must survive classification.
     return ['subtitulos-es', ...tags];
   }
-  function etiquetasImport(type) {
-    const e = capsuleImportTags(parseEtiquetas((document.getElementById('import-tags') || {}).value), document.getElementById('import-comment')?.value, type);
+  // Encargo #8088 (Carlos, 2-dic-2026): el hashtag de DESTINO del Win95 (#winamp, #AdmiraMediaPlayer,
+  // #WindowsMediaPlayer, #win95 y los alias #admirador / #admira-media-player) se guarda aunque vaya en el
+  // comentario o en el título, y va delante para que no lo recorte el tope de etiquetas del Stock (12).
+  const DESTINO_TAG = { winamp: 'winamp', admiramediaplayer: 'AdmiraMediaPlayer', 'admira-media-player': 'AdmiraMediaPlayer',
+    admira_media_player: 'AdmiraMediaPlayer', admirador: 'AdmiraMediaPlayer', windowsmediaplayer: 'WindowsMediaPlayer', win95: 'win95' };
+  const TOPE_TAGS_STOCK = 12;
+  function destinoImportTags(tags, ...textos) {
+    const key = t => String(t || '').trim().replace(/^#+/, '').toLowerCase();
+    const dest = [];
+    const add = t => { const d = DESTINO_TAG[key(t)]; if (d && !dest.includes(d)) dest.push(d); };
+    (tags || []).forEach(add);
+    for (const tx of textos) (String(tx || '').match(/#[\p{L}\p{N}_-]+/gu) || []).forEach(add);
+    const resto = (tags || []).filter(t => !DESTINO_TAG[key(t)]);
+    return [...dest, ...resto].slice(0, Math.max(TOPE_TAGS_STOCK, dest.length));
+  }
+  function etiquetasImport(type, title) {
+    const campo = (document.getElementById('import-tags') || {}).value, comentario = document.getElementById('import-comment')?.value;
+    const e = destinoImportTags(capsuleImportTags(parseEtiquetas(campo), comentario, type), campo, comentario, title);
     return e.length ? e : null;
   }
 
@@ -3913,7 +3929,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
           prompt: file.name,
           title: file.name.replace(/\.[^.]+$/, ''),
           comment: comment || null,
-          tags: etiquetasImport(type),
+          tags: etiquetasImport(type, file.name),
           searchContext:{version:1,description:''},
           costEst: `local · ${sizeMB}MB`,
           url: blobUrl,
@@ -4090,8 +4106,8 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
             title: importedTitle || null,
             comment: comment || null,
             tags: kind === 'audio'
-              ? ['winamp', ...(etiquetasImport(kind) || []).filter(tag => !/^(?:winamp|adaptar-(?:vertical|horizontal|ambos)|formato-original|sin-subtitulos|subtitulos-es|subtitles-en)$/i.test(tag))]
-              : etiquetasImport(kind),
+              ? ['winamp', ...(etiquetasImport(kind, importedTitle) || []).filter(tag => !/^(?:winamp|adaptar-(?:vertical|horizontal|ambos)|formato-original|sin-subtitulos|subtitulos-es|subtitles-en)$/i.test(tag))].slice(0, TOPE_TAGS_STOCK)
+              : etiquetasImport(kind, importedTitle),
             searchContext:{version:1,description:typeof out.description==='string' ? out.description : ''},
             costEst: `gratis · ${sizeMB}MB · ${sec}s`,
             url: blobUrl,

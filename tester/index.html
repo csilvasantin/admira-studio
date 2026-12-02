@@ -20,7 +20,7 @@
       if(q==='on'||q==='off') on = q;              // escape puntual, solo esta carga
     }catch(e){}
     if(on!=='on') return;                          // sitio normal SOLO con ?gate=off explícito
-    var s=document.createElement('script'); s.src='/auth-gate.js?v=02.12.2026.r1.1155';
+    var s=document.createElement('script'); s.src='/auth-gate.js?v=02.12.2026.r2.2157';
     (document.head||document.documentElement).appendChild(s);
     // Si a los 10s el gate sigue bloqueando y no hay sesión, lo más probable es que el
     // origen aún no esté autorizado en Google → mensaje claro en pantalla.
@@ -35,7 +35,7 @@
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="admiranext-version" content="Admira Studio v.02.12.2026.r1.11:55">
+  <meta name="admiranext-version" content="Admira Studio v.02.12.2026.r2.21:57">
 <link rel="icon" href="/favicon.ico?v=20260522-r2" sizes="any">
 <link rel="icon" type="image/png" href="/favicon.png?v=20260522-r2" sizes="64x64">
 <link rel="shortcut icon" href="/favicon.ico?v=20260522-r2">
@@ -161,8 +161,8 @@
     .avanzado .cuerpo{ justify-items:start; }
   }
 </style>
-  <link rel="stylesheet" href="/assets/cuadratura.css?v=02.12.2026.r1.1155">
-  <script defer src="/assets/site-nav.js?v=02.12.2026.r1.1155"></script>
+  <link rel="stylesheet" href="/assets/cuadratura.css?v=02.12.2026.r2.2157">
+  <script defer src="/assets/site-nav.js?v=02.12.2026.r2.2157"></script>
 </head>
 <body>
   <!-- Cuadratura: los paneles entran cerrados en cada carga (sin parpadeo) y se superponen al contenido -->
@@ -287,7 +287,7 @@
 </main>
 
 <script type="module">
-import {COMPATIBILIDADES_POR_ID, PERFILES, evaluarCompatibilidad, perfilDeSalida, planificar, verificar} from '/assets/signage-perfiles.js?v=02.12.2026.r1.1155';
+import {COMPATIBILIDADES_POR_ID, PERFILES, evaluarCompatibilidad, perfilDeSalida, planificar, verificar} from '/assets/signage-perfiles.js?v=02.12.2026.r2.2157';
 
 const $ = (id) => document.getElementById(id);
 const rejilla = $('rejilla');
@@ -622,7 +622,7 @@ sujeto = muestra(1920, 1080);
 pintar();
 cargarTikTokTransferido();
 </script>
-  <script defer src="/assets/cuadratura.js?v=02.12.2026.r1.1155"></script>
+  <script defer src="/assets/cuadratura.js?v=02.12.2026.r2.2157"></script>
   <script src="/assets/admira-version-watch.js" defer></script>
 </body>
 </html>

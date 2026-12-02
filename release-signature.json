@@ -1,16 +1,15 @@
 {
-  "version": "v.02.12.2026.r1.11:55",
+  "version": "v.02.12.2026.r2.21:57",
   "author": "SubNeo",
   "agent": "SubNeo",
   "deployer": "SubNeo",
   "machine": "MacStudio",
   "signature": "SubNeo · MacStudio",
-  "git": "71ea45fbd6dd4d56ff7b19261c4fc821dddecab5",
-  "gitShort": "71ea45f",
-  "gitFull": "71ea45fbd6dd4d56ff7b19261c4fc821dddecab5",
+  "git": "ca7d480fda6f7059481d5f5838cdca46a7560f3d",
+  "gitShort": "ca7d480",
+  "gitFull": "ca7d480fda6f7059481d5f5838cdca46a7560f3d",
   "dirty": false,
   "novedades": [
-    "Etiquetas: #AdmiraMediaPlayer y toda etiqueta que empiece por admira (y las marcas) ya no pasan por el traductor; antes salía como «#admirador» y no llegaba a la playlist del Admira Media Player (encargo #8078).",
-    "Los chips de etiquetas del Stock llevan translate=\"no\" para que tampoco los toque el traductor del navegador."
+    "Importador: el hashtag de destino del Win95 (#winamp, #AdmiraMediaPlayer, #WindowsMediaPlayer, #win95 y alias) se guarda aunque vaya en el comentario o el título, y no lo recorta el tope de etiquetas (encargo #8088)."
   ]
 }

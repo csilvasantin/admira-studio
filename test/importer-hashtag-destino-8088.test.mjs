@@ -1,0 +1,38 @@
+// Encargo #8088 (Carlos, 2-dic-2026 18:20): lo importado con #winamp o #AdmiraMediaPlayer llega al Win95.
+// El hashtag de destino se guarda aunque vaya en el comentario o el título, y no lo recorta el tope de 12.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+
+const app = readFileSync('app.js', 'utf8');
+const src = app.slice(app.indexOf('  function parseEtiquetas('), app.indexOf('  // Con un cliente activo')) +
+  app.slice(app.indexOf('  function capsuleImportTags('), app.indexOf('  function publishBtnHTML('));
+const campos = {};
+const document = { getElementById: id => ({ value: campos[id] || '' }) };
+const {destinoImportTags, etiquetasImport} = new Function('document', src + '; return {destinoImportTags, etiquetasImport};')(document);
+
+test('destino en el comentario o en el título se guarda, canónico y delante', () => {
+  assert.deepEqual(destinoImportTags(['musica'], 'para el player #AdmiraMediaPlayer'), ['AdmiraMediaPlayer', 'musica']);
+  assert.deepEqual(destinoImportTags(['musica'], '', 'Livin La Vida Loca #winamp'), ['winamp', 'musica']);
+  assert.deepEqual(destinoImportTags(['admirador', 'x'], '#admira-media-player'), ['AdmiraMediaPlayer', 'x']);
+  assert.deepEqual(destinoImportTags(['Win95', 'WindowsMediaPlayer']), ['win95', 'WindowsMediaPlayer']);
+  assert.deepEqual(destinoImportTags(['musica'], 'sin destino', 'título #pop'), ['musica'], 'otros # del comentario no se añaden');
+});
+
+test('el destino no se pierde con el tope de etiquetas (12)', () => {
+  const muchas = Array.from({length: 14}, (_, i) => 't' + i);
+  const out = destinoImportTags(muchas, '#winamp #AdmiraMediaPlayer');
+  assert.equal(out.length, 12);
+  assert.deepEqual(out.slice(0, 2), ['winamp', 'AdmiraMediaPlayer']);
+});
+
+test('etiquetasImport: campo con más de 10 etiquetas y el destino al final, comentario y título', () => {
+  campos['import-tags'] = 'a b c d e f g h i j k #AdmiraMediaPlayer';
+  campos['import-comment'] = '';
+  assert.equal(etiquetasImport('video', 'x')[0], 'AdmiraMediaPlayer');
+  campos['import-tags'] = 'cliente';
+  campos['import-comment'] = 'ponlo en #winamp';
+  assert.deepEqual(etiquetasImport('audio', 'Canción'), ['winamp', 'cliente']);
+  campos['import-comment'] = '';
+  assert.deepEqual(etiquetasImport('video', 'Clip #AdmiraMediaPlayer'), ['AdmiraMediaPlayer', 'cliente']);
+});
