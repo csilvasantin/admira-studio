@@ -20,7 +20,7 @@
       if(q==='on'||q==='off') on = q;              // escape puntual, solo esta carga
     }catch(e){}
     if(on!=='on') return;                          // sitio normal SOLO con ?gate=off explícito
-    var s=document.createElement('script'); s.src='/auth-gate.js?v=02.12.2026.r1.1155';
+    var s=document.createElement('script'); s.src='/auth-gate.js?v=02.12.2026.r2.2157';
     (document.head||document.documentElement).appendChild(s);
     // Si a los 10s el gate sigue bloqueando y no hay sesión, lo más probable es que el
     // origen aún no esté autorizado en Google → mensaje claro en pantalla.
@@ -44,7 +44,7 @@
   <link rel="stylesheet" href="https://www.carlossilva.info/admira-design/nav.css">
   <link rel="preload" as="style" href="https://www.carlossilva.info/admira-design/contact-panel.css" onload="this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://www.carlossilva.info/admira-design/contact-panel.css"></noscript>
   <script defer src="https://www.carlossilva.info/admira-design/contact-panel.js"></script>
-  <link rel="stylesheet" href="/workspace.css?v=02.12.2026.r1.1155">
+  <link rel="stylesheet" href="/workspace.css?v=02.12.2026.r2.2157">
   <title>Admira Studio · VozContenido</title>
   <link rel="canonical" href="https://www.admira.studio/vozcontenido/">
   <style>
@@ -76,8 +76,8 @@
     #vc-status{min-height:1.4em;font-size:13px}
     @media (max-width:860px){.vc{grid-template-columns:1fr}}
   </style>
-  <link rel="stylesheet" href="/assets/cuadratura.css?v=02.12.2026.r1.1155">
-  <script defer src="/assets/site-nav.js?v=02.12.2026.r1.1155"></script>
+  <link rel="stylesheet" href="/assets/cuadratura.css?v=02.12.2026.r2.2157">
+  <script defer src="/assets/site-nav.js?v=02.12.2026.r2.2157"></script>
 </head>
 <body data-page="vozcontenido">
   <script>
@@ -142,6 +142,6 @@
     </section>
   </main>
   <script type="module" src="/assets/vozcontenido-page.mjs?v=20261125-1"></script>
-  <script defer src="/assets/cuadratura.js?v=02.12.2026.r1.1155"></script>
+  <script defer src="/assets/cuadratura.js?v=02.12.2026.r2.2157"></script>
 </body>
 </html>
