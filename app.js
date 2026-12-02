@@ -3683,6 +3683,10 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
   // Backends posibles, en orden de preferencia. Cada uno con su health-check.
   // En https público el navegador bloquea fetch a http://localhost (mixed-content),
   // así que ahí solo está admira-tube. En local probamos suno-local y caemos a admira-tube.
+  function useStockImportRelay() {
+    return ['https://admira.studio', 'https://www.admira.studio'].includes(location.origin);
+  }
+
   function importEndpoints() {
     const isLocalOrigin = location.protocol === 'http:'
       || location.hostname === 'localhost'
@@ -3697,14 +3701,14 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
     const admiraTubeStudio = {
       kind: 'admira-tube-studio',
       url: 'https://macstudio.tail48b61c.ts.net/admira/tube/download',
-      healthUrl: 'https://macstudio.tail48b61c.ts.net/admira/tube/health',
+      healthUrl: useStockImportRelay() ? '/creativo-import/health?node=2' : 'https://macstudio.tail48b61c.ts.net/admira/tube/health',
       jobBase: 'https://macstudio.tail48b61c.ts.net/admira/tube',
       bodyFor: (u, fmt) => ({ url: u, format: fmt }),
     };
     const admiraTube = {
       kind: 'admira-tube',
       url: 'https://macmini.tail48b61c.ts.net/admira/tube/download',
-      healthUrl: 'https://macmini.tail48b61c.ts.net/admira/tube/health',
+      healthUrl: useStockImportRelay() ? '/creativo-import/health?node=0' : 'https://macmini.tail48b61c.ts.net/admira/tube/health',
       jobBase: 'https://macmini.tail48b61c.ts.net/admira/tube',
       bodyFor: (u, fmt) => ({ url: u, format: fmt }),
     };
@@ -3713,7 +3717,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
     const admiraTubeBackup = {
       kind: 'admira-tube-backup',
       url: 'https://macbook-pro-16.tail48b61c.ts.net/admira/tube/download',
-      healthUrl: 'https://macbook-pro-16.tail48b61c.ts.net/admira/tube/health',
+      healthUrl: useStockImportRelay() ? '/creativo-import/health?node=1' : 'https://macbook-pro-16.tail48b61c.ts.net/admira/tube/health',
       jobBase: 'https://macbook-pro-16.tail48b61c.ts.net/admira/tube',
       bodyFor: (u, fmt) => ({ url: u, format: fmt }),
     };
@@ -3982,16 +3986,20 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
     }
 
     // Pre-chequeo de salud del backend (rápido, abortable). true = responde.
-    async function importHealthOk(ep, ms = 4500) {
+    async function importHealthOk(ep, ms = useStockImportRelay() ? 12000 : 4500) {
       if (!ep.healthUrl) return true;
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), ms);
       try {
         const r = await fetch(ep.healthUrl, { method: 'GET', signal: ctrl.signal, cache: 'no-store' });
+        if (useStockImportRelay() && r.status === 401) throw new Error('session-required');
         if (!r.ok) return false;
         try { const j = await r.json(); return j.ok !== false && j.available !== false; }
-        catch { return true; }
-      } catch { return false; }
+        catch { return !useStockImportRelay(); }
+      } catch (error) {
+        if (error.message === 'session-required') throw error;
+        return false;
+      }
       finally { clearTimeout(timer); }
     }
 
@@ -4009,10 +4017,11 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
     // string 'fallback' si el server aún no tiene los endpoints nuevos (404).
     async function importViaJob(ep, url, fmt, progress, stat) {
       const began = Date.now();
-      const {downloadWithFailover,IMPORT_NODES}=await import('/assets/import-failover.mjs?v=long-20261125');
-      const selected=IMPORT_NODES.find(n=>n.base===ep.jobBase);
-      const nodes=selected?[selected,...IMPORT_NODES.filter(n=>n.id!==selected.id)]:IMPORT_NODES;
-      return downloadWithFailover({url,format:fmt,nodes,maxBytes:STOCK_PARTES_MAX,jobMs:31*60*1000,onProgress:state=>{
+      const { downloadWithFailover, IMPORT_NODES, relayNodes } = await import('/assets/import-failover.mjs?v=long-20261125');
+      const available = useStockImportRelay() ? relayNodes() : IMPORT_NODES;
+      const selected = available.find(node => node.base === ep.jobBase);
+      const nodes = selected ? [selected, ...available.filter(node => node.id !== selected.id)] : available;
+      return downloadWithFailover({url,format:fmt,nodes,healthMs:useStockImportRelay()?12000:4500,maxBytes:STOCK_PARTES_MAX,jobMs:31*60*1000,onProgress:state=>{
         if(stat)stat.textContent=state.phase==='switching'?(ETIQ_EN?'// Continuing the import automatically…':'// Continuando la importación automáticamente…'):(ETIQ_EN?'// Importing media…':'// Importando contenido…')+(state.bytes?' '+(state.bytes/1048576).toFixed(1)+' MB':'');
         progress?.update(state.bytes||0,state.total||0,(Date.now()-began)/1000);
       }});
@@ -4154,7 +4163,17 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
       importInFlight = true;
       try {
         // Pre-chequeo: ¿hay backend vivo? Evita esperar a un timeout largo.
-        const ep = await pickHealthyEndpoint(stat);
+        let ep;
+        try {
+          ep = await pickHealthyEndpoint(stat);
+        } catch (error) {
+          if (error.message !== 'session-required') throw error;
+          stat.textContent = ETIQ_EN
+            ? 'Sign in to admira.studio, then retry here. Your URL and tags are saved in this panel.'
+            : 'Inicia sesión en admira.studio y pulsa Reintentar aquí. La URL y las etiquetas siguen en el panel.';
+          retryBtn.hidden = false;
+          return;
+        }
         if (!ep) {
           stat.textContent = `// Los importadores no responden ahora mismo.\n`
             + `// PLAN B: pulsa «📂 Archivo local → Stock» para subir un archivo\n`
