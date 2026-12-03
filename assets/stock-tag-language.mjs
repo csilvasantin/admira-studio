@@ -5,7 +5,7 @@ const pairs = new Map();
 // Encargo #8078 (Carlos, 2-dic-2026): #AdmiraMediaPlayer salía como «#admirador» y no llegaba a la playlist
 // del Admira Media Player de Win95. Las etiquetas que empiezan por admira y las marcas no se traducen nunca,
 // aunque el traductor (o una fila vieja de stock_tag_labels) diga otra cosa. «Mucho cuidado con el traductor.»
-const MARCA=/^(?:admira[\w-]*|streamdeck|corsair|iphone[\w-]*|elgato|windowsmediaplayer|winamp|yokup|xpaceos|pixeria[\w-]*|tecla\d|ventilador\d{0,2})$/i;
+const MARCA=/^(?:admira[\w-]*|admirita[\w-]*|streamdeck|corsair|iphone[\w-]*|elgato|windowsmediaplayer|winamp|yokup|xpaceos|pixeria[\w-]*|tecla\d|ventilador\d{0,2})$/i;
 for (let i=0;i<=2;i++) remember({es:'prioridad'+i,en:'priority'+i});
 
 function remember(p) {

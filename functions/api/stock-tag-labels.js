@@ -1,7 +1,8 @@
 // Destinos de los ventiladores (1-dic-2026): #AdmiraMediaPlayer, #AdmiraNeXT05 y #ventiladorN no se traducen (enrutan).
 // Encargo #8078 (2-dic-2026): #AdmiraMediaPlayer salía como «#admirador». Toda etiqueta que empiece por admira y
 // las marcas se devuelven tal cual, ANTES de mirar stock_tag_labels (puede tener filas viejas mal traducidas).
-const KEEP=/^(?:admira[\w-]*|streamdeck|corsair|iphone[\w-]*|elgato|windowsmediaplayer|winamp|yokup|xpaceos|pixeria[\w-]*|tecla\d|ventilador\d{0,2}|[a-z][\w-]*:[^/].*)$/;
+// Encargo #8098 (3-dic-2026): admirita no empieza por «admira» y volvía a la tabla como admirita→admired.
+const KEEP=/^(?:admira[\w-]*|admirita[\w-]*|streamdeck|corsair|iphone[\w-]*|elgato|windowsmediaplayer|winamp|yokup|xpaceos|pixeria[\w-]*|tecla\d|ventilador\d{0,2}|[a-z][\w-]*:[^/].*)$/;
 const norm=s=>String(s||'').trim().toLowerCase().replace(/^#+/,'').replace(/\s+/g,'-');
 async function translate(ai,tag,from,to){
   const r=await ai.run('@cf/meta/m2m100-1.2b',{text:tag.replace(/-/g,' '),source_lang:from,target_lang:to});

@@ -16,7 +16,7 @@ async function cargaIdioma(lang, respuesta) {
 
 test('cliente: admira… y marcas son invariantes y no se piden al traductor', async () => {
   const { m, pedidas } = await cargaIdioma('es', tags => tags.map(raw => ({ raw, es: 'admirador', en: raw })));
-  for (const t of ['admiramediaplayer', 'AdmiraMediaPlayer', '#admira-media-player', 'admiranext05', 'admira', 'streamdeck', 'winamp', 'yokup', 'elgato', 'iphoneduo'])
+  for (const t of ['admiramediaplayer', 'AdmiraMediaPlayer', '#admira-media-player', 'admiranext05', 'admira', 'admirita', 'streamdeck', 'winamp', 'yokup', 'elgato', 'iphoneduo'])
     assert.equal(m.invariant(t.replace(/^#/, '').toLowerCase()), true, t);
   assert.equal(m.label('AdmiraMediaPlayer'), 'AdmiraMediaPlayer');
   assert.equal(m.label('#admira-media-player'), '#admira-media-player');
@@ -38,7 +38,7 @@ test('servidor: admira… y marcas no pasan por la tabla ni por Workers AI', asy
   let ai = 0, consultas = 0;
   const db = { prepare: sql => ({ bind: () => ({ first: async () => { consultas++; return { es: 'admirador', en: 'admiramediaplayer' }; }, run: async () => {} }), run: async () => {} }) };
   const env = { AUTH_DB: db, AI: { run: async () => { ai++; return { translated_text: 'admirador' }; } } };
-  const tags = ['AdmiraMediaPlayer', 'admira-media-player', 'admiranext03', 'streamdeck', 'winamp'];
+  const tags = ['AdmiraMediaPlayer', 'admira-media-player', 'admiranext03', 'admirita', 'streamdeck', 'winamp'];
   for (const source of ['es', 'en', 'auto']) {
     const req = new Request('https://admira.studio/api/stock-tag-labels', { method: 'POST', body: JSON.stringify({ tags, source }) });
     const { pairs } = await (await onRequestPost({ request: req, env })).json();
