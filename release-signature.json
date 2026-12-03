@@ -1,15 +1,15 @@
 {
-  "version": "v.02.12.2026.r2.21:57",
+  "version": "v.03.12.2026.r1.08:42",
   "author": "SubNeo",
   "agent": "SubNeo",
   "deployer": "SubNeo",
   "machine": "MacStudio",
   "signature": "SubNeo · MacStudio",
-  "git": "ca7d480fda6f7059481d5f5838cdca46a7560f3d",
-  "gitShort": "ca7d480",
-  "gitFull": "ca7d480fda6f7059481d5f5838cdca46a7560f3d",
+  "git": "0c4e7dbf716c94637a7bd78c378f53c0679b156e",
+  "gitShort": "0c4e7db",
+  "gitFull": "0c4e7dbf716c94637a7bd78c378f53c0679b156e",
   "dirty": false,
   "novedades": [
-    "Importador: el hashtag de destino del Win95 (#winamp, #AdmiraMediaPlayer, #WindowsMediaPlayer, #win95 y alias) se guarda aunque vaya en el comentario o el título, y no lo recorta el tope de etiquetas (encargo #8088)."
+    "Etiquetas: #admirita ya no se traduce (salía «admired») y se borraron de la tabla las traducciones viejas de admira…, corsair, streamdeck e iphone (encargo #8098)."
   ]
 }
