@@ -41,7 +41,7 @@
   "content_scripts": [
     {
       "matches": ["https://admira.studio/stock*", "https://admira.studio/en/stock*", "https://www.admira.studio/stock*", "https://www.admira.studio/en/stock*", "https://admira.studio/importar-enlace*", "https://www.admira.studio/importar-enlace*"],
-      "js": ["shared.js", "stock-size.js", "panel-frame.js"],
+      "js": ["i18n.js", "i18n-common.js", "shared.js", "stock-size.js", "panel-frame.js"],
       "all_frames": true,
       "run_at": "document_start"
     },
@@ -56,6 +56,8 @@
         "content.css"
       ],
       "js": [
+        "i18n.js",
+        "i18n-common.js",
         "shared.js",
         "content.js"
       ],

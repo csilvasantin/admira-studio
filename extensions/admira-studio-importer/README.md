@@ -8,6 +8,8 @@ Los enlaces multimedia y los envíos a pantalla se muestran en su formulario den
 
 La cabecera utiliza el [icono vectorial verde oficial de Admira](https://admira.com/wp-content/uploads/2022/08/admira-icon_green.svg), disponible en el [catálogo de marca](https://admira.com/es/branding-es/). Se incluye sin modificar en `icons/admira.svg`, con sus proporciones originales y sin depender de una descarga al abrir el panel.
 
+Junto a la versión, **ENG** cambia la interfaz a inglés y **ES** vuelve al español. Se recuerda el idioma en este navegador. Cambia las etiquetas de la interfaz, las ayudas, los avisos, el menú y el progreso; conserva los títulos del contenido, los nombres de proyecto, las etiquetas y las selecciones del formulario.
+
 Para preparar el paquete de esta candidata, sin instalarlo ni enviarlo a Google:
 
 ```sh

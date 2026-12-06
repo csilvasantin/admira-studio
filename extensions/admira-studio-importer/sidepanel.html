@@ -6,7 +6,7 @@
   <title>AdmiraStudioImporter</title>
   <link rel="stylesheet" href="sidepanel.css">
 </head>
-<body>
+<body data-admira-importer-panel>
   <div class="matrix" aria-hidden="true"></div>
   <main>
     <header class="brand">
@@ -14,7 +14,9 @@
       <div>
         <strong>ADMIRA<span>STUDIO</span></strong>
         <small>IMPORTER <i></i> ONLINE</small>
-        <span class="version" id="version"></span>
+        <div class="version-row"><span class="version" id="version"></span>
+          <button type="button" class="language-button" id="interfaceLanguage" data-i18n-ignore aria-label="Cambiar la interfaz a inglés" title="Cambiar la interfaz a inglés">ENG</button>
+        </div>
       </div>
       <div class="project-control">
         <button class="project-button" id="googleLogin" type="button" disabled>Entrar con Google</button>
@@ -53,8 +55,8 @@
         <div class="video-preview" id="videoPreview" hidden></div>
         <div class="video-copy">
           <p class="eyebrow" id="videoSource">VÍDEO DETECTADO</p>
-          <h1 id="videoTitle">—</h1>
-          <p id="videoChannel" class="channel">YouTube</p>
+          <h1 id="videoTitle" translate="no">—</h1>
+          <p id="videoChannel" class="channel" translate="no">YouTube</p>
           <p class="preview-status" id="previewStatus" role="status" hidden></p>
         </div>
       </section>
@@ -152,6 +154,8 @@
       <small id="panelImportMessage" role="status"></small></div>
   </dialog>
   <script src="media-link.js"></script>
+  <script src="i18n.js"></script>
+  <script src="i18n-common.js"></script>
   <script src="shared.js"></script>
   <script src="project-formats.js"></script>
   <script src="update-check.js"></script>

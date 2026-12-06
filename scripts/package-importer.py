@@ -11,7 +11,7 @@ parser.add_argument('output', type=Path)
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1] / 'extensions/admira-studio-importer'
 manifest = json.loads((root / 'manifest.json').read_text())
-files = ['manifest.json', 'background.js', 'content.js', 'content.css', 'media-link.js', 'shared.js', 'stock-size.js', 'panel-frame.js', 'youtube-search.js', 'project-formats.js', 'update-check.js', 'sidepanel.html', 'sidepanel.css', 'sidepanel.js', 'icons/admira.svg', *manifest['icons'].values()]
+files = ['manifest.json', 'background.js', 'content.js', 'content.css', 'media-link.js', 'shared.js', 'stock-size.js', 'panel-frame.js', 'youtube-search.js', 'project-formats.js', 'update-check.js', 'i18n.js', 'i18n-common.js', 'sidepanel.html', 'sidepanel.css', 'sidepanel.js', 'icons/admira.svg', *manifest['icons'].values()]
 # Actualiza esta comprobación en cada versión nueva (README, «Publicar»).
 assert manifest['manifest_version'] == 3 and manifest['version'] == '1.0.17', manifest['version']
 # Todo lo que el manifest, el service worker y el panel cargan tiene que viajar en el ZIP.

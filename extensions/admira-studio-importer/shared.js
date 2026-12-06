@@ -1,6 +1,9 @@
 (function initAdmiraImporter(global) {
   'use strict';
 
+  const translateImport = (text, vars) => global.AdmiraI18n?.t?.(text, vars)
+    ?? text.replace(/\{(\w+)\}/g, (match, key) => vars?.[key] ?? match);
+
   const YOUTUBE_HOSTS = new Set([
     'youtube.com',
     'www.youtube.com',
@@ -105,12 +108,12 @@
     if (!data) return raw;
     const scoped = data.projectId !== undefined;
     const projectId = data.projectId || '';
-    if (projectId && !/^[a-z0-9][a-z0-9-]{0,70}$/.test(projectId)) throw new Error('Proyecto no válido.');
+    if (projectId && !/^[a-z0-9][a-z0-9-]{0,70}$/.test(projectId)) throw new Error(translateImport('Proyecto no válido.'));
     const language = data.format === 'audio' ? '' : data.subtitleLanguage;
     const customFormat = data.targetFormat === 'all' && !!data.projectId || /^(project|layout):[a-z0-9][a-z0-9:-]{0,79}$/.test(data.targetFormat || '');
     const targetFormat = data.format === 'audio' ? '' : customFormat ? 'original' : data.targetFormat === 'all' ? 'both' : data.targetFormat;
-    if (language && !['none', 'es', 'en'].includes(language)) throw new Error('Selecciona un idioma de subtítulos válido.');
-    if (targetFormat && !['original', 'vertical', 'horizontal', 'both'].includes(targetFormat)) throw new Error('Selecciona un formato válido.');
+    if (language && !['none', 'es', 'en'].includes(language)) throw new Error(translateImport('Selecciona un idioma de subtítulos válido.'));
+    if (targetFormat && !['original', 'vertical', 'horizontal', 'both'].includes(targetFormat)) throw new Error(translateImport('Selecciona un formato válido.'));
     if (data.format !== 'audio' && !language && !targetFormat && !scoped) return raw;
     const text = raw.replace(/[\n;]+/g, ',');
     const parts = (text.includes(',') ? text.split(',') : text.split(/\s+/)).flatMap(p => p.split('#'));
@@ -128,7 +131,7 @@
     }
     const result = tags.join(', ');
     if (tags.length > 10 || result.length > 400) {
-      throw new Error('Reduce las etiquetas para incluir el proyecto, los subtítulos y el formato elegidos. El máximo es 10 etiquetas y 400 caracteres.');
+      throw new Error(translateImport('Reduce las etiquetas para incluir el proyecto, los subtítulos y el formato elegidos. El máximo es 10 etiquetas y 400 caracteres.'));
     }
     return result;
   }
@@ -143,7 +146,7 @@
     target.searchParams.set('importFormat', !youtube ? 'auto' : ['audio', 'both'].includes(data?.format) ? data.format : 'video');
     target.searchParams.set('importAutostart', data && data.autostart === false ? '0' : '1');
     const priority=data?.priority===undefined ? 2 : data.priority;
-    if(![0,1,2].includes(priority))throw new Error('Prioridad no válida.');
+    if(![0,1,2].includes(priority))throw new Error(translateImport('Prioridad no válida.'));
     if(priority!==2 || data.queue===true){
       target.searchParams.set('importDelivery','1');
       target.searchParams.set('importPriority',String(priority));
@@ -153,7 +156,7 @@
     const comment = String((data && data.comment) || '').trim().slice(0, 500);
     const tags = tagsForImport(youtube ? data : {...data, format:'auto', targetFormat:'', subtitleLanguage:''});
     if(youtube && data.format !== 'audio' && (data.targetFormat === 'all' && !!data.projectId || /^(project|layout):[a-z0-9][a-z0-9:-]{0,79}$/.test(data.targetFormat || ''))) {
-      if(!/^[a-z0-9][a-z0-9-]{0,79}$/.test(data.formatProject || data.projectId || ''))throw new Error('El formato necesita un proyecto.');
+      if(!/^[a-z0-9][a-z0-9-]{0,79}$/.test(data.formatProject || data.projectId || ''))throw new Error(translateImport('El formato necesita un proyecto.'));
       target.searchParams.set('importProject',data.formatProject || data.projectId);
       target.searchParams.set('importCustomFormat',data.targetFormat);
     }

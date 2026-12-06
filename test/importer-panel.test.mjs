@@ -13,7 +13,7 @@ function simulate(search, status, embedded = true, link = false) {
   const dialog = { addEventListener: (key, fn) => { events[key] = fn; } };
   const result = { hidden: true, href: '', addEventListener: (key, fn) => { events['result-' + key] = fn; } };
   const document = {
-    addEventListener: (_, fn) => fn(), createElement: () => ({}), head: { append() {} },
+    addEventListener: (_, fn) => fn(), createElement: () => ({}), head: { append() {} }, querySelector: () => null,
     getElementById: key => ({ importModal: link ? null : dialog, 'link-form': link ? {} : null,
       'stock-result': link ? result : null, importStatus: { textContent: status } })[key]
   };
@@ -30,6 +30,8 @@ for (const [label, status, saved] of [
   ['error recuperable', '// 1 de 2 en el Stock', false],
   ['reintento correcto', '// ✓ Importado · ✅ en Stock', true],
   ['MP4 y MP3 publicados', '// 2 de 2 en el Stock', true],
+  ['MP4 y MP3 publicados en inglés', '// 2 of 2 in Stock', true],
+  ['éxito individual en inglés', '// ✓ Imported · ✅ in Stock', true],
 ]) {
   test(label, () => {
     const {events, messages} = simulate(handoff, status);

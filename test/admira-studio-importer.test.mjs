@@ -14,7 +14,7 @@ test('manifest v3: panel lateral, YouTube y permisos mínimos del flujo', () => 
   assert.equal(manifest.side_panel.default_path, 'sidepanel.html');
   const youtubeScript = manifest.content_scripts.find(script => script.matches.includes('https://www.youtube.com/*'));
   assert.ok(youtubeScript, 'el script de YouTube sigue declarado');
-  assert.deepEqual(youtubeScript.js, ['shared.js', 'content.js']);
+  assert.deepEqual(youtubeScript.js, ['i18n.js', 'i18n-common.js', 'shared.js', 'content.js']);
   assert.ok(manifest.permissions.includes('sidePanel'));
   assert.ok(manifest.permissions.includes('storage'));
   assert.ok(!manifest.permissions.includes('tabs'));

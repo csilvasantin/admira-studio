@@ -44,6 +44,22 @@ let importing = false;
 let previewSequence = 0;
 const manifest = chrome.runtime.getManifest();
 document.getElementById('version').textContent = `v${manifest.version_name || manifest.version}`;
+const languageButton = document.getElementById('interfaceLanguage');
+function renderInterfaceLanguage() {
+  if (!globalThis.AdmiraI18n || !languageButton) return;
+  const english = AdmiraI18n.getLanguage() === 'en';
+  languageButton.textContent = english ? 'ES' : 'ENG';
+  languageButton.title = english ? 'Switch interface to Spanish' : 'Cambiar la interfaz a inglés';
+  languageButton.setAttribute('aria-label', languageButton.title);
+  document.documentElement.lang = english ? 'en' : 'es';
+}
+languageButton?.addEventListener('click', () => {
+  if (globalThis.AdmiraI18n) void AdmiraI18n.setLanguage(AdmiraI18n.getLanguage() === 'en' ? 'es' : 'en');
+});
+if (globalThis.AdmiraI18n) {
+  AdmiraI18n.subscribe(renderInterfaceLanguage);
+  void AdmiraI18n.ready.then(renderInterfaceLanguage);
+}
 ui.tags.addEventListener('input', () => { tagsEdited = true; });
 ui.targetFormat.addEventListener('change', () => { formatEdited = true; updateSubtitleAvailability(); });
 
@@ -82,7 +98,11 @@ async function refreshProjectSession() {
     ui.projectStatus.textContent = '';
     if (state.authenticated) {
       loginTabId = null;
-      const projects = state.projects.map(p => new Option(AdmiraProjectFormats.label(p), p.id));
+      const projects = state.projects.map(p => {
+        const option = new Option(AdmiraProjectFormats.label(p), p.id);
+        if (!p.hasCustom) option.setAttribute('translate', 'no');
+        return option;
+      });
       if (state.allProjects) projects.unshift(new Option('Todos los proyectos', ''));
       else if (projects.length !== 1) {
         const placeholder = new Option(projects.length ? 'Elegir proyecto' : 'Sin proyectos', '');
@@ -115,7 +135,7 @@ function updateProjectFormats() {
   allOption.disabled=project?.formatsKnown===false;
   allOption.textContent=project?.hasCustom?`Todos los formatos de ${project.name} (${project.formats.length})`:'Todos · vertical y horizontal';
   if(project?.hasCustom){const group=document.createElement('optgroup');group.label='Formatos de '+project.name;
-    for(const f of project.formats){const suffix=f.pattern?` · ${f.pattern} · ${f.screens.length} pantallas`:f.size?` · ${f.size.join(' × ')}`:'';group.append(new Option(f.name+suffix,f.value));}
+    for(const f of project.formats){const suffix=f.pattern?` · ${f.pattern} · ${f.screens.length} pantallas`:f.size?` · ${f.size.join(' × ')}`:'';const option=new Option(f.name+suffix,f.value);if(!suffix)option.setAttribute('translate','no');group.append(option);}
     ui.targetFormat.append(group);
   }
   ui.targetFormat.value=[...ui.targetFormat.options].some(o=>o.value===previous)?previous:'original';
@@ -149,8 +169,10 @@ function showResults(results) {
     image.loading = 'lazy';
     const description = document.createElement('span');
     const title = document.createElement('strong');
+    title.setAttribute('translate', 'no');
     title.textContent = result.title;
     const channel = document.createElement('small');
+    channel.setAttribute('translate', 'no');
     channel.textContent = result.channel || (result.short ? 'Short · YouTube' : 'YouTube');
     description.append(title, channel);
     button.append(image, description);
@@ -463,6 +485,7 @@ function updateDelivery(){
 priorityInput.onchange=queueInput.onchange=updateDelivery;
 
 async function runPanelImport(target) {
+  const importLanguage = globalThis.AdmiraI18n?.getLanguage() || 'es';
   const view = document.getElementById('panelImport');
   const message = document.getElementById('panelImportMessage');
   const back = document.getElementById('panelImportBack');
@@ -470,8 +493,10 @@ async function runPanelImport(target) {
   frame.title = 'Importación en curso';
   const url = new URL(target);
   url.hostname = 'admira.studio';
-  url.pathname = '/stock';
+  url.pathname = importLanguage === 'en' ? '/en/stock' : '/stock';
   url.searchParams.set('importPanel', '1');
+  url.searchParams.set('importLanguage', importLanguage);
+  url.searchParams.set('lang', importLanguage);
   view.showModal();
   message.textContent = 'Mantén abierto el panel hasta que termine la importación.';
   let loadTimer, resultTimer;
@@ -495,7 +520,7 @@ async function runPanelImport(target) {
         resolve(result);
       }
       function resultUrl(fields = {}) {
-        const result = new URL('/stock', url.origin);
+        const result = new URL(importLanguage === 'en' ? '/en/stock' : '/stock', url.origin);
         for (const key of ['highlight', 'adapterProject', 'adapterFormat']) {
           if (typeof fields[key] === 'string' && fields[key]) result.searchParams.set(key, fields[key]);
         }
@@ -510,7 +535,7 @@ async function runPanelImport(target) {
         finish(null, new Error('No se pudo cargar el formulario de importación. Comprueba tu sesión y revisa Stock antes de volver a importar; no se ha podido confirmar el resultado.'));
       }
       function cancel() {
-        if (!frame.hidden && !confirm('¿Salir de la importación en curso?')) return;
+        if (!frame.hidden && !confirm(globalThis.AdmiraI18n?.t('¿Salir de la importación en curso?') || '¿Salir de la importación en curso?')) return;
         finish(null);
       }
       function receive(event) {

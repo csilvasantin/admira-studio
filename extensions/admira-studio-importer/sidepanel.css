@@ -32,7 +32,11 @@ main { position: relative; display: flex; min-height: 100vh; flex-direction: col
 .brand strong span { color: var(--green); }
 .brand small { display: flex; align-items: center; gap: 6px; margin-top: 3px; color: #70a886; font-size: 9px; letter-spacing: .17em; }
 .brand small i { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
-.version { display: block; margin-top: 4px; color: #8baa97; font-size: 9px; }
+.version-row { display: flex; align-items: center; gap: 7px; margin-top: 4px; }
+.version { display: block; color: #8baa97; font-size: 9px; }
+.language-button { min-width: 29px; min-height: 19px; padding: 1px 5px; border: 1px solid var(--line); border-radius: 4px; background: #071a10; color: var(--green-soft); font: 700 9px ui-monospace, monospace; cursor: pointer; }
+.language-button:hover { border-color: var(--green); }
+.language-button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .project-control { min-width: 0; margin-left: auto; }
 .project-button { max-width: 100%; min-height: 32px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; background: #071a10; color: #d8f5e4; font: 700 10px ui-monospace, monospace; text-overflow: ellipsis; cursor: pointer; }
 .project-button:disabled { cursor: default; opacity: .65; }

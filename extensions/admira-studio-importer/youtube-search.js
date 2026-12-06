@@ -1,8 +1,11 @@
 'use strict';
 
+const translateSearch = (text, vars) => globalThis.AdmiraI18n?.t?.(text, vars)
+  ?? text.replace(/\{(\w+)\}/g, (match, key) => vars?.[key] ?? match);
+
 function initialSearchData(html) {
   const assignment = /(?:\b(?:var\s+)?ytInitialData|window\[["']ytInitialData["']\])\s*=\s*(?=\{)/.exec(html);
-  if (!assignment) throw new Error('YouTube no devolvió los resultados. Vuelve a intentarlo.');
+  if (!assignment) throw new Error(translateSearch('YouTube no devolvió los resultados. Vuelve a intentarlo.'));
   const start = assignment.index + assignment[0].length;
   let depth = 0;
   let inString = false;
@@ -19,12 +22,12 @@ function initialSearchData(html) {
       return JSON.parse(html.slice(start, i + 1));
     }
   }
-  throw new Error('YouTube devolvió resultados incompletos.');
+  throw new Error(translateSearch('YouTube devolvió resultados incompletos.'));
 }
 
 function youtubeSearchResults(data) {
   const sections = data?.contents?.twoColumnSearchResultsRenderer?.primaryContents;
-  if (!sections) throw new Error('YouTube cambió el formato de los resultados.');
+  if (!sections) throw new Error(translateSearch('YouTube cambió el formato de los resultados.'));
   const text = value => value?.simpleText || value?.runs?.map(run => run.text).join('') || '';
   const seen = new Set();
   const results = [];
@@ -57,11 +60,12 @@ function youtubeSearchResults(data) {
 }
 
 async function searchYouTube(query) {
+  await globalThis.AdmiraI18n?.ready;
   const term = String(query || '').trim();
-  if (!term || term.length > 200) throw new Error('Escribe una búsqueda de entre 1 y 200 caracteres.');
+  if (!term || term.length > 200) throw new Error(translateSearch('Escribe una búsqueda de entre 1 y 200 caracteres.'));
   const url = new URL('https://www.youtube.com/results');
   url.searchParams.set('search_query', term);
   const response = await fetch(url, { credentials: 'omit', signal: AbortSignal.timeout(12000) });
-  if (!response.ok) throw new Error('YouTube no está disponible. Vuelve a intentarlo.');
+  if (!response.ok) throw new Error(translateSearch('YouTube no está disponible. Vuelve a intentarlo.'));
   return youtubeSearchResults(initialSearchData(await response.text()));
 }

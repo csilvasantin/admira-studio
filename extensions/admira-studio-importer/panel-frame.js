@@ -12,6 +12,93 @@
     return;
   }
   if (params.get('importPanel') !== '1' || params.get('importSource') !== 'chrome') return;
+  const i18n = globalThis.AdmiraI18n;
+  i18n?.register({
+    '📥 IMPORTAR DESDE URL': '📥 IMPORT FROM URL',
+    'Importador en Mac Studio, con respaldo (audio mp3 + video mp4). Hosts permitidos: YouTube, Vimeo, Twitter/X, TikTok, Instagram, LinkedIn, Telegram (t.me). Se pueden pegar VARIAS URLs a la vez, una por línea.': 'Mac Studio importer with backup (MP3 audio + MP4 video). Supported hosts: YouTube, Vimeo, Twitter/X, TikTok, Instagram, LinkedIn, Telegram (t.me). Paste multiple URLs, one per line.',
+    '(una o varias, una por línea)': '(one or more, one per line)',
+    'Comentarios': 'Comments',
+    '(opcional · indexable por búsqueda en Stock)': '(optional · searchable in Stock)',
+    'Formato': 'Format',
+    'Formato de importación': 'Import format',
+    '— ESPERANDO —': '— WAITING —',
+    'Importar': 'Import',
+    'Cerrar': 'Close',
+    '↻ Reintentar': '↻ Retry',
+    '📂 Archivos locales → Stock': '📂 Local files → Stock',
+    'Sube uno o varios archivos de este dispositivo directo al Stock (no depende del Mac Mini)': 'Upload files from this device directly to Stock (does not depend on the Mac Mini)',
+    'Etiquetas': 'Tags',
+    'Etiquetas de esta pieza, separadas por comas o espacios. La del cliente (#starbucks) decide quién la ve; la de un centro o una pantalla (#starbucks_paseodegracia_103_pantalla1) la emite sola allí.': 'Tags for this piece, separated by commas or spaces. The client tag (#starbucks) decides who sees it; a venue or screen tag (#starbucks_paseodegracia_103_pantalla1) airs it there automatically.',
+    '🎬 VIDEO · descargando': '🎬 VIDEO · downloading',
+    '🎵 AUDIO · descargando': '🎵 AUDIO · downloading',
+    '🎬 VIDEO · subiendo a Stock': '🎬 VIDEO · uploading to Stock',
+    '🎵 AUDIO · subiendo a Stock': '🎵 AUDIO · uploading to Stock',
+    '🎬 VIDEO · ✅ listo': '🎬 VIDEO · ✅ ready',
+    '🎵 AUDIO · ✅ listo': '🎵 AUDIO · ✅ ready',
+    'fallo al publicar': 'publication failed',
+    '// comprobando {node}…': '// checking {node}…',
+    '{prefix}✓ Importado ({size} MB en {seconds}s) · subiendo a Stock…': '{prefix}✓ Imported ({size} MB in {seconds}s) · uploading to Stock…',
+    '{prefix}✓ Importado ({size} MB en {seconds}s) · subiendo a Stock… {percent} %': '{prefix}✓ Imported ({size} MB in {seconds}s) · uploading to Stock… {percent} %',
+    '{prefix}✓ Importado ({size} MB en {seconds}s) · ✅ en Stock': '{prefix}✓ Imported ({size} MB in {seconds}s) · ✅ in Stock',
+    '// {count} de {total} en el Stock': '// {count} of {total} in Stock',
+    'No se ha podido completar la importación. La URL queda preparada para reintentar.': 'The import could not be completed. The URL is kept for a retry.',
+    'Los nodos de importación no responden': 'The import nodes are not responding',
+    'El archivo supera el límite de Stock de 2 GiB': 'The file exceeds the Stock limit of 2 GiB',
+    'La descarga excedió el tiempo de espera': 'The download timed out',
+    'El nodo respondió, pero falló la descarga del contenido': 'The node responded, but the media download failed',
+    '// AdmiraStudioImporter conectado · iniciando importación…': '// AdmiraStudioImporter connected · starting import…',
+    '// AdmiraStudioImporter conectado · revisa los datos y pulsa Importar.': '// AdmiraStudioImporter connected · check the details and click Import.',
+    'Importar enlace': 'Import link',
+    'Enlace público': 'Public link',
+    'Comentario': 'Comment',
+    'Etiquetas y proyecto': 'Tags and project',
+    'Prioridad de emisión': 'Playback priority',
+    '2 · Normal': '2 · Normal',
+    '1 · Emitir primero': '1 · Play first',
+    '0 · Emergencia exclusiva': '0 · Exclusive emergency',
+    'Añadir a una playlist': 'Add to a playlist',
+    'Pantalla de destino': 'Destination screen',
+    'Importar en Stock': 'Import to Stock',
+    'Importar y activar emergencia': 'Import and activate emergency',
+    'Importar y emitir primero': 'Import and play first',
+    'Importar y añadir al final': 'Import and add to the end',
+    'Reintentar el envío a la playlist': 'Retry sending to the playlist',
+    'Ver contenido en Stock': 'View media in Stock',
+    'Cargando pantallas…': 'Loading screens…',
+    'Selecciona una pantalla': 'Select a screen',
+    'Sin pantallas disponibles': 'No screens available',
+    'Pantallas no disponibles': 'Screens unavailable',
+    'No se pudo cargar el destino. Vuelve a seleccionarlo para reintentar.': 'The destination could not be loaded. Select it again to retry.',
+    'El archivo ya está en Stock. Usa «Reintentar el envío a la playlist».': 'The file is already in Stock. Use “Retry sending to the playlist”.',
+    'Selecciona la pantalla de destino.': 'Select the destination screen.',
+    'Preparando la importación…': 'Preparing the import…',
+    'Buscando el vídeo original…': 'Finding the original video…',
+    'Buscando el contenido multimedia en la página de origen…': 'Finding the media on the source page…',
+    'Descargando · {size} MB': 'Downloading · {size} MB',
+    'Guardando en Stock…': 'Saving to Stock…',
+    'Guardando en Stock · {percent} %': 'Saving to Stock · {percent} %',
+    'Guardado en Stock.': 'Saved in Stock.',
+    'Este contenido ya estaba en Stock.': 'This media was already in Stock.',
+    'Guardado en Stock. Envío pendiente · {reason}': 'Saved in Stock. Delivery pending · {reason}',
+    'Guardado en Stock. Envío a la pantalla pendiente ({reason}).': 'Saved in Stock. Screen delivery pending ({reason}).',
+    'Guardado en Stock. Emergencia activa en {device}.': 'Saved in Stock. Emergency active on {device}.',
+    'Guardado en Stock. Emisión prioritaria enviada a {device}.': 'Saved in Stock. Priority playback sent to {device}.',
+    'Guardado en Stock. Añadido al final de la playlist de {device}.': 'Saved in Stock. Added to the end of the playlist on {device}.',
+    'Importación sin completar. {reason}': 'Import incomplete. {reason}',
+    'El enlace no devolvió un archivo multimedia válido.': 'The link did not return a valid media file.',
+    'No se ha confirmado la publicación en Stock.': 'Publication in Stock has not been confirmed.',
+    'El máximo es de 10 etiquetas.': 'The maximum is 10 tags.',
+  });
+  function localize(root) {
+    if (!i18n || !root) return;
+    document.getElementById('importStatus')?.setAttribute('data-i18n-ui', '');
+    void i18n.ready.then(async () => {
+      const language = params.get('importLanguage');
+      if (['es', 'en'].includes(language) && i18n.getLanguage() !== language) await i18n.setLanguage(language);
+      document.documentElement.lang = i18n.getLanguage();
+      i18n.observe(root);
+    });
+  }
   document.addEventListener('DOMContentLoaded', () => {
     const dialog = document.getElementById('importModal');
     // Generic links and delivery requests redirect to this form instead of Stock's modal.
@@ -19,6 +106,7 @@
       const form = document.getElementById('link-form');
       const result = document.getElementById('stock-result');
       if (!form || !result) return;
+      localize(document.querySelector('main') || form);
       notify('IMPORT_PANEL_READY');
       result.addEventListener('click', event => {
         const target = new URL(result.href, location.href);
@@ -29,6 +117,7 @@
       });
       return;
     }
+    localize(dialog);
     const style = document.createElement('style');
     style.textContent = '#importModal[open]{box-sizing:border-box;width:100%;max-width:100%;max-height:100dvh;margin:auto;padding:12px;overflow:auto} #importModal::backdrop{background:#020806} #importModal :is(textarea,input,select){max-width:100%;box-sizing:border-box}';
     document.head.append(style);
@@ -37,10 +126,10 @@
     // A successful batch closes this dialog immediately before its result navigation.
     function completion() {
       const status = document.getElementById('importStatus')?.textContent || '';
-      const batch = status.match(/(\d+) de (\d+) en el Stock/i);
+      const batch = status.match(/(\d+) (?:de|of) (\d+) (?:en el|in) Stock/i);
       // An individual success inside [1/2] is not the end of a dual import.
       return batch ? Number(batch[1]) > 0 && batch[1] === batch[2]
-        : !/\[\d+\/\d+\]/.test(status) && /✅ en Stock/.test(status);
+        : !/\[\d+\/\d+\]/.test(status) && /✅ (?:en|in) Stock/.test(status);
     }
     window.addEventListener('pagehide', () => {
       if (completion()) notify('IMPORT_PANEL_COMPLETE');

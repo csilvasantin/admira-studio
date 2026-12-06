@@ -2,6 +2,8 @@
 'use strict';
 
 const ROOT_ID = 'admira-studio-importer-root';
+const translateContent = (text, vars) => globalThis.AdmiraI18n?.t?.(text, vars)
+  ?? text.replace(/\{(\w+)\}/g, (match, key) => vars?.[key] ?? match);
 
 function pageContext() {
   const url = AdmiraImporter.canonicalUrl(location.href);
@@ -28,8 +30,18 @@ function setButtonState(label, state) {
   const button = document.querySelector(`#${ROOT_ID} button`);
   if (!button) return;
   button.dataset.state = state || '';
+  button.dataset.message = label;
   const copy = button.querySelector('.asi-copy');
-  if (copy) copy.textContent = label;
+  if (copy) copy.textContent = translateContent(label);
+}
+
+function updateButtonLanguage() {
+  const button = document.querySelector(`#${ROOT_ID} button`);
+  if (!button) return;
+  button.title = translateContent('Enviar este vídeo directamente al Stock de Admira Studio');
+  button.setAttribute('aria-label', translateContent('Importar este vídeo en Admira Studio'));
+  const copy = button.querySelector('.asi-copy');
+  if (copy) copy.textContent = translateContent(button.dataset.message || 'IMPORTAR EN ADMIRA');
 }
 
 function mountButton() {
@@ -45,8 +57,9 @@ function mountButton() {
   root.id = ROOT_ID;
   const button = document.createElement('button');
   button.type = 'button';
-  button.title = 'Enviar este vídeo directamente al Stock de Admira Studio';
-  button.setAttribute('aria-label', 'Importar este vídeo en Admira Studio');
+  button.title = translateContent('Enviar este vídeo directamente al Stock de Admira Studio');
+  button.setAttribute('aria-label', translateContent('Importar este vídeo en Admira Studio'));
+  button.dataset.message = 'IMPORTAR EN ADMIRA';
 
   const mark = document.createElement('span');
   mark.className = 'asi-mark';
@@ -54,7 +67,7 @@ function mountButton() {
   mark.setAttribute('aria-hidden', 'true');
   const copy = document.createElement('span');
   copy.className = 'asi-copy';
-  copy.textContent = 'IMPORTAR EN ADMIRA';
+  copy.textContent = translateContent('IMPORTAR EN ADMIRA');
   const arrow = document.createElement('span');
   arrow.className = 'asi-arrow';
   arrow.textContent = '↗';
@@ -65,7 +78,7 @@ function mountButton() {
     setButtonState('ABRIENDO IMPORTER…', 'busy');
     try {
       const response = await chrome.runtime.sendMessage({ type: 'OPEN_PANEL', context: pageContext() });
-      if (!response || !response.ok) throw new Error(response && response.error || 'No se pudo abrir el panel');
+      if (!response || !response.ok) throw new Error(response && response.error || translateContent('No se pudo abrir el panel'));
       setButtonState('LISTO PARA IMPORTAR', 'ok');
     } catch {
       setButtonState('ABRE LA EXTENSIÓN', 'error');
@@ -107,3 +120,5 @@ document.addEventListener('loadedmetadata', event => {
 window.addEventListener('popstate', scheduleMount);
 new MutationObserver(scheduleMount).observe(document.documentElement, { childList: true, subtree: true });
 scheduleMount();
+Promise.resolve(globalThis.AdmiraI18n?.ready).then(updateButtonLanguage).catch(() => {});
+globalThis.AdmiraI18n?.subscribe?.(updateButtonLanguage);
