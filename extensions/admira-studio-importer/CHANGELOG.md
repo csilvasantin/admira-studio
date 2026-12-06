@@ -4,6 +4,7 @@
 
 Preparada para revisión; todavía sin enviar ni publicar en Chrome Web Store.
 
+- La cabecera muestra el icono oficial de Admira en lugar de la letra A. Se incluye en el paquete y conserva sus proporciones en paneles estrechos.
 - Si el formulario no carga en 20 segundos o falla su carga, el panel muestra un error y vuelve a permitir la importación conservando los datos. Comprueba tu sesión y Stock antes de reintentar: la falta de confirmación no demuestra que el contenido no se haya guardado.
 - Si Stock confirma que ha guardado todo el lote pero no llega la ficha de resultado, se abre Stock después de 10 segundos sin repetir la importación.
 - Los enlaces multimedia y las importaciones con destino o prioridad muestran también su formulario en el panel. Tras guardar, «Ver contenido en Stock» abre la ficha; los errores de envío a pantalla siguen visibles para poder reintentar ese envío.

@@ -6,6 +6,8 @@ Si no se confirma la carga del formulario, el panel libera el botón y conserva 
 
 Los enlaces multimedia y los envíos a pantalla se muestran en su formulario dentro del panel. Una vez guardado el archivo, «Ver contenido en Stock» abre su ficha. Si el envío a pantalla está pendiente, puedes reintentarlo desde el mismo formulario sin volver a importar el archivo.
 
+La cabecera utiliza el [icono vectorial verde oficial de Admira](https://admira.com/wp-content/uploads/2022/08/admira-icon_green.svg), disponible en el [catálogo de marca](https://admira.com/es/branding-es/). Se incluye sin modificar en `icons/admira.svg`, con sus proporciones originales y sin depender de una descarga al abrir el panel.
+
 Para preparar el paquete de esta candidata, sin instalarlo ni enviarlo a Google:
 
 ```sh
