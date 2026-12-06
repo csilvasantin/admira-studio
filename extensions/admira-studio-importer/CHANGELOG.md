@@ -1,5 +1,17 @@
 # Novedades de AdmiraStudioImporter
 
+## 1.0.17 · Recuperación del panel · candidata del 6-dic-2026
+
+Preparada para revisión; todavía sin enviar ni publicar en Chrome Web Store.
+
+- Si el formulario no carga en 20 segundos o falla su carga, el panel muestra un error y vuelve a permitir la importación conservando los datos. Comprueba tu sesión y Stock antes de reintentar: la falta de confirmación no demuestra que el contenido no se haya guardado.
+- Si Stock confirma que ha guardado todo el lote pero no llega la ficha de resultado, se abre Stock después de 10 segundos sin repetir la importación.
+- Los enlaces multimedia y las importaciones con destino o prioridad muestran también su formulario en el panel. Tras guardar, «Ver contenido en Stock» abre la ficha; los errores de envío a pantalla siguen visibles para poder reintentar ese envío.
+- Las descargas largas que ya han cargado el formulario continúan con los controles de tiempo del servicio.
+- La reconexión con el proceso de la extensión vuelve a comunicar si hay una importación activa.
+
+No requiere cambios en el servicio de Stock ni añade permisos de Chrome.
+
 ## 1.0.16 · Importación en el panel lateral
 
 Confirma, sigue el progreso y reintenta desde el panel. Mantén el panel abierto hasta que aparezca el resultado en Stock.

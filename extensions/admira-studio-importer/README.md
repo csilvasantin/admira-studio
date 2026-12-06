@@ -1,5 +1,17 @@
 # AdmiraStudioImporter
 
+La candidata **1.0.17**, preparada el **6 de diciembre de 2026**, corrige las esperas del panel cuando el formulario no carga o cuando falta la navegación final después de guardar. Está pendiente de envío y publicación en Chrome Web Store. Conserva los permisos y el servicio de Stock de la 1.0.16.
+
+Si no se confirma la carga del formulario, el panel libera el botón y conserva los datos. Comprueba tu sesión y Stock antes de reintentar para evitar duplicados. Si Stock ya confirmó todo el lote, el panel abre Stock aunque no llegue la ficha final; no repite la importación. Las descargas largas que ya están activas continúan con los límites del servicio.
+
+Los enlaces multimedia y los envíos a pantalla se muestran en su formulario dentro del panel. Una vez guardado el archivo, «Ver contenido en Stock» abre su ficha. Si el envío a pantalla está pendiente, puedes reintentarlo desde el mismo formulario sin volver a importar el archivo.
+
+Para preparar el paquete de esta candidata, sin instalarlo ni enviarlo a Google:
+
+```sh
+python3 scripts/package-importer.py /ruta/de/salida/AdmiraStudioImporter-v1.0.17-candidate.zip
+```
+
 Extensión Chrome Manifest V3 para importar imágenes, vídeos y audios desde enlaces públicos al Stock. La 1.0.8 añade prioridades 0, 1 y 2 y selección de pantalla en Studio. La 1.0.7 permite pegar un enlace de LinkedIn en el panel y conserva las opciones de YouTube.
 
 ## Qué incluye

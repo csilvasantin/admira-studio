@@ -474,14 +474,40 @@ async function runPanelImport(target) {
   url.searchParams.set('importPanel', '1');
   view.showModal();
   message.textContent = 'Mantén abierto el panel hasta que termine la importación.';
-  let timer;
+  let loadTimer, resultTimer;
+  let cleanup = () => {};
   try {
-    const destination = await new Promise(resolve => {
+    const destination = await new Promise((resolve, reject) => {
       let saved = false;
-      function finish(result) {
+      let settled = false;
+      cleanup = () => {
+        clearTimeout(loadTimer);
+        clearTimeout(resultTimer);
         window.removeEventListener('message', receive);
         back.removeEventListener('click', cancel);
+        frame.removeEventListener('error', failed);
+      };
+      function finish(result, error) {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        if (error) { reject(error); return; }
         resolve(result);
+      }
+      function resultUrl(fields = {}) {
+        const result = new URL('/stock', url.origin);
+        for (const key of ['highlight', 'adapterProject', 'adapterFormat']) {
+          if (typeof fields[key] === 'string' && fields[key]) result.searchParams.set(key, fields[key]);
+        }
+        return result.href;
+      }
+      function missingResult() {
+        finish({ url: resultUrl({ adapterProject: url.searchParams.get('importProject'),
+          adapterFormat: url.searchParams.get('importCustomFormat') }), missingCard: true });
+      }
+      function failed() {
+        if (saved) { missingResult(); return; }
+        finish(null, new Error('No se pudo cargar el formulario de importación. Comprueba tu sesión y revisa Stock antes de volver a importar; no se ha podido confirmar el resultado.'));
       }
       function cancel() {
         if (!frame.hidden && !confirm('¿Salir de la importación en curso?')) return;
@@ -491,34 +517,40 @@ async function runPanelImport(target) {
         if (event.source !== frame.contentWindow || !['https://admira.studio', 'https://www.admira.studio'].includes(event.origin)) return;
         const data = event.data;
         if (data?.type === 'IMPORT_PANEL_READY') {
-          clearTimeout(timer);
+          clearTimeout(loadTimer);
           frame.hidden = false;
         }
         if (data?.type === 'IMPORT_PANEL_CLOSED') finish(null);
-        if (data?.type === 'IMPORT_PANEL_COMPLETE') saved = true;
+        if (data?.type === 'IMPORT_PANEL_COMPLETE' && !saved) {
+          saved = true;
+          clearTimeout(loadTimer);
+          message.textContent = 'Importación guardada en Stock. Recuperando la ficha…';
+          resultTimer = setTimeout(missingResult, 10000);
+        }
         if (data?.type === 'IMPORT_PANEL_RESULT' && (saved || data.highlight)) {
-          const result = new URL('/stock', url.origin);
-          for (const key of ['highlight', 'adapterProject', 'adapterFormat']) {
-            if (typeof data[key] === 'string' && data[key]) result.searchParams.set(key, data[key]);
-          }
-          finish(result.href);
+          finish({ url: resultUrl(data), missingCard: false });
         }
       }
       window.addEventListener('message', receive);
       back.addEventListener('click', cancel);
+      frame.addEventListener('error', failed);
       frame.hidden = true;
       frame.src = url.href;
+      loadTimer = setTimeout(failed, 20000);
       view.append(frame);
-      timer = setTimeout(() => {
-        message.textContent = 'El formulario tarda en cargar. Comprueba tu sesión de Admira Studio y vuelve a intentarlo.';
-      }, 20000);
     });
     if (destination) {
-      showStatus('Importación completada en Stock.', 'ok');
-      await chrome.tabs.create({ url: destination });
+      showStatus(destination.missingCard
+        ? 'Importación completada en Stock; no se pudo recuperar la ficha. Revisa Stock antes de volver a importar.'
+        : 'Importación completada en Stock.', 'ok');
+      try {
+        await chrome.tabs.create({ url: destination.url });
+      } catch {
+        showStatus('Importación completada en Stock; no se pudo abrir la pestaña. Abre Stock para consultar el resultado antes de volver a importar.', 'ok');
+      }
     } else showStatus('Has salido de la importación.', '');
   } finally {
-    clearTimeout(timer);
+    cleanup();
     frame.remove();
     view.close();
   }
@@ -605,6 +637,7 @@ function connectPanelPort() {
   try {
     panelPort = chrome.runtime.connect({ name: 'admira-sidepanel' });
     panelPort.onDisconnect.addListener(() => { panelPort = null; setTimeout(connectPanelPort, 1000); });
+    reportImporting(importing);
   } catch { panelPort = null; }
 }
 
