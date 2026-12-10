@@ -4184,6 +4184,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
           ep = await pickHealthyEndpoint(stat);
         } catch (error) {
           if (error.message !== 'session-required') throw error;
+          jobs.forEach(j => importHostReport('result', { ok: false, reason: 'sesion', videoId: importHostVideoId(j.url), error: 'Admira Studio pide iniciar sesión' }));
           stat.textContent = ETIQ_EN
             ? 'Sign in to admira.studio, then retry here. Your URL and tags are saved in this panel.'
             : 'Inicia sesión en admira.studio y pulsa Reintentar aquí. La URL y las etiquetas siguen en el panel.';
@@ -4191,6 +4192,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
           return;
         }
         if (!ep) {
+          jobs.forEach(j => importHostReport('result', { ok: false, reason: 'nodos', videoId: importHostVideoId(j.url), error: 'Los importadores no responden' }));
           stat.textContent = `// Los importadores no responden ahora mismo.\n`
             + `// PLAN B: pulsa «📂 Archivo local → Stock» para subir un archivo\n`
             + `//   desde este dispositivo directo al Stock (funciona sin el Mac).\n`
@@ -4208,8 +4210,10 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
           stat.dataset.importUrl = url;
           const prefijo = total > 1 ? `// [${i + 1}/${total}] ` : '// ';
           stat.textContent = `${prefijo}${ep.kind} OK · descargando ${fmt}…\n// puede tardar 10-60s según media\n// ${url}`;
+          importHostReport('start', { videoId: importHostVideoId(url), formato: fmt });
           const r = await importarUna(ep, url, fmt, comment, stat, prefijo);
           hechos.push({ url, fmt, ...(r || { ok: false, error: 'sin resultado' }) });
+          importHostReport('result', { videoId: importHostVideoId(url), formato: fmt, ok: !!(r && r.ok), id: (r && r.id) || '', reason: r && r.ok ? '' : 'importacion', error: r && r.ok ? '' : String((r && r.error) || 'sin resultado').slice(0, 160) });
           if (total > 1 && i < total - 1) await new Promise(r2 => setTimeout(r2, 600));
         }
 
@@ -4282,6 +4286,46 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
       }
     }
 
+    // ── AVISO AL ANFITRIÓN (admira.live · Demo Ventiladores) ──────────────────────────────────────
+    // La Demo Ventiladores de admira.live manda cada Short a esta página (ventana propia o visor) y no puede ver
+    // nuestra sesión ni el progreso (otro origen; la cookie de sesión es SameSite=Lax y no viaja dentro de un
+    // iframe de admira.live). Esta página SÍ tiene la sesión, así que es ella quien avisa de lo que de verdad pasa:
+    // {source:'admira-studio-importer', type:'session'|'start'|'result', videoId, ok, id, reason, error}.
+    // Solo se manda con postMessage a un origen admira.live concreto (nunca '*') y solo si el handoff viene de allí.
+    const IMPORT_HOSTS = ['https://www.admira.live', 'https://admira.live'];
+    const IMPORT_HOST_WINDOW = 'admira-importer';
+    let importHostOrigins = [];
+    function importHostVideoId(url) {
+      const m = String(url || '').match(/[?&]v=([A-Za-z0-9_-]{11})(?:[&#]|$)/) || String(url || '').match(/youtu\.be\/([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : '';
+    }
+    function importHostDetect(win, doc) {
+      const hints = [];
+      try { hints.push(new URL(doc.referrer).origin); } catch (_) {}
+      try { for (const o of Array.from(win.location.ancestorOrigins || [])) hints.push(o); } catch (_) {}
+      try { const s = win.sessionStorage.getItem('admira:import-host'); if (s) hints.push(s); } catch (_) {}
+      let found = IMPORT_HOSTS.filter(o => hints.includes(o));
+      if (!found.length && win.name === IMPORT_HOST_WINDOW) found = IMPORT_HOSTS.slice();
+      try { if (found.length) win.sessionStorage.setItem('admira:import-host', found[0]); } catch (_) {}
+      return found;
+    }
+    function importHostReport(type, data, win, doc) {
+      win = win || window; doc = doc || document;
+      if (!importHostOrigins.length) return 0;
+      const targets = [];
+      try { if (win.opener && win.opener !== win && !win.opener.closed) targets.push(win.opener); } catch (_) {}
+      try { if (win.parent && win.parent !== win && !targets.includes(win.parent)) targets.push(win.parent); } catch (_) {}
+      const msg = Object.assign({ source: 'admira-studio-importer', v: 1, type, at: Date.now() }, data || {});
+      let sent = 0;
+      for (const target of targets) {
+        for (const origin of importHostOrigins) {
+          try { target.postMessage(msg, origin); sent++; } catch (_) {}
+        }
+      }
+      return sent;
+    }
+    // ── FIN AVISO AL ANFITRIÓN ──
+
     let chromeCustomFormat = null;
     function openChromeImporterHandoff() {
       const params = new URLSearchParams(location.search);
@@ -4302,6 +4346,8 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
         .forEach(key => clean.searchParams.delete(key));
       history.replaceState({}, '', clean.pathname + clean.search + clean.hash);
       if (!url) return;
+      importHostOrigins = importHostDetect(window, document);
+      importHostReport('session', { videoId: importHostVideoId(url), sesion: true });
 
       let source = document.getElementById('import-extension-source');
       if (!source) {
