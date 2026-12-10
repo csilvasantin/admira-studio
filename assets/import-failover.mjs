@@ -10,8 +10,16 @@ function target(node,action,id){
     :node.base+'/'+action+(id?'?id='+encodeURIComponent(id):'');
 }
 export class ImportFailure extends Error{
-  constructor(message,{terminal=false,status=0}={}){super(message);this.terminal=terminal;this.status=status;}
+  constructor(message,{terminal=false,status=0}={}){super(message);this.terminal=terminal;this.status=status;this.detail='';}
 }
+/** ¿Merece la pena reintentar? No si el vídeo no existe, es privado, tiene restricción o es demasiado grande. */
+export function importRetryable(error){
+  const reason=String(error&&error.message||''),detail=String(error&&error.detail||'');
+  if(error&&error.terminal)return false;
+  if(['import-too-large','import-session','import-storage'].includes(reason))return false;
+  return !/unavailable|private|removed|not available in your country|age|members-only|copyright|does not exist|no longer available/i.test(detail);
+}
+export const IMPORT_RETRY_DELAYS=Object.freeze([6000,15000]);
 async function timed(operation,ms){
   const control=new AbortController();let timer;
   try{return await Promise.race([operation(control.signal),new Promise((_,reject)=>{timer=setTimeout(()=>{control.abort();reject(new ImportFailure('import-timeout'));},ms);})]);}
@@ -73,7 +81,10 @@ export async function downloadWithFailover({url,format='video',nodes=IMPORT_NODE
         if(!['running','queued'].includes(state.state)){
           const reason = String(state.error || '');
           if (reason === 'import-too-large') throw new ImportFailure(reason,{terminal:true});
-          throw new ImportFailure(/timeout/i.test(reason) ? 'import-timeout' : 'import-download');
+          // 10-dic-2026: el nodo manda el motivo real de yt-dlp (detail); se conserva para enseñarlo y decidir si reintentar.
+          const failure = new ImportFailure(/timeout/i.test(reason) ? 'import-timeout' : 'import-download');
+          failure.detail = String(state.detail || '').slice(0, 240);
+          throw failure;
         }
         await wait(pollMs);
       }
