@@ -4033,7 +4033,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
     // string 'fallback' si el server aún no tiene los endpoints nuevos (404).
     async function importViaJob(ep, url, fmt, progress, stat) {
       const began = Date.now();
-      const { downloadWithFailover, IMPORT_NODES, relayNodes } = await import('/assets/import-failover.mjs?v=long-20261125');
+      const { downloadWithFailover, IMPORT_NODES, relayNodes } = await import('/assets/import-failover.mjs?v=cola-20261210');
       const available = useStockImportRelay() ? relayNodes() : IMPORT_NODES;
       const selected = available.find(node => node.base === ep.jobBase);
       const nodes = selected ? [selected, ...available.filter(node => node.id !== selected.id)] : available;
@@ -4151,10 +4151,11 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
             'import-timeout': ETIQ_EN ? 'Download timed out' : 'La descarga excedió el tiempo de espera',
             'import-download': ETIQ_EN ? 'The node could not download the media' : 'El nodo respondió, pero falló la descarga del contenido'
           };
-          const msg = messages[reason] || reason;
+          const detail = String(e && e.detail || '').replace(/^\[youtube\]\s*[A-Za-z0-9_-]{11}:\s*/, '');
+          const msg = (messages[reason] || reason) + (detail ? ' · ' + detail : '');
           progress?.error(msg.slice(0, 80));
           stat.textContent = `${prefijo}No se ha podido completar la importación. La URL queda preparada para reintentar.\n// ${msg}`;
-          return { ok: false, error: msg };
+          return { ok: false, error: msg, reason, detail, retry: { message: reason, detail, terminal: !!(e && e.terminal) } };
         }
       }
     }
@@ -4211,7 +4212,17 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
           const prefijo = total > 1 ? `// [${i + 1}/${total}] ` : '// ';
           stat.textContent = `${prefijo}${ep.kind} OK · descargando ${fmt}…\n// puede tardar 10-60s según media\n// ${url}`;
           importHostReport('start', { videoId: importHostVideoId(url), formato: fmt });
-          const r = await importarUna(ep, url, fmt, comment, stat, prefijo);
+          // 10-dic-2026: hasta 2 reintentos con espera creciente si el fallo es pasajero (YouTube, nodo); nunca si
+          // el vídeo no existe, es privado o es demasiado grande. Un vídeo detrás de otro, nunca a la vez.
+          let r = await importarUna(ep, url, fmt, comment, stat, prefijo);
+          const { importRetryable, IMPORT_RETRY_DELAYS } = await import('/assets/import-failover.mjs?v=cola-20261210');
+          for (let intento = 0; r && !r.ok && r.retry && intento < IMPORT_RETRY_DELAYS.length && importRetryable(r.retry); intento++) {
+            const espera = IMPORT_RETRY_DELAYS[intento];
+            stat.textContent = `${prefijo}Reintento ${intento + 1} de ${IMPORT_RETRY_DELAYS.length} en ${Math.round(espera / 1000)} s · ${String(r.error).slice(0, 140)}`;
+            importHostReport('start', { videoId: importHostVideoId(url), formato: fmt, reintento: intento + 1 });
+            await new Promise(ok => setTimeout(ok, espera));
+            r = await importarUna(ep, url, fmt, comment, stat, `${prefijo}[reintento ${intento + 1}] `);
+          }
           hechos.push({ url, fmt, ...(r || { ok: false, error: 'sin resultado' }) });
           importHostReport('result', { videoId: importHostVideoId(url), formato: fmt, ok: !!(r && r.ok), id: (r && r.id) || '', reason: r && r.ok ? '' : 'importacion', error: r && r.ok ? '' : String((r && r.error) || 'sin resultado').slice(0, 160) });
           if (total > 1 && i < total - 1) await new Promise(r2 => setTimeout(r2, 600));
