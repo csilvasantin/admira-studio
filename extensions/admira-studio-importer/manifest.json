@@ -60,6 +60,12 @@
         "content.js"
       ],
       "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://admira.studio/importar-enlace/*", "https://www.admira.studio/importar-enlace/*"],
+      "js": ["panel-frame.js"],
+      "all_frames": true,
+      "run_at": "document_start"
     }
   ],
   "commands": {

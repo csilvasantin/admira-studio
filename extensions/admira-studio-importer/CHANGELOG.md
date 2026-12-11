@@ -1,7 +1,12 @@
 # Novedades de AdmiraStudioImporter
 
-## 1.0.17 · El botón dice qué falta
+## 1.0.17 · LinkedIn en el panel y el botón dice qué falta
 
+- **LinkedIn y otros enlaces públicos se importan dentro del panel**, igual que en Telegram: pega un enlace de LinkedIn (`lnkd.in` o `linkedin.com`) o usa el menú contextual. Stock primero lo pide al nodo de descarga y, si no lo consigue, busca la imagen, el vídeo o el audio en la propia página. Desde la 1.0.16 estos enlaces se quedaban con el panel en negro: Stock los envía a `/importar-enlace/`, donde la extensión no estaba conectada. Lo mismo pasaba con cualquier importación con destino a pantalla (prioridad 0/1 o «Añadir al final de una playlist»).
+- Al terminar se abre Stock con el contenido marcado. Si el envío a la pantalla queda pendiente, el panel espera a que lo reintentes.
+- Sin permisos nuevos: la extensión no lee LinkedIn; lo hace Admira Studio.
+- **Adaptación básica: siempre las dos versiones.** FORMATOS sale por defecto en «Vertical y horizontal», también en YouTube. Se guarda el original y Stock crea la otra orientación con fondo difuminado: un horizontal se ve en vertical y al revés, listo para players landscape y portrait. Antes YouTube elegía según las medidas y, si no las conocía, conservaba solo el original.
+- Los enlaces de LinkedIn y otras webs muestran FORMATOS (original, vertical, horizontal, ambos o los formatos del proyecto). Vídeo/audio y subtítulos siguen siendo solo de YouTube.
 - Con el botón **Importar** desactivado ya no aparece la rueda de espera. Esa rueda daba a entender que el panel estaba trabajando. Debajo del botón se explica qué falta: entrar con Google (sesión caducada), elegir un proyecto, marcar vídeo o audio, o reintentar la comprobación de la sesión. «Entrar con Google» se resalta cuando hace falta.
 - La rueda solo aparece mientras se comprueba la sesión o hay una importación en curso.
 - Si Admira Studio no responde en 45 s, el panel deja de esperar y ofrece «Reintentar».

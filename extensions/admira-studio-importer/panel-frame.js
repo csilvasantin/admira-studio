@@ -12,6 +12,35 @@
     return;
   }
   if (params.get('importPanel') !== '1' || params.get('importSource') !== 'chrome') return;
+  // 1.0.17: LinkedIn y otros enlaces públicos (y cualquier importación con destino a pantalla) no pasan
+  // por el diálogo de Stock. Stock los redirige a /importar-enlace/, que guarda sin navegar y enseña
+  // «Ver contenido en Stock». Sin esto el panel nunca recibía READY y se quedaba en negro.
+  if (/^\/importar-enlace\/?$/.test(location.pathname)) {
+    document.addEventListener('DOMContentLoaded', () => {
+      const result = document.getElementById('stock-result');
+      const retry = document.getElementById('retry-delivery');
+      if (!result) return;
+      const style = document.createElement('style');
+      style.textContent = 'header{display:none} main{margin:12px auto;padding:0 12px} h1{font-size:1.4rem;margin:0 0 12px}';
+      document.head.append(style);
+      notify('IMPORT_PANEL_READY');
+      let sent = false;
+      // Termina cuando el contenido está en Stock y no queda un envío a pantalla por reintentar.
+      const check = () => {
+        if (sent || result.hidden || !result.href || (retry && !retry.hidden)) return;
+        sent = true;
+        observer.disconnect();
+        const target = new URL(result.href, location.href);
+        notify('IMPORT_PANEL_COMPLETE');
+        notify('IMPORT_PANEL_RESULT', Object.fromEntries(['highlight', 'adapterProject', 'adapterFormat'].map(key => [key, target.searchParams.get(key)])));
+      };
+      const observer = new MutationObserver(check);
+      observer.observe(result, { attributes: true, attributeFilter: ['hidden', 'href'] });
+      if (retry) observer.observe(retry, { attributes: true, attributeFilter: ['hidden'] });
+      check();
+    }, { once: true });
+    return;
+  }
   document.addEventListener('DOMContentLoaded', () => {
     const dialog = document.getElementById('importModal');
     if (!dialog) return;

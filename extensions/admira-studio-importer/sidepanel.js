@@ -382,7 +382,9 @@ function render(next) {
   if (!context) { void showMediaDetails(); return; }
   const external = !AdmiraImporter.videoId(context.url);
   if (!external && context.url !== previousUrl) void resolveYoutubeTitle(context.url);
-  document.getElementById('mediaOptions').hidden = external;
+  // Los enlaces (LinkedIn y otras webs) eligen formato como YouTube; vídeo/audio y subtítulos son solo de YouTube.
+  document.getElementById('mediaKind').hidden = external;
+  document.getElementById('subtitleField').hidden = external;
   document.getElementById('autoFormat').hidden = !external;
   ui.poster.hidden = external;
   const hostname = external ? new URL(context.url).hostname : 'YouTube';
@@ -410,7 +412,8 @@ function render(next) {
 function updateSubtitleAvailability() {
   updateImportAvailability();
   void showMediaDetails();
-  const audio = selectedMediaFormat() === 'audio';
+  // La preferencia «solo audio» es de YouTube: un enlace siempre puede adaptarse.
+  const audio = !!AdmiraImporter.videoId(context?.url) && selectedMediaFormat() === 'audio';
   ui.subtitleLanguage.disabled = ui.targetFormat.disabled = audio;
   if (audio) {
     ui.subtitleLanguage.value = 'none';
@@ -420,6 +423,7 @@ function updateSubtitleAvailability() {
     ui.targetFormat.value = AdmiraImporter.suggestedFormat(context);
   }
   if(ui.targetFormat.value==='all'){ui.formatHelp.textContent='Todos los formatos del proyecto. Los formatos custom se revisan y exportan desde Adaptador.';return;}
+  if(ui.targetFormat.value==='both'){ui.formatHelp.textContent='Se guarda el original y Stock crea la otra orientación con fondo difuminado: listo para players horizontales y verticales.';return;}
   const selected=projectSession?.projects.find(p=>p.id===ui.project.value)?.formats?.find(f=>f.value===ui.targetFormat.value);
   if(selected){ui.formatHelp.textContent=selected.pattern?'De izquierda a derecha: '+selected.screens.map((s,i)=>`${i+1}: ${s.h>s.w?'vertical':'horizontal'}`).join(' · '):'Formato propio del proyecto. Se prepara para revisar en Adaptador.';return;}
   const width = Number(context?.width), height = Number(context?.height);
@@ -591,7 +595,7 @@ ui.form.addEventListener('submit', async event => {
     queue:queueInput.checked,
     autostart: ui.autostart.checked,
     subtitleLanguage: ['video', 'both'].includes(format) ? ui.subtitleLanguage.value : '',
-    targetFormat: ['video', 'both'].includes(format) ? ui.targetFormat.value : '',
+    targetFormat: ['video', 'both', 'auto'].includes(format) ? ui.targetFormat.value : '',
   };
   const openerTabId = activeTab?.id;
   const importingActiveVideo = AdmiraImporter.canonicalUrl(activeTab?.url) === context.url;

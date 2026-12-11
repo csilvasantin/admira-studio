@@ -80,7 +80,7 @@
         <p id="fanWarning" class="preview-status" role="status" hidden>Los ventiladores solo enseñan vídeo o imagen: marca VÍDEO, o el audio solo sonará en Winamp.</p>
 
         <p id="autoFormat" hidden>Stock detectará la imagen, el vídeo o el audio del enlace.</p>
-        <div id="mediaOptions"><fieldset>
+        <div id="mediaOptions"><fieldset id="mediaKind">
           <legend>IMPORTAR COMO</legend>
           <div class="format-switch">
             <label><input type="checkbox" name="format" value="video" checked><span><i aria-hidden="true">🎬</i> VÍDEO <small>MP4 + audio</small></span></label>
@@ -88,7 +88,7 @@
           </div>
         </fieldset>
 
-        <label class="field" for="subtitleLanguage">SUBTÍTULOS / SUBTITLES
+        <label class="field" for="subtitleLanguage" id="subtitleField">SUBTÍTULOS / SUBTITLES
           <select id="subtitleLanguage">
             <option value="none">Sin subtítulos</option>
             <option value="es">Castellano</option>
