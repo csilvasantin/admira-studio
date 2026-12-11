@@ -11,9 +11,9 @@ parser.add_argument('output', type=Path)
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1] / 'extensions/admira-studio-importer'
 manifest = json.loads((root / 'manifest.json').read_text())
-files = ['manifest.json', 'background.js', 'content.js', 'content.css', 'media-link.js', 'shared.js', 'stock-size.js', 'panel-frame.js', 'youtube-search.js', 'project-formats.js', 'update-check.js', 'sidepanel.html', 'sidepanel.css', 'sidepanel.js', *manifest['icons'].values()]
+files = ['manifest.json', 'background.js', 'content.js', 'content.css', 'media-link.js', 'shared.js', 'stock-size.js', 'panel-frame.js', 'youtube-search.js', 'project-formats.js', 'update-check.js', 'i18n.js', 'i18n-common.js', 'sidepanel.html', 'sidepanel.css', 'sidepanel.js', 'icons/admira.svg', *manifest['icons'].values()]
 # Actualiza esta comprobación en cada versión nueva (README, «Publicar»).
-assert manifest['manifest_version'] == 3 and manifest['version'] == '1.0.17', manifest['version']
+assert manifest['manifest_version'] == 3 and manifest['version'] == '1.0.18', manifest['version']
 # Todo lo que el manifest, el service worker y el panel cargan tiene que viajar en el ZIP.
 referenced = {manifest['background']['service_worker'], manifest['side_panel']['default_path']}
 for script in manifest.get('content_scripts', []):
@@ -21,6 +21,7 @@ for script in manifest.get('content_scripts', []):
 referenced.update(re.findall(r"'([\w.-]+\.js)'", re.search(r'importScripts\(([^)]*)\)', (root / 'background.js').read_text()).group(1)))
 referenced.update(re.findall(r'<script src="([\w.-]+)"', (root / 'sidepanel.html').read_text()))
 referenced.update(re.findall(r'<link rel="stylesheet" href="([\w.-]+)"', (root / 'sidepanel.html').read_text()))
+referenced.update(re.findall(r'<img\b[^>]*\bsrc="([\w./-]+)"', (root / 'sidepanel.html').read_text()))
 missing = sorted(referenced - set(files))
 assert not missing, f'Faltan en el ZIP: {missing}'
 assert len(files) == len(set(files))

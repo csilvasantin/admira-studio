@@ -1,7 +1,10 @@
 /* global AdmiraImporter */
 'use strict';
 
-importScripts('media-link.js', 'shared.js', 'youtube-search.js', 'project-formats.js', 'update-check.js');
+importScripts('i18n.js', 'i18n-common.js', 'media-link.js', 'shared.js', 'youtube-search.js', 'project-formats.js', 'update-check.js');
+
+const translateBackground = (text, vars) => globalThis.AdmiraI18n?.t?.(text, vars)
+  ?? text.replace(/\{(\w+)\}/g, (match, key) => vars?.[key] ?? match);
 
 const MENU_ID = 'admira-studio-import-youtube';
 const STUDIO_ORIGIN = 'https://admira.studio';
@@ -37,22 +40,23 @@ function preparePreview() {
 }
 
 async function readProjectSession() {
+  await globalThis.AdmiraI18n?.ready;
   const headers = { Accept: 'application/json' };
   const options = { headers, cache: 'no-store' };
   const response = await fetch(`${STUDIO_ORIGIN}/auth/session`, {
     ...options, credentials: 'include', signal: AbortSignal.timeout(8000),
   });
   if (response.status === 401) return { authenticated: false };
-  if (!response.ok) throw new Error('No se pudo comprobar la sesión de Admira Studio.');
+  if (!response.ok) throw new Error(translateBackground('No se pudo comprobar la sesión de Admira Studio.'));
   const session = await response.json();
   if (!session.ok || !session.email || !(session.clientes === null || Array.isArray(session.clientes))) {
-    throw new Error('Admira Studio no confirmó los proyectos de esta cuenta.');
+    throw new Error(translateBackground('Admira Studio no confirmó los proyectos de esta cuenta.'));
   }
 
   let catalog;
   try {
     const live = await fetch(YOKUP_PROJECTS, { ...options, credentials: 'omit', signal: AbortSignal.timeout(4000) });
-    if (!live.ok) throw new Error('Catálogo de Yokup no disponible.');
+    if (!live.ok) throw new Error(translateBackground('Catálogo de Yokup no disponible.'));
     const payload = await live.json();
     catalog = payload.projects ?? payload.proyectos;
   } catch { /* El Adaptador usa la misma copia como respaldo. */ }
@@ -60,9 +64,9 @@ async function readProjectSession() {
     const snapshot = await fetch(`${STUDIO_ORIGIN}/adaptaciones/proyectos/yokup.json`, {
       ...options, credentials: 'omit', signal: AbortSignal.timeout(4000),
     });
-    if (!snapshot.ok) throw new Error('No se pudo cargar el catálogo de proyectos.');
+    if (!snapshot.ok) throw new Error(translateBackground('No se pudo cargar el catálogo de proyectos.'));
     catalog = (await snapshot.json()).proyectos;
-    if (!Array.isArray(catalog)) throw new Error('No se pudo leer el catálogo de proyectos.');
+    if (!Array.isArray(catalog)) throw new Error(translateBackground('No se pudo leer el catálogo de proyectos.'));
   }
   const allowed = session.clientes === null ? null : new Set(session.clientes);
   const projects = new Map();
@@ -76,7 +80,7 @@ async function readProjectSession() {
     authenticated: true,
     account: session.email,
     allProjects: allowed === null,
-    projects: await AdmiraProjectFormats.catalog([...projects.values()].sort((a, b) => a.name.localeCompare(b.name, 'es')), STUDIO_ORIGIN).catch(() => [...projects.values()].map(p=>({...p,formats:[],formatsKnown:false}))),
+    projects: await AdmiraProjectFormats.catalog([...projects.values()].sort((a, b) => a.name.localeCompare(b.name, globalThis.AdmiraI18n?.getLanguage?.() || 'es')), STUDIO_ORIGIN).catch(() => [...projects.values()].map(p=>({...p,formats:[],formatsKnown:false}))),
   };
 }
 
@@ -106,12 +110,14 @@ chrome.runtime.onInstalled.addListener(() => {
   scheduleUpdateChecks();
   chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
   chrome.contextMenus.removeAll(() => {
-    chrome.contextMenus.create({
-      id: MENU_ID,
-      title: 'Importar en Admira Studio',
-      contexts: ['page', 'link', 'image', 'audio', 'video'],
-      documentUrlPatterns: ['https://*/*', 'http://*/*'],
-    });
+    Promise.resolve(globalThis.AdmiraI18n?.ready).then(() => {
+      chrome.contextMenus.create({
+        id: MENU_ID,
+        title: translateBackground('Importar en Admira Studio'),
+        contexts: ['page', 'link', 'image', 'audio', 'video'],
+        documentUrlPatterns: ['https://*/*', 'http://*/*'],
+      });
+    }).catch(() => {});
   });
 });
 
@@ -148,13 +154,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === 'SEARCH_YOUTUBE' && fromPanel) {
     searchYouTube(message.query)
       .then(results => sendResponse({ ok: true, results }))
-      .catch(error => sendResponse({ ok: false, error: error.name === 'TimeoutError' ? 'YouTube tardó demasiado. Vuelve a intentarlo.' : error.message }));
+      .catch(error => sendResponse({ ok: false, error: error.name === 'TimeoutError' ? translateBackground('YouTube tardó demasiado. Vuelve a intentarlo.') : error.message }));
     return true;
   }
   if (message.type === 'OPEN_PANEL') {
     const tabId = sender.tab && sender.tab.id;
     if (!Number.isInteger(tabId)) {
-      sendResponse({ ok: false, error: 'No se pudo identificar la pestaña de YouTube' });
+      sendResponse({ ok: false, error: translateBackground('No se pudo identificar la pestaña de YouTube') });
       return false;
     }
 
@@ -170,18 +176,18 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === 'OPEN_IMPORT' && fromPanel) {
     const data = message.data || {};
     readProjectSession().then(state => {
-      if (!state.authenticated || state.account !== message.account) throw new Error('La sesión de Google ha cambiado. Revisa el proyecto y vuelve a intentarlo.');
+      if (!state.authenticated || state.account !== message.account) throw new Error(translateBackground('La sesión de Google ha cambiado. Revisa el proyecto y vuelve a intentarlo.'));
       const project = state.projects.find(item => item.id === data.projectId);
       data.projectName = project?.name;
       const valid = data.projectId === '' ? state.allProjects : !!project;
-      if (!valid) throw new Error('Elige un proyecto disponible para tu cuenta.');
+      if (!valid) throw new Error(translateBackground('Elige un proyecto disponible para tu cuenta.'));
       if (data.targetFormat === 'all' && data.projectId) {
-        if(project?.formatsKnown===false)throw new Error('No se pudieron verificar todos los formatos. Vuelve a cargar los proyectos.');
+        if(project?.formatsKnown===false)throw new Error(translateBackground('No se pudieron verificar todos los formatos. Vuelve a cargar los proyectos.'));
         if(project?.hasCustom) data.formatProject=project.formatProject;
         else data.targetFormat='both';
       }
       if (/^(project|layout):/.test(data.targetFormat || '')) {
-        if(!project?.formats?.some(f=>f.value===data.targetFormat))throw new Error('El formato ya no está disponible en este proyecto.');
+        if(!project?.formats?.some(f=>f.value===data.targetFormat))throw new Error(translateBackground('El formato ya no está disponible en este proyecto.'));
         data.formatProject=project.formatProject;
       }
       return AdmiraImporter.handoffUrl(data);
@@ -249,7 +255,18 @@ function showUpdateBadge(state) {
   const pending = AdmiraUpdate.notice(state, chrome.runtime.getManifest().version);
   chrome.action.setBadgeBackgroundColor({ color: '#00c853' }).catch(() => {});
   chrome.action.setBadgeText({ text: pending ? '↑' : '' }).catch(() => {});
-  chrome.action.setTitle({ title: pending ? `${pending.title} · AdmiraStudioImporter` : 'Abrir AdmiraStudioImporter' }).catch(() => {});
+  chrome.action.setTitle({ title: pending ? `${pending.title} · AdmiraStudioImporter` : translateBackground('Abrir AdmiraStudioImporter') }).catch(() => {});
+}
+
+function refreshChromeLanguage() {
+  // Callback form supports contextMenus.update in the minimum supported Chrome.
+  if (typeof chrome.contextMenus.update === 'function') {
+    chrome.contextMenus.update(MENU_ID, { title: translateBackground('Importar en Admira Studio') }, () => {
+      // The menu may not have been created yet during installation.
+      void chrome.runtime.lastError;
+    });
+  }
+  readUpdateState().then(showUpdateBadge).catch(() => {});
 }
 
 async function publishedVersion() {
@@ -343,3 +360,5 @@ chrome.alarms?.onAlarm.addListener(alarm => {
 
 scheduleUpdateChecks();
 checkForUpdates().catch(() => {});
+Promise.resolve(globalThis.AdmiraI18n?.ready).then(refreshChromeLanguage).catch(() => {});
+globalThis.AdmiraI18n?.subscribe?.(refreshChromeLanguage);

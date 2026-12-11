@@ -1,4 +1,4 @@
-// Importador 1.0.17 (11-dic-2026): el botón desactivado no enseña la rueda de espera y el panel dice qué falta.
+// Importador 1.0.18 (11-dic-2026): el botón desactivado no enseña la rueda de espera y el panel dice qué falta.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -39,7 +39,7 @@ async function settle() {
 }
 
 // Carga sidepanel.js con la sesión que devuelve el service worker (o una promesa que no termina nunca).
-async function panel(session) {
+async function panel(session, { english = false } = {}) {
   const elements = new Map();
   const get = id => {
     if (!elements.has(id)) elements.set(id, ['importProject', 'targetFormat', 'subtitleLanguage', 'priority'].includes(id) ? select(id) : element(id));
@@ -56,10 +56,11 @@ async function panel(session) {
       ? (selector.includes(':checked') ? radios.filter(r => r.checked) : radios) : [],
     querySelector: () => null,
     createElement: () => element('created'),
+    documentElement: {},
   };
   const chrome = {
     runtime: {
-      getManifest: () => ({ version: '1.0.17' }),
+      getManifest: () => ({ version: '1.0.18' }),
       onMessage: { addListener() {} },
       sendMessage: async message => {
         if (message.type === 'GET_PROJECT_SESSION') return typeof session === 'function' ? session() : session;
@@ -80,11 +81,14 @@ async function panel(session) {
   };
   const context = vm.createContext({
     document, chrome, window: { addEventListener() {} }, URL, URLSearchParams, AbortController, AbortSignal,
-    Option: function Option(text, value) { this.textContent = text; this.value = value; },
+    Option: function Option(text, value) { this.textContent = text; this.value = value; this.setAttribute = () => {}; },
     fetch: async () => { throw new Error('sin red en la prueba'); },
     setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
     clearTimeout: id => { if (timers[id - 1]) timers[id - 1].fn = () => {}; },
     AdmiraProjectFormats: { label: p => p.name },
+    // Traductor mínimo: en inglés el DOM ya muestra «Ready to import.» en lugar de «Listo para importar.».
+    ...(english ? { AdmiraI18n: { getLanguage: () => 'en', t: text => ({ 'Listo para importar.': 'Ready to import.' })[text] ?? text,
+      subscribe() {}, setLanguage: async () => {}, ready: Promise.resolve() } } : {}),
   });
   vm.runInContext(read('media-link.js'), context);
   vm.runInContext(read('shared.js'), context);
@@ -151,4 +155,32 @@ test('comprobación de sesión colgada: rueda solo mientras comprueba y, a los 4
   assert.match(get('importBlocked').textContent, /Reintentar/);
   assert.equal(get('googleLogin').textContent, 'Reintentar');
   assert.match(get('projectStatus').textContent, /no responde/);
+});
+
+test('en inglés: «Ready to import.» también desaparece al bloquearse el botón', async () => {
+  const { get, radios } = await panel({ ok: true, authenticated: true, account: 'a', allProjects: true, projects: [] }, { english: true });
+  assert.equal(get('importButton').disabled, false);
+  get('status').textContent = 'Ready to import.'; // lo que deja el traductor en el DOM
+  for (const radio of radios) radio.checked = false;
+  emit(radios[0], 'change');
+  assert.equal(get('importButton').disabled, true);
+  assert.notEqual(get('status').textContent, 'Ready to import.');
+});
+
+test('los motivos de bloqueo y la ayuda de «Vertical y horizontal» tienen traducción al inglés', async () => {
+  const context = vm.createContext({ console, setTimeout, clearTimeout, Promise,
+    chrome: { storage: { local: { get: (k, cb) => cb ? cb({}) : Promise.resolve({}), set: async () => {} }, onChanged: { addListener() {} } } } });
+  context.globalThis = context;
+  vm.runInContext(read('i18n.js'), context);
+  const i18n = context.AdmiraI18n;
+  await i18n.ready;
+  await i18n.setLanguage('en');
+  const source = read('sidepanel.js');
+  const reasons = [...source.slice(source.indexOf('function importBlockReason'), source.indexOf('function updateImportAvailability'))
+    .matchAll(/'([^'\n]+)'/g)].map(m => m[1]).filter(text => /\s/.test(text));
+  assert.ok(reasons.length >= 6, reasons.join(' | '));
+  const help = source.match(/'(Se guarda el original[^']*)'/)[1];
+  for (const text of [...reasons, help, 'Admira Studio no responde. Pulsa «Reintentar».']) {
+    assert.notEqual(i18n.t(text), text, 'sin traducir: ' + text);
+  }
 });

@@ -13,7 +13,7 @@ test('publicación real, archivos directos y búsquedas de YouTube conservan sus
     const ref=new URL(sandbox.AdmiraImporter.handoffUrl({url,format:'video',projectId:'cafeteria',comment:'Novedad',tags:'demo'}));
     assert.equal(ref.searchParams.get('importUrl'),url);
     assert.equal(ref.searchParams.get('importFormat'),'auto');
-    assert.equal(ref.searchParams.get('importTags'),'proyecto-cafeteria, demo');
+    assert.equal(ref.searchParams.get('importTags'),'cafeteria, proyecto-cafeteria, demo');
     assert.equal(ref.searchParams.get('importComment'),'Novedad');
   }
   for(const url of ['file:///a','https://127.0.0.1/a','http://host.local/','https://user:secret@example.org/a']) assert.equal(sandbox.AdmiraImporter.handoffUrl({url}),'');

@@ -1,6 +1,8 @@
 /* Comprobación de versiones de AdmiraStudioImporter (1.0.13). Sin dependencias ni red: solo lógica pura. */
 'use strict';
 (function (root) {
+  const translateUpdate = (text, vars) => root.AdmiraI18n?.t?.(text, vars)
+    ?? text.replace(/\{(\w+)\}/g, (match, key) => vars?.[key] ?? match);
   const EXTENSION_ID = 'empmdckpifcmhnlalcmkpceanaehedhl';
   const STORE_URL = `https://chromewebstore.google.com/detail/admirastudioimporter/${EXTENSION_ID}`;
   // Versión publicada en la Chrome Web Store. Se sirve desde admira.studio (ya incluido en host_permissions).
@@ -42,16 +44,16 @@
     const target = newest(state?.ready, state?.latest);
     if (!isNewer(target, currentVersion)) return null;
     if (state?.install === 'unpacked') {
-      return { version: target, kind: 'unpacked', title: `Nueva versión ${target} disponible`,
-        detail: 'Esta copia está cargada como «descomprimida» y Chrome no la actualiza. Instálala desde la Chrome Web Store.',
-        action: 'Abrir Web Store' };
+      return { version: target, kind: 'unpacked', title: translateUpdate('Nueva versión {version} disponible', {version: target}),
+        detail: translateUpdate('Esta copia está cargada como «descomprimida» y Chrome no la actualiza. Instálala desde la Chrome Web Store.'),
+        action: translateUpdate('Abrir Web Store') };
     }
     if (state?.downloaded && state.ready === target) {
-      return { version: target, kind: 'ready', title: `Versión ${target} lista`,
-        detail: 'Se aplicará sola al cerrar este panel.', action: 'Actualizar ahora' };
+      return { version: target, kind: 'ready', title: translateUpdate('Versión {version} lista', {version: target}),
+        detail: translateUpdate('Se aplicará sola al cerrar este panel.'), action: translateUpdate('Actualizar ahora') };
     }
-    return { version: target, kind: 'available', title: `Nueva versión ${target} disponible`,
-      detail: 'Chrome la instala automáticamente. Si tarda, actualízala desde la Web Store.', action: 'Actualizar' };
+    return { version: target, kind: 'available', title: translateUpdate('Nueva versión {version} disponible', {version: target}),
+      detail: translateUpdate('Chrome la instala automáticamente. Si tarda, actualízala desde la Web Store.'), action: translateUpdate('Actualizar') };
   }
 
   root.AdmiraUpdate = Object.freeze({ EXTENSION_ID, STORE_URL, RELEASE_URL, parse, compare, isNewer, newest, installKind, notice });

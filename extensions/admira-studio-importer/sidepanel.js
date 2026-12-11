@@ -49,6 +49,22 @@ let projectChecking = false;
 let previewSequence = 0;
 const manifest = chrome.runtime.getManifest();
 document.getElementById('version').textContent = `v${manifest.version_name || manifest.version}`;
+const languageButton = document.getElementById('interfaceLanguage');
+function renderInterfaceLanguage() {
+  if (!globalThis.AdmiraI18n || !languageButton) return;
+  const english = AdmiraI18n.getLanguage() === 'en';
+  languageButton.textContent = english ? 'ES' : 'ENG';
+  languageButton.title = english ? 'Switch interface to Spanish' : 'Cambiar la interfaz a inglés';
+  languageButton.setAttribute('aria-label', languageButton.title);
+  document.documentElement.lang = english ? 'en' : 'es';
+}
+languageButton?.addEventListener('click', () => {
+  if (globalThis.AdmiraI18n) void AdmiraI18n.setLanguage(AdmiraI18n.getLanguage() === 'en' ? 'es' : 'en');
+});
+if (globalThis.AdmiraI18n) {
+  AdmiraI18n.subscribe(renderInterfaceLanguage);
+  void AdmiraI18n.ready.then(renderInterfaceLanguage);
+}
 ui.tags.addEventListener('input', () => { tagsEdited = true; });
 ui.targetFormat.addEventListener('change', () => { formatEdited = true; updateSubtitleAvailability(); });
 
@@ -64,7 +80,7 @@ function selectedMediaFormat() {
   return selected.length === 2 ? 'both' : selected[0]?.value || '';
 }
 
-// 1.0.17 (11-dic-2026): antes el botón se desactivaba en silencio y enseñaba la rueda de espera
+// 1.0.18 (11-dic-2026): antes el botón se desactivaba en silencio y enseñaba la rueda de espera
 // (cursor: wait) aunque no hubiera nada en marcha; p. ej., con la sesión de Google caducada.
 // Ahora el panel dice qué falta para poder importar.
 function importBlockReason() {
@@ -93,7 +109,9 @@ function updateImportAvailability() {
   ui.blocked.hidden = !reason;
   ui.login.setAttribute('data-attention', String(!ui.login.hidden && !ui.login.disabled));
   // «Listo para importar» no puede convivir con un botón bloqueado. Otros mensajes (errores, resultado) se respetan.
-  if (reason && ui.status.textContent === READY_STATUS) showStatus('', '');
+  // En inglés el traductor ya ha cambiado el texto del DOM: compara con las dos versiones.
+  const ready = [READY_STATUS, globalThis.AdmiraI18n?.t?.(READY_STATUS)];
+  if (reason && ready.includes(ui.status.textContent)) showStatus('', '');
   else if (!reason && !importing && context && !ui.status.textContent) showStatus(READY_STATUS, '');
 }
 
@@ -121,7 +139,11 @@ async function refreshProjectSession() {
     ui.projectStatus.textContent = '';
     if (state.authenticated) {
       loginTabId = null;
-      const projects = state.projects.map(p => new Option(AdmiraProjectFormats.label(p), p.id));
+      const projects = state.projects.map(p => {
+        const option = new Option(AdmiraProjectFormats.label(p), p.id);
+        if (!p.hasCustom) option.setAttribute('translate', 'no');
+        return option;
+      });
       if (state.allProjects) projects.unshift(new Option('Todos los proyectos', ''));
       else if (projects.length !== 1) {
         const placeholder = new Option(projects.length ? 'Elegir proyecto' : 'Sin proyectos', '');
@@ -159,7 +181,7 @@ function updateProjectFormats() {
   allOption.disabled=project?.formatsKnown===false;
   allOption.textContent=project?.hasCustom?`Todos los formatos de ${project.name} (${project.formats.length})`:'Todos · vertical y horizontal';
   if(project?.hasCustom){const group=document.createElement('optgroup');group.label='Formatos de '+project.name;
-    for(const f of project.formats){const suffix=f.pattern?` · ${f.pattern} · ${f.screens.length} pantallas`:f.size?` · ${f.size.join(' × ')}`:'';group.append(new Option(f.name+suffix,f.value));}
+    for(const f of project.formats){const suffix=f.pattern?` · ${f.pattern} · ${f.screens.length} pantallas`:f.size?` · ${f.size.join(' × ')}`:'';const option=new Option(f.name+suffix,f.value);if(!suffix)option.setAttribute('translate','no');group.append(option);}
     ui.targetFormat.append(group);
   }
   ui.targetFormat.value=[...ui.targetFormat.options].some(o=>o.value===previous)?previous:'original';
@@ -193,8 +215,10 @@ function showResults(results) {
     image.loading = 'lazy';
     const description = document.createElement('span');
     const title = document.createElement('strong');
+    title.setAttribute('translate', 'no');
     title.textContent = result.title;
     const channel = document.createElement('small');
+    channel.setAttribute('translate', 'no');
     channel.textContent = result.channel || (result.short ? 'Short · YouTube' : 'YouTube');
     description.append(title, channel);
     button.append(image, description);
@@ -511,6 +535,7 @@ function updateDelivery(){
 priorityInput.onchange=queueInput.onchange=updateDelivery;
 
 async function runPanelImport(target) {
+  const importLanguage = globalThis.AdmiraI18n?.getLanguage() || 'es';
   const view = document.getElementById('panelImport');
   const message = document.getElementById('panelImportMessage');
   const back = document.getElementById('panelImportBack');
@@ -518,55 +543,89 @@ async function runPanelImport(target) {
   frame.title = 'Importación en curso';
   const url = new URL(target);
   url.hostname = 'admira.studio';
-  url.pathname = '/stock';
+  url.pathname = importLanguage === 'en' ? '/en/stock' : '/stock';
   url.searchParams.set('importPanel', '1');
+  url.searchParams.set('importLanguage', importLanguage);
+  url.searchParams.set('lang', importLanguage);
   view.showModal();
   message.textContent = 'Mantén abierto el panel hasta que termine la importación.';
-  let timer;
+  let loadTimer, resultTimer;
+  let cleanup = () => {};
   try {
-    const destination = await new Promise(resolve => {
+    const destination = await new Promise((resolve, reject) => {
       let saved = false;
-      function finish(result) {
+      let settled = false;
+      cleanup = () => {
+        clearTimeout(loadTimer);
+        clearTimeout(resultTimer);
         window.removeEventListener('message', receive);
         back.removeEventListener('click', cancel);
+        frame.removeEventListener('error', failed);
+      };
+      function finish(result, error) {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        if (error) { reject(error); return; }
         resolve(result);
       }
+      function resultUrl(fields = {}) {
+        const result = new URL(importLanguage === 'en' ? '/en/stock' : '/stock', url.origin);
+        for (const key of ['highlight', 'adapterProject', 'adapterFormat']) {
+          if (typeof fields[key] === 'string' && fields[key]) result.searchParams.set(key, fields[key]);
+        }
+        return result.href;
+      }
+      function missingResult() {
+        finish({ url: resultUrl({ adapterProject: url.searchParams.get('importProject'),
+          adapterFormat: url.searchParams.get('importCustomFormat') }), missingCard: true });
+      }
+      function failed() {
+        if (saved) { missingResult(); return; }
+        finish(null, new Error('No se pudo cargar el formulario de importación. Comprueba tu sesión y revisa Stock antes de volver a importar; no se ha podido confirmar el resultado.'));
+      }
       function cancel() {
-        if (!frame.hidden && !confirm('¿Salir de la importación en curso?')) return;
+        if (!frame.hidden && !confirm(globalThis.AdmiraI18n?.t('¿Salir de la importación en curso?') || '¿Salir de la importación en curso?')) return;
         finish(null);
       }
       function receive(event) {
         if (event.source !== frame.contentWindow || !['https://admira.studio', 'https://www.admira.studio'].includes(event.origin)) return;
         const data = event.data;
         if (data?.type === 'IMPORT_PANEL_READY') {
-          clearTimeout(timer);
+          clearTimeout(loadTimer);
           frame.hidden = false;
         }
         if (data?.type === 'IMPORT_PANEL_CLOSED') finish(null);
-        if (data?.type === 'IMPORT_PANEL_COMPLETE') saved = true;
+        if (data?.type === 'IMPORT_PANEL_COMPLETE' && !saved) {
+          saved = true;
+          clearTimeout(loadTimer);
+          message.textContent = 'Importación guardada en Stock. Recuperando la ficha…';
+          resultTimer = setTimeout(missingResult, 10000);
+        }
         if (data?.type === 'IMPORT_PANEL_RESULT' && (saved || data.highlight)) {
-          const result = new URL('/stock', url.origin);
-          for (const key of ['highlight', 'adapterProject', 'adapterFormat']) {
-            if (typeof data[key] === 'string' && data[key]) result.searchParams.set(key, data[key]);
-          }
-          finish(result.href);
+          finish({ url: resultUrl(data), missingCard: false });
         }
       }
       window.addEventListener('message', receive);
       back.addEventListener('click', cancel);
+      frame.addEventListener('error', failed);
       frame.hidden = true;
       frame.src = url.href;
+      loadTimer = setTimeout(failed, 20000);
       view.append(frame);
-      timer = setTimeout(() => {
-        message.textContent = 'El formulario tarda en cargar. Comprueba tu sesión de Admira Studio y vuelve a intentarlo.';
-      }, 20000);
     });
     if (destination) {
-      showStatus('Importación completada en Stock.', 'ok');
-      await chrome.tabs.create({ url: destination });
+      showStatus(destination.missingCard
+        ? 'Importación completada en Stock; no se pudo recuperar la ficha. Revisa Stock antes de volver a importar.'
+        : 'Importación completada en Stock.', 'ok');
+      try {
+        await chrome.tabs.create({ url: destination.url });
+      } catch {
+        showStatus('Importación completada en Stock; no se pudo abrir la pestaña. Abre Stock para consultar el resultado antes de volver a importar.', 'ok');
+      }
     } else showStatus('Has salido de la importación.', '');
   } finally {
-    clearTimeout(timer);
+    cleanup();
     frame.remove();
     view.close();
   }
@@ -653,6 +712,7 @@ function connectPanelPort() {
   try {
     panelPort = chrome.runtime.connect({ name: 'admira-sidepanel' });
     panelPort.onDisconnect.addListener(() => { panelPort = null; setTimeout(connectPanelPort, 1000); });
+    reportImporting(importing);
   } catch { panelPort = null; }
 }
 

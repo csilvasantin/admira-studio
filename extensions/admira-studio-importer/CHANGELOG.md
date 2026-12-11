@@ -1,9 +1,11 @@
 # Novedades de AdmiraStudioImporter
 
-## 1.0.17 · LinkedIn en el panel y el botón dice qué falta
+## 1.0.18 · LinkedIn en el panel y el botón dice qué falta
+
+Incluye todo lo de la 1.0.17 (candidata del 6-dic-2026: ES/ENG, logo oficial y recuperación del panel). Salta a 1.0.18 porque ese número ya se envió a la Chrome Web Store.
 
 - **LinkedIn y otros enlaces públicos se importan dentro del panel**, igual que en Telegram: pega un enlace de LinkedIn (`lnkd.in` o `linkedin.com`) o usa el menú contextual. Stock primero lo pide al nodo de descarga y, si no lo consigue, busca la imagen, el vídeo o el audio en la propia página. Desde la 1.0.16 estos enlaces se quedaban con el panel en negro: Stock los envía a `/importar-enlace/`, donde la extensión no estaba conectada. Lo mismo pasaba con cualquier importación con destino a pantalla (prioridad 0/1 o «Añadir al final de una playlist»).
-- Al terminar se abre Stock con el contenido marcado. Si el envío a la pantalla queda pendiente, el panel espera a que lo reintentes.
+- Al guardar en Stock el panel se cierra solo y abre la ficha, como en YouTube; así Stock crea la otra orientación. En la 1.0.17 había que pulsar «Ver contenido en Stock». Si el envío a la pantalla queda pendiente, el panel espera a que lo reintentes o a que pulses ese botón.
 - Sin permisos nuevos: la extensión no lee LinkedIn; lo hace Admira Studio.
 - **Adaptación básica: siempre las dos versiones.** FORMATOS sale por defecto en «Vertical y horizontal», también en YouTube. Se guarda el original y Stock crea la otra orientación con fondo difuminado: un horizontal se ve en vertical y al revés, listo para players landscape y portrait. Antes YouTube elegía según las medidas y, si no las conocía, conservaba solo el original.
 - Los enlaces de LinkedIn y otras webs muestran FORMATOS (original, vertical, horizontal, ambos o los formatos del proyecto). Vídeo/audio y subtítulos siguen siendo solo de YouTube.
@@ -11,6 +13,21 @@
 - La rueda solo aparece mientras se comprueba la sesión o hay una importación en curso.
 - Si Admira Studio no responde en 45 s, el panel deja de esperar y ofrece «Reintentar».
 - «Listo para importar» ya no aparece mientras el botón esté bloqueado.
+- Los mensajes nuevos de esta versión también se traducen con el botón ENG/ES.
+
+## 1.0.17 · Recuperación del panel · candidata del 6-dic-2026
+
+Enviada a la Chrome Web Store (estado indicado el 11-dic-2026; publicación sin confirmar).
+
+- Botón ENG/ES junto a la versión para cambiar toda la interfaz, el menú y los mensajes a inglés o español. Se recuerda la elección sin cambiar las etiquetas, los proyectos ni el contenido importado.
+- La cabecera muestra el icono oficial de Admira en lugar de la letra A. Se incluye en el paquete y conserva sus proporciones en paneles estrechos.
+- Si el formulario no carga en 20 segundos o falla su carga, el panel muestra un error y vuelve a permitir la importación conservando los datos. Comprueba tu sesión y Stock antes de reintentar: la falta de confirmación no demuestra que el contenido no se haya guardado.
+- Si Stock confirma que ha guardado todo el lote pero no llega la ficha de resultado, se abre Stock después de 10 segundos sin repetir la importación.
+- Los enlaces multimedia y las importaciones con destino o prioridad muestran también su formulario en el panel. Tras guardar, «Ver contenido en Stock» abre la ficha; los errores de envío a pantalla siguen visibles para poder reintentar ese envío.
+- Las descargas largas que ya han cargado el formulario continúan con los controles de tiempo del servicio.
+- La reconexión con el proceso de la extensión vuelve a comunicar si hay una importación activa.
+
+No requiere cambios en el servicio de Stock ni añade permisos de Chrome.
 
 ## 1.0.16 · Importación en el panel lateral
 

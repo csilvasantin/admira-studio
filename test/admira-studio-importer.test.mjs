@@ -12,7 +12,9 @@ test('manifest v3: panel lateral, YouTube y permisos mínimos del flujo', () => 
   assert.equal(manifest.manifest_version, 3);
   assert.equal(manifest.name, 'AdmiraStudioImporter');
   assert.equal(manifest.side_panel.default_path, 'sidepanel.html');
-  assert.deepEqual(manifest.content_scripts[0].js, ['shared.js', 'content.js']);
+  const youtubeScript = manifest.content_scripts.find(script => script.matches.includes('https://www.youtube.com/*'));
+  assert.ok(youtubeScript, 'el script de YouTube sigue declarado');
+  assert.deepEqual(youtubeScript.js, ['i18n.js', 'i18n-common.js', 'shared.js', 'content.js']);
   assert.ok(manifest.permissions.includes('sidePanel'));
   assert.ok(manifest.permissions.includes('storage'));
   assert.ok(!manifest.permissions.includes('tabs'));
@@ -44,7 +46,7 @@ test('shared: solo acepta vídeos YouTube y construye el handoff de Admira Studi
   assert.equal(handoff.searchParams.get('importUrl'), 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
   assert.equal(handoff.searchParams.get('importFormat'), 'audio');
   assert.equal(handoff.searchParams.get('importAutostart'), '1');
-  assert.equal(handoff.searchParams.get('importTags'), '#test');
+  assert.equal(handoff.searchParams.get('importTags'), 'winamp, test');
 });
 
 test('la interfaz ofrece botón YouTube, panel y feedback accesible', () => {
@@ -96,7 +98,7 @@ test('cápsula ES: handoff usa etiquetas existentes, sin credenciales ni permiso
   assert.equal(url.searchParams.get('importTags'), 'capsula, subtitulos-es, cliente, negocio');
   assert.equal(url.searchParams.get('importFormat'), 'video');
   assert.equal(url.searchParams.has('token'), false);
-  assert.equal(api.tagsForImport({format: 'audio', subtitleLanguage: 'es', tags: '#cliente'}), '#cliente');
+  assert.equal(api.tagsForImport({format: 'audio', subtitleLanguage: 'es', tags: '#cliente'}), 'winamp, cliente');
   assert.equal(api.tagsForImport({format: 'video', tags: '#cliente'}), '#cliente');
 });
 
@@ -110,7 +112,7 @@ test('subtítulos EN, ES o ninguno combinados con los cuatro formatos respetan l
     if (language !== 'es') assert.ok(!tags.includes('subtitulos-es'));
     if (targetFormat !== 'horizontal') assert.ok(!tags.includes('adaptar-horizontal'));
   }
-  assert.equal(api.tagsForImport({format:'audio',subtitleLanguage:'en',targetFormat:'both',tags:'#cliente'}),'#cliente');
+  assert.equal(api.tagsForImport({format:'audio',subtitleLanguage:'en',targetFormat:'both',tags:'#cliente'}),'winamp, cliente');
   assert.throws(()=>api.tagsForImport({subtitleLanguage:'fr'}),/idioma/);
   assert.throws(()=>api.tagsForImport({targetFormat:'square'}),/formato/);
 });
@@ -124,50 +126,92 @@ test('cápsula ES: no pierde etiquetas de cliente al exceder la capacidad del St
 });
 
 test('panel: subtítulos y formato son por vídeo, se desactivan en audio y no quedan como preferencias', async () => {
+  function eventTarget(fields = {}) {
+    const listeners = new Map();
+    return Object.assign(fields, {
+      addEventListener(name, fn) {
+        if (!listeners.has(name)) listeners.set(name, new Set());
+        listeners.get(name).add(fn);
+      },
+      removeEventListener(name, fn) { listeners.get(name)?.delete(fn); },
+      emit(name, event) { return Promise.all([...listeners.get(name) || []].map(fn => fn(event))); },
+    });
+  }
   const elements = new Map();
   const element = id => {
-    if (!elements.has(id)) elements.set(id, {id, value: '', checked: false, hidden: false, disabled: false, options: [], replaceChildren(...items){this.options=items;}, append(){}, setAttribute(){}, querySelectorAll(){return [];}, listeners: {}, addEventListener(name, fn) { this.listeners[name] = fn; }});
+    if (!elements.has(id)) elements.set(id, eventTarget({
+      id, value: '', textContent: '', checked: false, hidden: false, disabled: false, options: [],
+      replaceChildren(...items) { this.options = items; }, append() {}, setAttribute() {}, querySelectorAll() { return []; },
+      showModal() { this.open = true; }, close() { this.open = false; }, remove() {},
+    }));
     return elements.get(id);
   };
-  const radios = ['video', 'audio'].map(value => ({...element(value), value}));
+  const radios = ['video', 'audio'].map(value => Object.assign(element(value), { value }));
   radios[0].checked = true;
   const selected = () => radios.find(r => r.checked);
-  const saved = [], messages = [];
+  const saved = [], messages = [], tabs = [];
   let tab = {id: 3, url: 'https://www.youtube.com/watch?v=jNQXAC9IVRw'};
-  const events = {};
+  const events = {}, window = eventTarget();
+  const api = importerApi();
+  const manifest = JSON.parse(read('manifest.json'));
+  const port = { onDisconnect: { addListener() {} }, postMessage() {} };
   const chrome = {
-    tabs: {query: async () => [tab], sendMessage: async () => ({url: tab.url, title: 'Fixture capsule'}),
+    tabs: {query: async () => [tab], sendMessage: async () => ({url: tab.url, title: 'Fixture capsule'}), create: async value => tabs.push(value),
       onActivated: {addListener(fn) {events.activate = fn;}}, onUpdated: {addListener() {}}},
-    storage: {sync: {get: async defaults => defaults, set: async value => saved.push(value)}, session: {get: async () => ({})}},
-    runtime: {getManifest:()=>({version:'1.0.6'}),onMessage:{addListener(){}},sendMessage: async value => {if(value.type==='GET_PROJECT_SESSION')return {ok:true,authenticated:true,account:'fixture',allProjects:true,projects:[]}; messages.push(value); return {ok: true};}},
+    storage: {sync: {get: async defaults => defaults, set: async value => saved.push(value)},
+      local: {get: async () => ({})}, session: {get: async () => ({}), remove: async () => {}}, onChanged: {addListener() {}}},
+    runtime: {getManifest: () => manifest, connect: () => port, onMessage: {addListener() {}}, sendMessage: async value => {
+      if (value.type === 'GET_PROJECT_SESSION') return {ok: true, authenticated: true, account: 'fixture', allProjects: true, projects: []};
+      if (value.type === 'GET_UPDATE_STATE') return {ok: true, state: {}};
+      assert.equal(value.type, 'OPEN_IMPORT');
+      messages.push(value);
+      return {ok: true, target: api.handoffUrl(value.data)};
+    }},
   };
-  const document = {getElementById: element, querySelectorAll: () => radios, querySelector(selector) {
+  element('panelImport').append = frame => queueMicrotask(() => {
+    void window.emit('message', { source: frame.contentWindow, origin: 'https://admira.studio',
+      data: {type: 'IMPORT_PANEL_RESULT', highlight: 'fixture-stock-id'} });
+  });
+  const document = {getElementById: element,
+    createElement: tag => eventTarget({ tagName: tag, contentWindow: {}, remove() {} }),
+    querySelectorAll: selector => selector.endsWith(':checked') ? radios.filter(r => r.checked) : radios,
+    querySelector(selector) {
     const value = /value="(audio|video)"/.exec(selector)?.[1];
     return value ? radios.find(r => r.value === value) : selected();
   }};
-  vm.runInNewContext(read('sidepanel.js'), {document, chrome, window:{addEventListener(){}}, Option:function(text,value){this.textContent=text;this.value=value;}, AdmiraProjectFormats:{label:p=>p.name}, AdmiraImporter: importerApi()});
+  vm.runInNewContext(read('sidepanel.js'), {
+    document, chrome, window, URL, AbortController, AbortSignal, setTimeout, clearTimeout,
+    fetch: async () => ({ok: true, json: async () => ({duration: 60, bytes: 1024})}),
+    Option: function(text, value) { this.textContent = text; this.value = value; },
+    AdmiraProjectFormats: {label: p => p.name}, AdmiraImporter: api,
+  });
   await new Promise(resolve => setImmediate(resolve));
   const option = element('subtitleLanguage'); option.value = 'es';
   const target = element('targetFormat'); target.value = 'vertical';
   element('autostart').checked = true;
-  await element('importForm').listeners.submit({preventDefault() {}});
+  await element('importForm').emit('submit', {preventDefault() {}});
   assert.ok(messages.length, element('status').textContent+' / '+element('projectStatus').textContent);
   assert.equal(messages[0].data.subtitleLanguage, 'es');
   assert.equal(messages[0].data.targetFormat, 'vertical');
   assert.equal(saved[0].subtitleLanguage, undefined);
   assert.equal(saved[0].targetFormat, undefined);
   assert.equal(saved[0].tags, undefined);
-  assert.match(element('status').textContent, /castellano/);
-  radios[0].checked = false; radios[1].checked = true; radios[1].listeners.change();
+  assert.match(element('status').textContent, /Importación completada en Stock/);
+  assert.equal(new URL(tabs[0].url).searchParams.get('highlight'), 'fixture-stock-id');
+  const importTags = new URL(api.handoffUrl(messages[0].data)).searchParams.get('importTags').split(', ');
+  assert.ok(importTags.includes('subtitulos-es'));
+  assert.ok(importTags.includes('adaptar-vertical'));
+  radios[0].checked = false; radios[1].checked = true; await radios[1].emit('change');
   assert.equal(option.value, 'none'); assert.equal(option.disabled, true);
   assert.equal(target.value, 'original'); assert.equal(target.disabled, true);
-  radios[0].checked = true; radios[1].checked = false; radios[0].listeners.change();
+  radios[0].checked = true; radios[1].checked = false; await radios[0].emit('change');
   option.value = 'es';
   tab = {...tab, url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'};
-  await events.activate(); assert.equal(option.value, 'none'); assert.equal(target.value, 'original');
+  // 1.0.18 (adaptación básica): un vídeo nuevo vuelve a «Vertical y horizontal», no al original.
+  await events.activate(); assert.equal(option.value, 'none'); assert.equal(target.value, 'both');
   option.value = 'es';
   element('tags').value = Array.from({length: 9}, (_, i) => 'tag' + i).join(',');
-  await element('importForm').listeners.submit({preventDefault() {}});
+  await element('importForm').emit('submit', {preventDefault() {}});
   assert.equal(messages.length, 1); assert.equal(saved.length, 1);
   assert.match(element('status').textContent, /máximo (?:es )?10/);
   assert.equal(element('importButton').disabled, false);
