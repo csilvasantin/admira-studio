@@ -77,11 +77,11 @@
     return [...tags];
   }
 
+  // Adaptación básica (Carlos, 11-dic-2026): siempre las dos versiones, horizontal y vertical, para players
+  // landscape y portrait. «both» solo genera la orientación que falta (fondo difuminado), así que vale
+  // aunque aún no se conozcan las medidas del original.
   function suggestedFormat(context) {
-    const width = Number(context?.width), height = Number(context?.height);
-    if (!(width > 0 && height > 0 && Number.isFinite(width) && Number.isFinite(height))) return 'original';
-    if (width === height) return 'original';
-    return width > height ? 'vertical' : 'horizontal';
+    return context?.url ? 'both' : 'original';
   }
 
   function projectTag(id, name) {
@@ -151,8 +151,9 @@
     }
     const title = String((data && data.title) || '').trim().slice(0, 180);
     const comment = String((data && data.comment) || '').trim().slice(0, 500);
-    const tags = tagsForImport(youtube ? data : {...data, format:'auto', targetFormat:'', subtitleLanguage:''});
-    if(youtube && data.format !== 'audio' && (data.targetFormat === 'all' && !!data.projectId || /^(project|layout):[a-z0-9][a-z0-9:-]{0,79}$/.test(data.targetFormat || ''))) {
+    // Los enlaces (LinkedIn y otras webs) no llevan subtítulos, pero sí la adaptación de formato.
+    const tags = tagsForImport(youtube ? data : {...data, format:'auto', subtitleLanguage:''});
+    if((!youtube || data.format !== 'audio') && (data.targetFormat === 'all' && !!data.projectId || /^(project|layout):[a-z0-9][a-z0-9:-]{0,79}$/.test(data.targetFormat || ''))) {
       if(!/^[a-z0-9][a-z0-9-]{0,79}$/.test(data.formatProject || data.projectId || ''))throw new Error('El formato necesita un proyecto.');
       target.searchParams.set('importProject',data.formatProject || data.projectId);
       target.searchParams.set('importCustomFormat',data.targetFormat);

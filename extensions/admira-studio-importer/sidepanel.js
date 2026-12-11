@@ -25,8 +25,12 @@ const ui = {
   project: document.getElementById('importProject'),
   projectStatus: document.getElementById('projectStatus'),
   button: document.getElementById('importButton'),
+  blocked: document.getElementById('importBlocked'),
   status: document.getElementById('status'),
 };
+const READY_STATUS = 'Listo para importar.';
+// El service worker suma todos sus plazos en unos 40 s. Pasado eso, el panel deja de esperar.
+const SESSION_TIMEOUT_MS = 45000;
 
 let activeTab = null;
 let context = null;
@@ -41,6 +45,7 @@ let projectSession = null;
 let projectRefreshSequence = 0;
 let loginTabId = null;
 let importing = false;
+let projectChecking = false;
 let previewSequence = 0;
 const manifest = chrome.runtime.getManifest();
 document.getElementById('version').textContent = `v${manifest.version_name || manifest.version}`;
@@ -59,18 +64,52 @@ function selectedMediaFormat() {
   return selected.length === 2 ? 'both' : selected[0]?.value || '';
 }
 
+// 1.0.17 (11-dic-2026): antes el botón se desactivaba en silencio y enseñaba la rueda de espera
+// (cursor: wait) aunque no hubiera nada en marcha; p. ej., con la sesión de Google caducada.
+// Ahora el panel dice qué falta para poder importar.
+function importBlockReason() {
+  if (importing) return '';
+  if (!projectSession) {
+    return projectChecking
+      ? 'Comprobando tu sesión de Admira Studio…'
+      : 'No se pudo comprobar tu sesión. Pulsa «Reintentar» arriba.';
+  }
+  if (!projectSession.authenticated) return 'Tu sesión de Admira Studio ha caducado: pulsa «Entrar con Google» arriba.';
+  if (!projectSession.allProjects && !projectSession.projects.length) return 'Tu cuenta no tiene proyectos en Admira Studio.';
+  if (selectedProject() === null) return 'Elige un proyecto arriba para importar.';
+  if (AdmiraImporter.videoId(context?.url) && !selectedMediaFormat()) return 'Marca VÍDEO, AUDIO o los dos.';
+  return '';
+}
+
 function updateImportAvailability() {
   const project = projectSession?.projects?.find(item => item.id === selectedProject());
   const hint = document.getElementById('projectTag');
   hint.textContent = project ? 'Etiqueta automática: #' + AdmiraImporter.projectTag(project.id, project.name) : '';
   hint.hidden = !project;
-  ui.button.disabled = importing || selectedProject() === null || (!!AdmiraImporter.videoId(context?.url) && !selectedMediaFormat());
+  const reason = importBlockReason();
+  ui.button.disabled = importing || !!reason;
+  ui.button.setAttribute('aria-busy', String(importing || (projectChecking && !projectSession)));
+  ui.blocked.textContent = reason;
+  ui.blocked.hidden = !reason;
+  ui.login.setAttribute('data-attention', String(!ui.login.hidden && !ui.login.disabled));
+  // «Listo para importar» no puede convivir con un botón bloqueado. Otros mensajes (errores, resultado) se respetan.
+  if (reason && ui.status.textContent === READY_STATUS) showStatus('', '');
+  else if (!reason && !importing && context && !ui.status.textContent) showStatus(READY_STATUS, '');
+}
+
+function withTimeout(promise, ms, message) {
+  let timer;
+  const expired = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(message)), ms); });
+  return Promise.race([promise, expired]).finally(() => clearTimeout(timer));
 }
 
 async function refreshProjectSession() {
   const sequence = ++projectRefreshSequence;
+  projectChecking = true;
+  updateImportAvailability();
   try {
-    const state = await chrome.runtime.sendMessage({ type: 'GET_PROJECT_SESSION' });
+    const state = await withTimeout(chrome.runtime.sendMessage({ type: 'GET_PROJECT_SESSION' }), SESSION_TIMEOUT_MS,
+      'Admira Studio no responde. Pulsa «Reintentar».');
     if (sequence !== projectRefreshSequence) return;
     if (!state?.ok) throw new Error(state?.error || 'No se pudo comprobar la sesión.');
     const previous = state.account === projectSession?.account ? selectedProject() : null;
@@ -103,8 +142,13 @@ async function refreshProjectSession() {
     ui.login.disabled = false;
     ui.login.textContent = 'Reintentar';
     ui.projectStatus.textContent = error.message;
+  } finally {
+    // Solo la comprobación más reciente cierra el estado «comprobando».
+    if (sequence === projectRefreshSequence) {
+      projectChecking = false;
+      updateImportAvailability();
+    }
   }
-  updateImportAvailability();
 }
 
 function updateProjectFormats() {
@@ -338,7 +382,9 @@ function render(next) {
   if (!context) { void showMediaDetails(); return; }
   const external = !AdmiraImporter.videoId(context.url);
   if (!external && context.url !== previousUrl) void resolveYoutubeTitle(context.url);
-  document.getElementById('mediaOptions').hidden = external;
+  // Los enlaces (LinkedIn y otras webs) eligen formato como YouTube; vídeo/audio y subtítulos son solo de YouTube.
+  document.getElementById('mediaKind').hidden = external;
+  document.getElementById('subtitleField').hidden = external;
   document.getElementById('autoFormat').hidden = !external;
   ui.poster.hidden = external;
   const hostname = external ? new URL(context.url).hostname : 'YouTube';
@@ -360,13 +406,14 @@ function render(next) {
     ui.tags.value = suggested.join(', ');
 
   }
-  showStatus('Listo para importar.', '');
+  showStatus(importBlockReason() ? '' : READY_STATUS, '');
 }
 
 function updateSubtitleAvailability() {
   updateImportAvailability();
   void showMediaDetails();
-  const audio = selectedMediaFormat() === 'audio';
+  // La preferencia «solo audio» es de YouTube: un enlace siempre puede adaptarse.
+  const audio = !!AdmiraImporter.videoId(context?.url) && selectedMediaFormat() === 'audio';
   ui.subtitleLanguage.disabled = ui.targetFormat.disabled = audio;
   if (audio) {
     ui.subtitleLanguage.value = 'none';
@@ -376,6 +423,7 @@ function updateSubtitleAvailability() {
     ui.targetFormat.value = AdmiraImporter.suggestedFormat(context);
   }
   if(ui.targetFormat.value==='all'){ui.formatHelp.textContent='Todos los formatos del proyecto. Los formatos custom se revisan y exportan desde Adaptador.';return;}
+  if(ui.targetFormat.value==='both'){ui.formatHelp.textContent='Se guarda el original y Stock crea la otra orientación con fondo difuminado: listo para players horizontales y verticales.';return;}
   const selected=projectSession?.projects.find(p=>p.id===ui.project.value)?.formats?.find(f=>f.value===ui.targetFormat.value);
   if(selected){ui.formatHelp.textContent=selected.pattern?'De izquierda a derecha: '+selected.screens.map((s,i)=>`${i+1}: ${s.h>s.w?'vertical':'horizontal'}`).join(' · '):'Formato propio del proyecto. Se prepara para revisar en Adaptador.';return;}
   const width = Number(context?.width), height = Number(context?.height);
@@ -547,7 +595,7 @@ ui.form.addEventListener('submit', async event => {
     queue:queueInput.checked,
     autostart: ui.autostart.checked,
     subtitleLanguage: ['video', 'both'].includes(format) ? ui.subtitleLanguage.value : '',
-    targetFormat: ['video', 'both'].includes(format) ? ui.targetFormat.value : '',
+    targetFormat: ['video', 'both', 'auto'].includes(format) ? ui.targetFormat.value : '',
   };
   const openerTabId = activeTab?.id;
   const importingActiveVideo = AdmiraImporter.canonicalUrl(activeTab?.url) === context.url;
