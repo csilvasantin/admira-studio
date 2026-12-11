@@ -13,8 +13,9 @@ const host = 'https://extension.invalid';
 function simulate({ path = '/importar-enlace/', embedded = true, search } = {}) {
   search ??= '?' + new URLSearchParams({ importSource: 'chrome', importUrl: LINKEDIN, importFormat: 'auto', importAutostart: '1', importPanel: '1' });
   const messages = [], observers = [], events = {};
-  const element = id => ({ id, hidden: true, href: '' });
-  const elements = { 'stock-result': element('stock-result'), 'retry-delivery': element('retry-delivery') };
+  const element = id => ({ id, hidden: true, href: '', addEventListener: (name, fn) => { events[id + '-' + name] = fn; } });
+  // Solo /importar-enlace/ tiene el formulario de enlaces; Stock tiene su diálogo (#importModal).
+  const elements = path.startsWith('/importar-enlace') ? { 'link-form': element('link-form'), 'stock-result': element('stock-result'), 'retry-delivery': element('retry-delivery') } : {};
   const parent = { postMessage: (message, origin) => messages.push({ ...message, origin }) };
   class MutationObserver {
     constructor(callback) { this.callback = callback; this.active = true; observers.push(this); }
@@ -24,16 +25,16 @@ function simulate({ path = '/importar-enlace/', embedded = true, search } = {}) 
   const document = {
     addEventListener: (name, fn) => { events[name] = fn; },
     getElementById: id => elements[id] || null,
-    createElement: () => ({}), head: { append() {} },
+    createElement: () => ({}), head: { append() {} }, querySelector: () => null,
   };
-  const location = { pathname: path, search, href: 'https://admira.studio' + path + search, ancestorOrigins: [embedded ? host : 'https://other.invalid'] };
+  const location = { pathname: path, search, origin: 'https://admira.studio', href: 'https://admira.studio' + path + search, ancestorOrigins: [embedded ? host : 'https://other.invalid'] };
   vm.runInNewContext(read('panel-frame.js'), {
     URL, URLSearchParams, window: { parent }, parent, document, location, MutationObserver,
     chrome: { runtime: { getURL: () => host + '/' } },
   });
   events.DOMContentLoaded?.();
   const mutate = () => { for (const o of observers) if (o.active) o.callback(); };
-  return { messages, elements, mutate };
+  return { messages, elements, mutate, events };
 }
 
 test('LinkedIn en el panel: avisa de que está listo y, al guardarse, abre la ficha en Stock', () => {
@@ -62,6 +63,21 @@ test('con envío a pantalla pendiente espera al reintento antes de cerrar', () =
   assert.equal(messages.at(-1).highlight, '77');
 });
 
+test('con el envío pendiente, «Ver contenido en Stock» abre la ficha una sola vez', () => {
+  const { messages, elements, mutate, events } = simulate();
+  Object.assign(elements['stock-result'], { hidden: false, href: 'https://admira.studio/stock.html?type=image&highlight=77' });
+  elements['retry-delivery'].hidden = false;
+  mutate();
+  let prevented = false;
+  events['stock-result-click']({ preventDefault() { prevented = true; } });
+  assert.equal(prevented, true);
+  assert.deepEqual(messages.map(m => m.type), ['IMPORT_PANEL_READY', 'IMPORT_PANEL_RESULT']);
+  elements['retry-delivery'].hidden = true;
+  mutate();
+  events['stock-result-click']({ preventDefault() {} });
+  assert.equal(messages.length, 2, 'no repite el resultado');
+});
+
 test('fuera del panel, /importar-enlace/ funciona sola y no envía nada', () => {
   assert.deepEqual(simulate({ embedded: false }).messages, []);
 });
@@ -74,12 +90,14 @@ test('el diálogo de YouTube en Stock sigue por su camino', () => {
 
 test('manifest: panel-frame.js también entra en /importar-enlace/ sin permisos de host nuevos', () => {
   const manifest = JSON.parse(read('manifest.json'));
-  const entry = manifest.content_scripts.find(c => c.matches.some(m => m.includes('/importar-enlace/')));
-  assert.ok(entry, 'falta el content script de /importar-enlace/');
-  assert.deepEqual(entry.js, ['panel-frame.js']);
+  const page = 'https://admira.studio/importar-enlace/?importPanel=1';
+  const entries = manifest.content_scripts.filter(c => c.js.includes('panel-frame.js') && c.matches.some(m => page.startsWith(m.slice(0, -1))));
+  assert.equal(entries.length, 1, 'panel-frame.js entra una sola vez en /importar-enlace/');
+  const [entry] = entries;
+  assert.ok(entry.matches.some(m => 'https://www.admira.studio/importar-enlace/'.startsWith(m.slice(0, -1))), 'también en www');
+  assert.ok(entry.js.indexOf('i18n.js') < entry.js.indexOf('panel-frame.js'), 'con la traducción cargada antes');
   assert.equal(entry.all_frames, true);
   assert.equal(entry.run_at, 'document_start');
-  assert.deepEqual(entry.matches, ['https://admira.studio/importar-enlace/*', 'https://www.admira.studio/importar-enlace/*']);
   assert.ok(manifest.host_permissions.every(h => h === 'https://admira.studio/*' || /youtu/.test(h)));
   assert.ok(!manifest.host_permissions.some(h => /linkedin|lnkd/.test(h)), 'LinkedIn lo lee Admira Studio, no la extensión');
 });
@@ -137,7 +155,7 @@ async function linkedinPanel(savedFormat = 'video') {
     return el;
   };
   const get = id => { if (!elements.has(id)) elements.set(id, ['importProject', 'targetFormat', 'subtitleLanguage', 'priority', 'fanShortcut'].includes(id) ? select(id) : element(id)); return elements.get(id); };
-  const Option = function Option(text, value) { this.textContent = text; this.value = value; };
+  const Option = function Option(text, value) { this.textContent = text; this.value = value; this.setAttribute = () => {}; };
   get('targetFormat').replaceChildren(...['original', 'vertical', 'horizontal', 'both', 'all'].map(v => new Option(v, v)));
   get('subtitleLanguage').replaceChildren(...['none', 'es', 'en'].map(v => new Option(v, v)));
   get('priority').replaceChildren(new Option('2', '2'));
