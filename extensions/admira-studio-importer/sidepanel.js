@@ -64,7 +64,7 @@ function selectedMediaFormat() {
   return selected.length === 2 ? 'both' : selected[0]?.value || '';
 }
 
-// 1.0.17 (11-dic-2026): antes el botón se desactivaba en silencio y enseñaba la rueda de espera
+// 1.0.18 (11-dic-2026): antes el botón se desactivaba en silencio y enseñaba la rueda de espera
 // (cursor: wait) aunque no hubiera nada en marcha; p. ej., con la sesión de Google caducada.
 // Ahora el panel dice qué falta para poder importar.
 function importBlockReason() {

@@ -12,7 +12,7 @@
     return;
   }
   if (params.get('importPanel') !== '1' || params.get('importSource') !== 'chrome') return;
-  // 1.0.17: LinkedIn y otros enlaces públicos (y cualquier importación con destino a pantalla) no pasan
+  // 1.0.18: LinkedIn y otros enlaces públicos (y cualquier importación con destino a pantalla) no pasan
   // por el diálogo de Stock. Stock los redirige a /importar-enlace/, que guarda sin navegar y enseña
   // «Ver contenido en Stock». Sin esto el panel nunca recibía READY y se quedaba en negro.
   if (/^\/importar-enlace\/?$/.test(location.pathname)) {

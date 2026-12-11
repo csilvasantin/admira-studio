@@ -1,4 +1,4 @@
-// Importador 1.0.17 (11-dic-2026): el botón desactivado no enseña la rueda de espera y el panel dice qué falta.
+// Importador 1.0.18 (11-dic-2026): el botón desactivado no enseña la rueda de espera y el panel dice qué falta.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -59,7 +59,7 @@ async function panel(session) {
   };
   const chrome = {
     runtime: {
-      getManifest: () => ({ version: '1.0.17' }),
+      getManifest: () => ({ version: '1.0.18' }),
       onMessage: { addListener() {} },
       sendMessage: async message => {
         if (message.type === 'GET_PROJECT_SESSION') return typeof session === 'function' ? session() : session;

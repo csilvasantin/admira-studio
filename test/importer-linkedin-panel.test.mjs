@@ -1,4 +1,4 @@
-// Importador 1.0.17 (11-dic-2026): LinkedIn y otros enlaces públicos también se importan dentro del panel.
+// Importador 1.0.18 (11-dic-2026): LinkedIn y otros enlaces públicos también se importan dentro del panel.
 // Stock redirige esos traspasos a /importar-enlace/; panel-frame.js tiene que avisar al panel desde allí.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -144,7 +144,7 @@ async function linkedinPanel(savedFormat = 'video') {
   const radios = ['video', 'audio'].map(value => Object.assign(element(value), { value }));
   const sent = [];
   const chrome = {
-    runtime: { getManifest: () => ({ version: '1.0.17' }), onMessage: { addListener() {} },
+    runtime: { getManifest: () => ({ version: '1.0.18' }), onMessage: { addListener() {} },
       sendMessage: async m => { if (m.type === 'GET_PROJECT_SESSION') return { ok: true, authenticated: true, account: 'a', allProjects: true, projects: [] }; sent.push(m); return { ok: false, error: 'prueba' }; } },
     storage: { onChanged: { addListener() {} }, sync: { get: async () => ({ format: savedFormat, autostart: true }), set: async () => {} },
       session: { get: async () => ({}), remove: async () => {} }, local: { get: async () => ({}) } },

@@ -1,6 +1,8 @@
 # Novedades de AdmiraStudioImporter
 
-## 1.0.17 · LinkedIn en el panel y el botón dice qué falta
+## 1.0.18 · LinkedIn en el panel y el botón dice qué falta
+
+Salta a 1.0.18 porque el número 1.0.17 ya se usó en la candidata del 6-dic-2026 (PR #192: ES/ENG, logo oficial y recuperación del panel), enviada a la Chrome Web Store. Este paquete sale de `main` y **no incluye** esos cambios.
 
 - **LinkedIn y otros enlaces públicos se importan dentro del panel**, igual que en Telegram: pega un enlace de LinkedIn (`lnkd.in` o `linkedin.com`) o usa el menú contextual. Stock primero lo pide al nodo de descarga y, si no lo consigue, busca la imagen, el vídeo o el audio en la propia página. Desde la 1.0.16 estos enlaces se quedaban con el panel en negro: Stock los envía a `/importar-enlace/`, donde la extensión no estaba conectada. Lo mismo pasaba con cualquier importación con destino a pantalla (prioridad 0/1 o «Añadir al final de una playlist»).
 - Al terminar se abre Stock con el contenido marcado. Si el envío a la pantalla queda pendiente, el panel espera a que lo reintentes.
