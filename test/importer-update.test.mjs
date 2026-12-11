@@ -35,9 +35,9 @@ test('aviso: Web Store, lista para aplicar y copia descomprimida', () => {
   assert.equal(u.STORE_URL, 'https://chromewebstore.google.com/detail/admirastudioimporter/empmdckpifcmhnlalcmkpceanaehedhl');
 });
 
-test('manifest 1.0.16: alarms, sin permisos de host nuevos y el panel carga update-check.js', () => {
+test('manifest 1.0.17: alarms, sin permisos de host nuevos y el panel carga update-check.js', () => {
   const manifest = JSON.parse(read('manifest.json'));
-  assert.equal(manifest.version, '1.0.16');
+  assert.equal(manifest.version, '1.0.17');
   assert.ok(manifest.permissions.includes('alarms'));
   assert.ok(!manifest.permissions.includes('management'));
   assert.ok(manifest.host_permissions.every(h => h === 'https://admira.studio/*' || /youtu/.test(h)));

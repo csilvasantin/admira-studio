@@ -1,5 +1,12 @@
 # Novedades de AdmiraStudioImporter
 
+## 1.0.17 · El botón dice qué falta
+
+- Con el botón **Importar** desactivado ya no aparece la rueda de espera. Esa rueda daba a entender que el panel estaba trabajando. Debajo del botón se explica qué falta: entrar con Google (sesión caducada), elegir un proyecto, marcar vídeo o audio, o reintentar la comprobación de la sesión. «Entrar con Google» se resalta cuando hace falta.
+- La rueda solo aparece mientras se comprueba la sesión o hay una importación en curso.
+- Si Admira Studio no responde en 45 s, el panel deja de esperar y ofrece «Reintentar».
+- «Listo para importar» ya no aparece mientras el botón esté bloqueado.
+
 ## 1.0.16 · Importación en el panel lateral
 
 Confirma, sigue el progreso y reintenta desde el panel. Mantén el panel abierto hasta que aparezca el resultado en Stock.
