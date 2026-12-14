@@ -18,7 +18,7 @@
     'Proyecto no válido.': 'Invalid project.',
     'Selecciona un idioma de subtítulos válido.': 'Choose a valid subtitle language.',
     'Selecciona un formato válido.': 'Choose a valid format.',
-    'Reduce las etiquetas para incluir el proyecto, los subtítulos y el formato elegidos. El máximo es 10 etiquetas y 400 caracteres.': 'Use fewer tags to include the selected project, subtitles and format. The limit is 10 tags and 400 characters.',
+    'Reduce las etiquetas para incluir el proyecto, los subtítulos y el formato elegidos. El máximo es 22 etiquetas y 900 caracteres.': 'Use fewer tags to include the selected project, subtitles and format. The limit is 22 tags and 900 characters.',
     'Prioridad no válida.': 'Invalid priority.',
     'El formato necesita un proyecto.': 'This format requires a project.',
     'Enviar este vídeo directamente al Stock de Admira Studio': 'Send this video directly to Admira Studio Stock',

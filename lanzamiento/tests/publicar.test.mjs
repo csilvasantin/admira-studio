@@ -16,7 +16,7 @@ test('la ficha lleva título claro y las etiquetas pedidas, sin palabras prohibi
   const f = fichaDe(l, brief, { idioma: 'es', vertical: true, version: 'v1' });
   assert.match(f.titulo, /^Starbucks · Gran de Gràcia 51 · Siete mensajes · Lanzamiento ES · vertical 9:16 · v1$/);
   for (const t of ['lanzamiento', 'lanzamiento-vertical', 'campaign:starbucks-gdg51-seven-20261015', 'installation:starbucks-pg103', 'content-language:es', 'starbucks', 'admira-studio', 'admira-store']) assert.ok(f.tags.includes(t), t);
-  assert.ok(f.tags.length <= 10);
+  assert.ok(f.tags.length <= 22);
   assert.ok(!PROHIBIDAS.test(f.titulo + f.comment + f.tags.join(' ')));
   assert.match(fichaDe(l, brief, { idioma: 'en', vertical: false }).titulo, /Lanzamiento EN · 16:9/);
 });

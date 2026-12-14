@@ -119,8 +119,8 @@ test('subtítulos EN, ES o ninguno combinados con los cuatro formatos respetan l
 
 test('cápsula ES: no pierde etiquetas de cliente al exceder la capacidad del Stock', () => {
   const api = importerApi();
-  assert.throws(() => api.tagsForImport({subtitleLanguage: 'es', tags: Array.from({length: 9}, (_, i) => 'cliente' + i).join(',')}), /máximo (?:es )?10/);
-  assert.throws(() => api.tagsForImport({subtitleLanguage: 'es', tags: Array.from({length: 5}, (_, i) => String(i).repeat(76)).join(',')}), /400 caracteres/);
+  assert.throws(() => api.tagsForImport({subtitleLanguage: 'es', tags: Array.from({length: 21}, (_, i) => 'cliente' + i).join(',')}), /máximo (?:es )?22/);
+  assert.throws(() => api.tagsForImport({subtitleLanguage: 'es', tags: Array.from({length: 13}, (_, i) => 't' + String(i).padStart(2, '0') + 'z'.repeat(77)).join(',')}), /900 caracteres/);
   const tags = api.tagsForImport({subtitleLanguage: 'es', tags: '#cliente;#negocio\n#subtítulos-es'});
   assert.equal(tags, 'capsula, subtitulos-es, cliente, negocio');
 });
@@ -210,9 +210,9 @@ test('panel: subtítulos y formato son por vídeo, se desactivan en audio y no q
   // 1.0.18 (adaptación básica): un vídeo nuevo vuelve a «Vertical y horizontal», no al original.
   await events.activate(); assert.equal(option.value, 'none'); assert.equal(target.value, 'both');
   option.value = 'es';
-  element('tags').value = Array.from({length: 9}, (_, i) => 'tag' + i).join(',');
+  element('tags').value = Array.from({length: 21}, (_, i) => 'tag' + i).join(',');
   await element('importForm').emit('submit', {preventDefault() {}});
   assert.equal(messages.length, 1); assert.equal(saved.length, 1);
-  assert.match(element('status').textContent, /máximo (?:es )?10/);
+  assert.match(element('status').textContent, /máximo (?:es )?22/);
   assert.equal(element('importButton').disabled, false);
 });

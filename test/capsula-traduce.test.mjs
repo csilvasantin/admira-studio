@@ -13,9 +13,9 @@ test('solo vídeo y nunca una ya subtitulada (sin bucle)', () => {
   assert.ok(!qualifiesTranslation({type: 'image', tags: ['traduce']}));
   assert.ok(!qualifiesTranslation({type: 'video', tags: ['traduce', 'subtitulado-es']}));
 });
-test('etiquetas: conserva cápsula/pilar/traduce, añade subtitulado y par, tope 12', () => {
+test('etiquetas: conserva cápsula/pilar/traduce, añade subtitulado y par, tope 22', () => {
   const t = subtitledTags(['capsula', 'tecnologia', 'traduce', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'], {from: 'en', to: 'es'}, 'abc');
-  assert.equal(t.length, 12);
+  assert.equal(t.length, 14);
   assert.deepEqual(t.slice(0, 5), ['capsula', 'tecnologia', 'traduce', 'subtitulado-es', 'par-abc']);
 });
 test('detecta subtitulada existente', () => {
@@ -62,7 +62,7 @@ test('destino explícito ES detecta el idioma y nunca cambia a inglés', () => {
 
 test('las marcas de resultado y del original sobreviven al límite de etiquetas', () => {
   const tags = subtitledTags(Array(12).fill('traduce'), {to: 'es'}, 'original');
-  assert.equal(tags.length, 12); assert.ok(tags.includes('subtitulado-es')); assert.ok(tags.includes('par-original'));
+  assert.equal(tags.length, 14); assert.ok(tags.includes('subtitulado-es')); assert.ok(tags.includes('par-original'));
 });
 
 const original = () => ({id: 'capsule-fixture', url: 'https://media.example/capsule.mp4', type: 'video', title: 'Capsule', tags: ['capsula', 'subtitulos-es', 'cliente']});

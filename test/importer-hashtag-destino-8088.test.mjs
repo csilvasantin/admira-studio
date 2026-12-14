@@ -19,10 +19,10 @@ test('destino en el comentario o en el título se guarda, canónico y delante', 
   assert.deepEqual(destinoImportTags(['musica'], 'sin destino', 'título #pop'), ['musica'], 'otros # del comentario no se añaden');
 });
 
-test('el destino no se pierde con el tope de etiquetas (12)', () => {
-  const muchas = Array.from({length: 14}, (_, i) => 't' + i);
+test('el destino no se pierde con el tope de etiquetas (22)', () => {
+  const muchas = Array.from({length: 26}, (_, i) => 't' + i);
   const out = destinoImportTags(muchas, '#winamp #AdmiraMediaPlayer');
-  assert.equal(out.length, 12);
+  assert.equal(out.length, 22);
   assert.deepEqual(out.slice(0, 2), ['winamp', 'AdmiraMediaPlayer']);
 });
 

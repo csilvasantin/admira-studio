@@ -1947,7 +1947,7 @@
         const [fresh] = await tagLanguage.askTags(false);
         if (!fresh) return;
         if (tagLanguage.unique(nextTags).some(t => tagLanguage.identity(t) === tagLanguage.identity(fresh))) { alert('Ya tiene #' + fresh); return; }
-        if (tagLanguage.unique([...nextTags,fresh]).length > 12) { alert('Máximo 12 etiquetas por asset.'); return; }
+        if (tagLanguage.unique([...nextTags,fresh]).length > 22) { alert('Máximo 22 etiquetas por asset.'); return; }
         nextTags.push(fresh);
       }
       const saved = await saveTags(it.id, nextTags);
@@ -2031,7 +2031,7 @@
         if (!fresh.length) return;
         const next = Array.isArray(it.tags) ? it.tags.slice() : [];
         for (const t of fresh) if (!next.includes(t)) next.push(t);
-        if (tagLanguage.unique(next).length > 12) { alert('Máximo 12 etiquetas por asset (auto + propias). Quita alguna antes.'); return; }
+        if (tagLanguage.unique(next).length > 22) { alert('Máximo 22 etiquetas por asset (auto + propias). Quita alguna antes.'); return; }
         const saved = await saveTags(it.id, next);
         if (saved) { it.tags = saved; applyFilters(); }
         return;
@@ -2190,7 +2190,7 @@
       const added = [];
       for (const tag of incoming) if (!seen.has(tag.toLowerCase())) { seen.add(tag.toLowerCase()); next.push(tag); added.push(tag); }
       if (!added.length) { status.textContent = `🏷️ ${target.title || target.prompt || target.id} ya tenía esas etiquetas`; return; }
-      if (next.length > 12) { status.textContent = '// máximo 12 etiquetas por asset'; alert('Máximo 12 etiquetas por asset.'); return; }
+      if (next.length > 22) { status.textContent = '// máximo 22 etiquetas por asset'; alert('Máximo 22 etiquetas por asset.'); return; }
       status.textContent = `🏷️ copiando ${added.map(t=>'#'+t).join(', ')}…`;
       const saved = await saveTags(target.id, next);
       if (saved) { target.tags = saved; status.textContent = `✓ ${added.map(t=>'#'+t).join(', ')} copiadas a ${target.title || target.prompt || target.id}`; applyFilters(false); }

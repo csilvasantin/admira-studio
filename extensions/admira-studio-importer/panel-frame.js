@@ -87,7 +87,7 @@
     'Importación sin completar. {reason}': 'Import incomplete. {reason}',
     'El enlace no devolvió un archivo multimedia válido.': 'The link did not return a valid media file.',
     'No se ha confirmado la publicación en Stock.': 'Publication in Stock has not been confirmed.',
-    'El máximo es de 10 etiquetas.': 'The maximum is 10 tags.',
+    'El máximo es de 22 etiquetas.': 'The maximum is 22 tags.',
   });
   function localize(root) {
     if (!i18n || !root) return;
