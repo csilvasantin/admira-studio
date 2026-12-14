@@ -13,7 +13,7 @@ async function translate(ai,tag,from,to){
 export async function onRequestPost({request,env}){
   if(request.headers.get('Origin') && request.headers.get('Origin')!==new URL(request.url).origin) return new Response(null,{status:403});
   const body=await request.json().catch(()=>null);
-  if(!body || !Array.isArray(body.tags)||body.tags.length>12||!['es','en','auto'].includes(body.source)||body.tags.some(t=>typeof t!=='string'||!t.trim()||t.length>120)) return new Response(null,{status:400});
+  if(!body || !Array.isArray(body.tags)||body.tags.length>22||!['es','en','auto'].includes(body.source)||body.tags.some(t=>typeof t!=='string'||!t.trim()||t.length>120)) return new Response(null,{status:400});
   const db=env.AUTH_DB;
   try {
     await db.prepare('CREATE TABLE IF NOT EXISTS stock_tag_labels (raw TEXT PRIMARY KEY, es TEXT NOT NULL, en TEXT NOT NULL)').run();

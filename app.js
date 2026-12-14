@@ -3076,7 +3076,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
       const e = p.trim().replace(/^[#·.\s]+|[#·.\s]+$/g, '').slice(0, 80);
       if (e && !out.some(x => x.toLowerCase() === e.toLowerCase())) out.push(e);
     }
-    return out.slice(0, 10);
+    return out.slice(0, 22);
   }
   // Con un cliente activo (cuenta asignada, «ver como» o /marca) su etiqueta va por delante: lo que sube es suyo.
   function etiquetasSugeridas() {
@@ -3133,7 +3133,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
   // comentario o en el título, y va delante para que no lo recorte el tope de etiquetas del Stock (12).
   const DESTINO_TAG = { winamp: 'winamp', admiramediaplayer: 'AdmiraMediaPlayer', 'admira-media-player': 'AdmiraMediaPlayer',
     admira_media_player: 'AdmiraMediaPlayer', admirador: 'AdmiraMediaPlayer', windowsmediaplayer: 'WindowsMediaPlayer', win95: 'win95' };
-  const TOPE_TAGS_STOCK = 12;
+  const TOPE_TAGS_STOCK = 22; // 12 → 22 (Carlos, 14-dic-2026)
   function destinoImportTags(tags, ...textos) {
     const key = t => String(t || '').trim().replace(/^#+/, '').toLowerCase();
     const dest = [];
@@ -3143,9 +3143,43 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
     const resto = (tags || []).filter(t => !DESTINO_TAG[key(t)]);
     return [...dest, ...resto].slice(0, Math.max(TOPE_TAGS_STOCK, dest.length));
   }
+  // Etiqueta de entreno (Carlos, 14-dic-2026): los vídeos que se importan para entrenar a un consejero llevan
+  // #entreno<Nombre> (#entrenoJobs, #entrenoWoz…). Se añade sola si la importación trae #consejero<Nombre>,
+  // #entreno<Nombre> o viene de «Entrenar consejero» del Win95. Misma tabla que assets/entreno-consejero.mjs.
+  const ENTRENO_ALIAS = { silva: 'Silva', carlossilva: 'Silva', csilva: 'Silva', jobs: 'Jobs', stevejobs: 'Jobs', sjobs: 'Jobs',
+    woz: 'Woz', wozniak: 'Woz', stevewozniak: 'Woz', swozniak: 'Woz', disney: 'Disney', waltdisney: 'Disney', wdisney: 'Disney',
+    lucas: 'Lucas', georgelucas: 'Lucas', glucas: 'Lucas', buffett: 'Buffett', warrenbuffett: 'Buffett', wbuffett: 'Buffett',
+    rams: 'Rams', dieterrams: 'Rams', drams: 'Rams', schultz: 'Schultz', howardschultz: 'Schultz', hschultz: 'Schultz',
+    musk: 'Musk', elonmusk: 'Musk', elon: 'Musk', emusk: 'Musk', huang: 'Huang', jensenhuang: 'Huang', jensen: 'Huang', jhuang: 'Huang',
+    lasseter: 'Lasseter', johnlasseter: 'Lasseter', jlasseter: 'Lasseter', ive: 'Ive', jonyive: 'Ive', jive: 'Ive',
+    reynolds: 'Reynolds', ryanreynolds: 'Reynolds', rreynolds: 'Reynolds', murati: 'Murati', miramurati: 'Murati', mira: 'Murati', mmurati: 'Murati' };
+  const ENTRENO_HASHTAG = { csilva: 'Silva', sjobs: 'Jobs', swozniak: 'Woz', wdisney: 'Disney', glucas: 'Lucas', wbuffett: 'Buffett', drams: 'Rams',
+    hschultz: 'Schultz', emusk: 'Musk', jhuang: 'Huang', jlasseter: 'Lasseter', jive: 'Ive', rreynolds: 'Reynolds', mmurati: 'Murati' };
+  const ENTRENO_PERSONA = { 'carlos silva': 'Silva', 'steve jobs': 'Jobs', 'steve wozniak': 'Woz', 'walt disney': 'Disney', 'george lucas': 'Lucas',
+    'warren buffett': 'Buffett', 'dieter rams': 'Rams', 'howard schultz': 'Schultz', 'elon musk': 'Musk', 'jensen huang': 'Huang',
+    'john lasseter': 'Lasseter', 'jony ive': 'Ive', 'ryan reynolds': 'Reynolds', 'mira murati': 'Murati' };
+  function claveEntreno(t) { return String(t || '').trim().replace(/^#+/, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+  function entrenoDeImportacion(tags, ...textos) {
+    for (const t of (tags || []).map(claveEntreno)) {
+      const m = t.match(/^(?:consejero|entreno)([a-z]+)$/);
+      if (m && ENTRENO_ALIAS[m[1]]) return 'entreno' + ENTRENO_ALIAS[m[1]];
+    }
+    for (const texto of textos) {
+      const s = String(texto || '');
+      if (!/entrenar\s+consejero/i.test(s)) continue;
+      for (const h of s.match(/#[\p{L}\p{N}_-]+/gu) || []) if (ENTRENO_HASHTAG[claveEntreno(h)]) return 'entreno' + ENTRENO_HASHTAG[claveEntreno(h)];
+      for (const [persona, corto] of Object.entries(ENTRENO_PERSONA)) if (s.toLowerCase().includes(persona)) return 'entreno' + corto;
+    }
+    return '';
+  }
   function etiquetasImport(type, title) {
     const campo = (document.getElementById('import-tags') || {}).value, comentario = document.getElementById('import-comment')?.value;
     const e = destinoImportTags(capsuleImportTags(parseEtiquetas(campo), comentario, type), campo, comentario, title);
+    const extra = entrenoDeImportacion([...(e || []), ...parseEtiquetas(campo)], campo, comentario, title);
+    if (extra && !e.some(t => claveEntreno(t) === claveEntreno(extra))) {
+      if (e.length >= TOPE_TAGS_STOCK) e.pop();
+      e.push(extra);
+    }
     return e.length ? e : null;
   }
 
@@ -4344,7 +4378,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
       const url = youtubeUrlFromChrome(params.get('importUrl'));
       const format = ['audio', 'both'].includes(params.get('importFormat')) ? params.get('importFormat') : 'video';
       const comment = String(params.get('importComment') || '').slice(0, 500);
-      const tags = String(params.get('importTags') || '').slice(0, 400);
+      const tags = String(params.get('importTags') || '').slice(0, 900);
       const title = String(params.get('importTitle') || '').slice(0, 180);
       const autostart = params.get('importAutostart') === '1';
       const project=params.get('importProject'),custom=params.get('importCustomFormat');

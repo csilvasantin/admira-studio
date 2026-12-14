@@ -14,7 +14,7 @@
 import {formatRequest, isFormatRequestTag, waitsForSubtitles, SUBTITLE_OFF} from './importer-options.mjs';
 import {composeFilter} from '../adaptaciones/adapter-core.mjs';
 export const ALT_TAG = 'formato-alterno';
-export const MAX_TAGS = 12;
+export const MAX_TAGS = 22; // 12 → 22 (Carlos, 14-dic-2026)
 export const norm = t => String(t ?? '').trim().replace(/^#+/, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 export const CAPSULE_TAGS = ['capsula', 'capsulas', 'capsule', 'capsules'];
 export const PILLARS = {

@@ -21,13 +21,14 @@ test('orientación contraria', () => {
   assert.deepEqual(targetFor(720, 1280).format, '16:9');
   assert.equal(targetFor(1000, 1000), null);
 });
-test('etiquetas de la alterna: mismas + par + orientación, tope 12 conservando cápsula y pilar', () => {
+test('etiquetas de la alterna: mismas + par + orientación, tope 22 conservando cápsula y pilar', () => {
   const tags = ['vertical', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'portrait', 'capsula', 'negocio'];
   const out = alternateTags(tags, targetFor(720, 1280), '179-x');
-  assert.ok(out.length <= 12);
+  assert.ok(out.length <= 22);
   for (const t of ['capsula', 'negocio', ALT_TAG, pairTag('179-x'), 'horizontal']) assert.ok(out.includes(t), t);
   assert.ok(!out.includes('vertical') && !out.includes('portrait'));
-  assert.equal(originalTagsWithPair(tags, '179-x'), null);
+  assert.deepEqual(originalTagsWithPair(tags, '179-x'), [...tags, 'par-179-x'], 'con tope 22 aún cabe el par');
+  assert.equal(originalTagsWithPair([...tags, ...Array.from({ length: 12 }, (_, i) => 'x' + i)], '179-x'), null, 'con 24 etiquetas ya no cabe');
   assert.deepEqual(originalTagsWithPair(['capsula', 'negocio'], '179-x'), ['capsula', 'negocio', 'par-179-x']);
 });
 test('se salta si ya existe la alterna', async () => {

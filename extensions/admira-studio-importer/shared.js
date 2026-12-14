@@ -104,7 +104,7 @@
   const wantsFans = text => FAN_TAG.test(joinFanTags(text));
 
   function tagsForImport(data) {
-    const raw = joinFanTags(String((data && data.tags) || '').trim()).slice(0, 400);
+    const raw = joinFanTags(String((data && data.tags) || '').trim()).slice(0, 900);
     if (!data) return raw;
     const scoped = data.projectId !== undefined;
     const projectId = data.projectId || '';
@@ -130,8 +130,8 @@
       if (tag && !(scoped && /^proyecto-[a-z0-9][a-z0-9-]*$/.test(key(tag))) && !superseded.includes(key(tag)) && !tags.some(t => key(t) === key(tag))) tags.push(tag);
     }
     const result = tags.join(', ');
-    if (tags.length > 10 || result.length > 400) {
-      throw new Error(translateImport('Reduce las etiquetas para incluir el proyecto, los subtítulos y el formato elegidos. El máximo es 10 etiquetas y 400 caracteres.'));
+    if (tags.length > 22 || result.length > 900) {
+      throw new Error(translateImport('Reduce las etiquetas para incluir el proyecto, los subtítulos y el formato elegidos. El máximo es 22 etiquetas y 900 caracteres.'));
     }
     return result;
   }

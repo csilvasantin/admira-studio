@@ -15,5 +15,5 @@ test('el traspaso a Stock conserva el nombre, el ámbito y las etiquetas manuale
 test('otro proyecto, todos los proyectos y límite de etiquetas', () => {
   assert.equal(tagsForImport({ ...base, projectName: 'Casa Créel', tags: '#tutorial' }), 'casa-creel, proyecto-pa, tutorial');
   assert.equal(tagsForImport({ ...base, projectId: '', tags: '#demo' }), 'demo');
-  assert.throws(() => tagsForImport({ ...base, tags: Array.from({length: 9}, (_, i) => 'tag' + i).join(',') }), /10 etiquetas/);
+  assert.throws(() => tagsForImport({ ...base, tags: Array.from({length: 21}, (_, i) => 'tag' + i).join(',') }), /22 etiquetas/);
 });

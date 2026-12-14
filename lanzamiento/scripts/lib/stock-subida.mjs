@@ -17,7 +17,7 @@ export const fichaDe = (lanzamiento, brief, { idioma, vertical, version = 'v1' }
     slug(lanzamiento.marca.crea), slug(lanzamiento.marca.emite),
   ].filter(Boolean);
   const comment = `Vídeo de lanzamiento hecho con la skill «lanzamiento» de ${lanzamiento.marca.crea} a partir de las piezas del Stock ${[lanzamiento.piezas.horizontal.id, lanzamiento.piezas.vertical.id, lanzamiento.piezas.conjunto.id].filter((v, i, a) => a.indexOf(v) === i).join(', ')}. Voz: ${lanzamiento.marca.voz}. #lanzamiento`;
-  return { titulo: titulo.slice(0, 140), tags: [...new Set(tags)].slice(0, 10), comment };
+  return { titulo: titulo.slice(0, 140), tags: [...new Set(tags)].slice(0, 22), comment };
 };
 
 export const partesDe = (bytes, tam) => { const n = Math.ceil(bytes / tam); return Array.from({ length: n }, (_, i) => ({ n: i + 1, desde: i * tam, hasta: Math.min((i + 1) * tam, bytes) })); };

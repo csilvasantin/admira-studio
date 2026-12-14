@@ -206,7 +206,7 @@ export async function executeStockGesture(item, request, ctx = {}) {
     const subtitleLanguage = r.subtitles === 'original' ? r.sourceLanguage : subtitleData?.to || r.targetLanguage;
     const oldTags = (item.tags || []).filter(t => !/^(par-|subtitulado-|locutado-|gesto-)/.test(norm(t)) && !isFormatRequestTag(t) && !DIRECTIONS[norm(t)] && !['vertical','horizontal','portrait','landscape','9:16','16:9','1:1','formato-alterno','sin-subtitulos'].includes(norm(t)));
     const tags = [pairTag(item.id), 'gesto-' + r.gesture, job.format, 'formato-original', ...(r.subtitles === 'none' ? ['sin-subtitulos'] : ['subtitulado-' + subtitleLanguage]),
-      ...(voice ? ['locutado-' + r.targetLanguage] : []), ...oldTags].slice(0,12);
+      ...(voice ? ['locutado-' + r.targetLanguage] : []), ...oldTags].slice(0,22);
     const label = {subtitle:'Subtítulos', voice:'Locución', adapt:'Adaptación'}[r.gesture];
     const title = [item.title || 'Vídeo', label + (voice ? ' ' + r.targetLanguage.toUpperCase() : ''), job.format, r.brand.name].join(' · ').slice(0,300);
     const extra = {tags, externalRef:item.id, comment:`${label} de ${item.id}. Subtítulos: ${r.subtitles}. Cartelas: ${r.cards.initial ? 'inicial' : ''} ${r.cards.final ? 'final' : ''}; marca ${r.brand.name}. Original conservado.`};
