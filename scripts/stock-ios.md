@@ -12,3 +12,5 @@ Prueba local sin publicar, con Python 3.11 o posterior, FFmpeg y ffprobe instala
 
     python3 -m unittest discover -s scripts -p test_stock_ios.py
     STUDIO_VIDEO_OUTPUT="$(mktemp -d)" python3 scripts/stock_ios.py prepare --id ID_DE_STOCK
+
+La publicación usa un token efímero de GitHub Actions. El Worker de .github/stock-ios solo acepta este flujo en main y limita las escrituras a las variantes y sus dos índices. Para actualizarlo se ejecutan npm ci, node --test worker.test.mjs y wrangler deploy desde esa carpeta. No se requieren claves de Cloudflare en los trabajos programados.

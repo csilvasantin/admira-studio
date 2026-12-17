@@ -12,6 +12,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+import urllib.parse
 
 PUBLIC = 'https://stock.admira.store/stock/'
 MANIFEST = 'ios-h264-v1.json'
@@ -85,7 +86,7 @@ def compatible(ext, v, a):
 
 def convert(src, dst, info):
     v, a, duration = info
-    # El API de R2 admite 300 MiB por PUT. Reservamos margen para el audio y el contenedor.
+    # Límite del flujo de Studio de 300 MiB por variante. Reservamos margen para el audio y el contenedor.
     budget = min(8000, int(0.90 * MAX_COPY * 8 / 1000 / (duration + 2)) - (128 if a else 0))
     if budget < 120:
         raise ValueError('La duración exige subida multipart')
@@ -204,23 +205,47 @@ def prepare(only):
             print('changes=' + ('yes' if batch else 'no'), file=f)
 
 
-def r2(name, data=None, video=False):
-    account = os.environ['CLOUDFLARE_ACCOUNT_ID'].strip()
-    if not re.fullmatch('[a-fA-F0-9]{32}', account):
-        raise ValueError('Cuenta de Cloudflare incorrecta')
-    endpoint = f'https://api.cloudflare.com/client/v4/accounts/{account}/r2/buckets/pixer-stock/objects/stock/'
-    token = os.environ['CLOUDFLARE_API_TOKEN'].strip()
-    headers = {'Authorization': 'Bearer ' + token}
+PUBLISHER = 'https://admira-studio-stock-ios.csilvasantin.workers.dev/'
+PART = 32 * 1024 ** 2
+
+
+def identity():
+    url = os.environ['ACTIONS_ID_TOKEN_REQUEST_URL'] + '&audience=urn%3Aadmira-studio%3Astock-ios'
+    with request(url, headers={'Authorization': 'Bearer ' + os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']}) as r:
+        return json.load(r)['value']
+
+
+def r2(name, data=None, video=False, query=None):
     if video:
         if not re.fullmatch(r'[A-Za-z0-9_-]{1,100}/asset-h264\.mp4', name):
             raise ValueError('Ruta de publicación inválida')
-        headers.update({'Content-Type': 'video/mp4', 'If-None-Match': '*',
-                        'Content-Length': str(os.fstat(data.fileno()).st_size)})
     elif name not in (MANIFEST, CHECKED):
         raise ValueError('Ruta de índice inválida')
-    elif data is not None:
-        headers.update({'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=30'})
-    return request(endpoint + name, 'GET' if data is None else 'PUT', data, headers, missing=data is None)
+    path = name + ('?' + urllib.parse.urlencode(query) if query else '')
+    headers = {'Authorization': 'Bearer ' + identity(), 'Content-Type': 'video/mp4' if video else 'application/json'}
+    return request(PUBLISHER + path, 'GET' if data is None else 'PUT', data, headers, missing=data is None)
+
+
+def upload(path, file, item):
+    args = {'ext': item['ext'], 'size': item['size']}
+    if file.stat().st_size <= PART:
+        with r2(path, file.read_bytes(), True, args):
+            return
+    with r2(path, b'', True, {**args, 'action': 'begin'}) as res:
+        uid = json.load(res)['upload']
+    parts = []
+    try:
+        with file.open('rb') as f:
+            while data := f.read(PART):
+                q = {'action': 'part', 'upload': uid, 'n': len(parts) + 1}
+                with r2(path, data, True, q) as res:
+                    parts.append(json.load(res))
+        with r2(path, json.dumps(parts).encode(), True, {'action':'finish', 'upload':uid}):
+            pass
+    except Exception:
+        with r2(path, b'', True, {'action':'abort', 'upload':uid}):
+            pass
+        raise
 
 
 def save_map(name, data):
@@ -230,7 +255,7 @@ def save_map(name, data):
             raise ValueError('Error al escribir índice')
 
 
-def ensure_copy(key, record):
+def ensure_copy(key, record, item):
     path = key + '/asset-h264.mp4'
     obj = request(PUBLIC + path, 'HEAD', missing=True)
     if obj is None and record['result'] == 'new':
@@ -240,14 +265,21 @@ def ensure_copy(key, record):
         with file.open('rb') as f:
             if hashlib.file_digest(f, 'md5').hexdigest() != record['md5']:
                 raise ValueError('La copia local ha cambiado')
-        with file.open('rb') as f, r2(path, f, video=True):
-            pass
+        upload(path, file, item)
         obj = request(PUBLIC + path + '?v=' + str(record['bytes']), 'HEAD')
     if obj is None:
         raise ValueError('Variante ausente')
     with obj:
+        etag = obj.headers.get('ETag', '').strip('"')
+        if '-' in etag:
+            # ETag de una subida por partes. Verificar el fichero entero.
+            with request(PUBLIC + path + '?v=' + str(record['bytes'])) as res:
+                digest = hashlib.md5()
+                while chunk := res.read(1024 ** 2):
+                    digest.update(chunk)
+                etag = digest.hexdigest()
         if (int(obj.headers['Content-Length']) != record['bytes'] or
-                obj.headers.get('ETag', '').strip('"') != record['md5']):
+                etag != record['md5']):
             raise ValueError('La variante remota es distinta, se conserva')
 
 
@@ -270,7 +302,7 @@ def publish():
                 if key in copies and (copies[key]['sourceBytes'] != item['size'] or
                                       previous.get('fingerprint', fingerprint(item)) != fingerprint(item)):
                     raise ValueError('Otra fuente ya tiene una variante bajo este nombre')
-                ensure_copy(key, rec)
+                ensure_copy(key, rec, item)
                 copies[key] = {'ext': item['ext'], 'sourceBytes': item['size'], 'bytes': rec['bytes']}
             elif rec['result'] == 'original':
                 copies.pop(key, None)

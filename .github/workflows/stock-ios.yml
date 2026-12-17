@@ -53,6 +53,9 @@ jobs:
 
   publish:
     needs: prepare
+    permissions:
+      contents: read
+      id-token: write
     if: needs.prepare.outputs.changes == 'yes'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -67,7 +70,4 @@ jobs:
           name: variantes-ios
           path: ios-work
       - name: Publicar variantes verificadas en Stock
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: python3 scripts/stock_ios.py publish

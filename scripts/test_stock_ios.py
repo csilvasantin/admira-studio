@@ -56,7 +56,7 @@ class StockTests(unittest.TestCase):
             self.assertLess(dst.read_bytes().index(b'moov'), dst.read_bytes().index(b'mdat'))
 
     def test_forbid_writing_original(self):
-        with patch.dict(s.os.environ, CLOUDFLARE_API_TOKEN='test',CLOUDFLARE_ACCOUNT_ID='1'*32):
+        with patch.object(s, 'identity', side_effect=AssertionError):
             for bad in ['abc-1/asset.mp4','index.json','../asset-h264.mp4','abc-1/asset.webm']:
                 with self.assertRaises(ValueError):
                     s.r2(bad, b'data', video=True)
@@ -66,8 +66,27 @@ class StockTests(unittest.TestCase):
         response.headers = {'Content-Length':'123','ETag':'"different"'}
         with patch.object(s, 'request',return_value=response), patch.object(s,'r2') as write:
             with self.assertRaises(ValueError):
-                s.ensure_copy('abc-1',{'result':'new','md5':'expected','bytes':123})
+                s.ensure_copy('abc-1',{'result':'new','md5':'expected','bytes':123}, self.item)
             write.assert_not_called()
+
+    def test_multipart_and_abort(self):
+        target = self.root / 'out.mp4'
+        target.write_bytes(b'123456')
+        for fail in (True, False):
+            actions = []
+            def put(path, data, video, q):
+                actions.append(q['action'])
+                if q['action']=='part' and fail:
+                    raise ValueError('part')
+                return io.BytesIO(b'{"upload":"temporary"}')
+            with patch.object(s,'r2',side_effect=put), patch.object(s,'PART',4):
+                if fail:
+                    with self.assertRaises(ValueError):
+                        s.upload('abc-1/asset-h264.mp4',target,self.item)
+                    self.assertEqual(actions,['begin','part','abort'])
+                else:
+                    s.upload('abc-1/asset-h264.mp4',target,self.item)
+                    self.assertEqual(actions,['begin','part','part','finish'])
 
     def test_publish_checks_source_and_announces_after_verification(self):
         plan = {'abc-1':dict(result='new', fingerprint=self.source, bytes=52)}
