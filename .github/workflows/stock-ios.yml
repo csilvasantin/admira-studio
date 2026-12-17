@@ -1,0 +1,73 @@
+name: Stock de Studio · Vídeos compatibles con iOS
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+    inputs:
+      stock_id:
+        description: ID de un vídeo de Stock para revisar primero (vacío para el lote automático)
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: studio-stock-ios
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.repository == 'csilvasantin/admira-studio' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    outputs:
+      changes: ${{ steps.scan.outputs.changes }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          sparse-checkout: scripts
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Preparar FFmpeg
+        run: |
+          if ! command -v ffprobe || ! command -v ffmpeg; then
+            sudo apt-get -qq update
+            sudo apt-get -qq install --no-install-recommends ffmpeg
+          fi
+      - name: Comprobar la conversión y la selección
+        run: python3 -m unittest discover -s scripts -p 'test_stock_ios.py'
+      - id: scan
+        name: Revisar originales y validar cada MP4 sin acceso de escritura
+        env:
+          VIDEO_ID: ${{ inputs.stock_id }}
+        run: python3 scripts/stock_ios.py prepare --id "$VIDEO_ID"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: steps.scan.outputs.changes == 'yes'
+        with:
+          name: variantes-ios
+          path: ios-work/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+
+  publish:
+    needs: prepare
+    if: needs.prepare.outputs.changes == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          sparse-checkout: scripts
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: variantes-ios
+          path: ios-work
+      - name: Publicar variantes verificadas en Stock
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: python3 scripts/stock_ios.py publish
