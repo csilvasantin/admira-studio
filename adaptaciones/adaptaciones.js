@@ -6,7 +6,8 @@ import {compositionFromStock} from '../assets/content-composition.mjs?v=composit
 import {mountCampaign} from './campaign-studio.mjs?v=creator-project-20261114';
 let campaignWorkshop=null;
 import {mountTwin} from './gemelo-digital.mjs?v=creator-project-20261114';
-import {aiJob} from './ia-core.mjs?v=adapter-detail-1';
+import {aiJob, AI_ENDPOINT} from './ia-core.mjs?v=adapter-detail-1';
+import {NIVELES, lienzo, necesitaCreativo, peticion, bordes, mascaraRect, fundido, clave as claveCreativo, ventanaEn, mensaje as mensajeCreativo} from './creativo-adaptador.mjs';
 import {ruta as rutaSujeto, focoEn, seguirJob, coberturaMedia, rutaFija, interes, planos, ENCUADRE} from './encuadre-core.mjs';
 import {APPLICATION_KEY,restoreApplications,applyApplications} from './aplicaciones-core.mjs';
 import {mountStudio} from './studio-adaptaciones.mjs';
@@ -44,6 +45,8 @@ const ENCUADRE_KEY = 'pixeria.adapter.encuadre';
 const sujeto = {activo: (() => { try { return localStorage.getItem(ENCUADRE_KEY) !== 'off'; } catch (_) { return true; } })(),
   clave: '', estado: 'inactivo', muestras: null, progreso: 0, error: '', ctl: null, cache: new Map()};
 // Para la ficha técnica y la depuración: el análisis de la fuente activa (solo lectura).
+// Creativo: resultado y estado por tarjeta (más abajo, «Creativo»).
+const creativos = new Map();
 (window.PixeriaAdaptador ||= {fuente: null}).encuadre = () => ({estado: sujeto.estado, muestras: sujeto.muestras});
 // Crear (formatos extremos, 6-oct-2026): acción y receta por formato (crear-core.mjs). Por defecto, la
 // receta de la ficha del proyecto o «barrido»; la acción «auto» pasa a Crear con r ≥ UMBRAL_CREAR.
@@ -267,9 +270,9 @@ async function exportFormats(formats,kinds='both',extra=null) {
   else if(still&&mp4Formats.length&&!svgSrc){({url:sourceURL,input}=await stillSource());}
   crearInput.name=animated?'input.gif':still?(svgSrc?'input.png':input||'input.png'):'input';
   const build=(f,src)=>{
-    const bg=studio?.background(f);
-    if(bg){const out=destino(f),base=f.especial?especialJobs(f,kinds,src):[{...exportJob(src,perfil(f),plan(f), 'blur',state.fmt[f.id],state.srcName,f.id),label:f.nombre}];
-      return base.map(job=>({job:{...aiJob(job,src,out,state.fmt[f.id],bg.url,{wall:!!f.especial}),label:`${job.label} · IA`},f}));}
+    const bg=fondoIA(f);
+    if(bg){const out=destino(f),s=bg.creativo?{...state.fmt[f.id],fx:.5,fy:.5}:state.fmt[f.id],base=f.especial?especialJobs(f,kinds,src):[{...exportJob(src,perfil(f),plan(f), 'blur',s,state.srcName,f.id),label:f.nombre}];
+      return base.map(job=>({job:{...aiJob(job,src,out,s,bg.url,{wall:!!f.especial,mascara:bg.mascara}),label:`${job.label} · ${bg.creativo?`Creativo ${bg.nivel.toUpperCase()}`:'IA'}`,creativo:bg.creativo?bg.nivel:undefined},f}));}
 
     if(creando(f)){
       if(f.especial) return especialJobs(f,kinds,src,crearPared({...crearArgs(f,src),pared:geometry(f.layout).pared,rotulo:rotuloLayoutDe(f,wallOutput(f))})).map(job=>({job,f}));
@@ -565,15 +568,133 @@ function selectable(el, f) {
 function markSelected() {
   document.querySelectorAll('#grid .fmt[data-f]').forEach(el => { const on = el.dataset.f === state.sel; el.classList.toggle('sel', on); el.setAttribute('aria-pressed', String(on)); });
 }
+// ── Creativo (Carlos, 18-dic-2026): Normal recorta o escala; Creativo añade con IA lo que no existe ──
+// Por tarjeta: nivel GOOD o BEST, ambiente opcional y un resultado (fondo de la ventana del formato + máscara
+// del original). Los resultados se guardan en este navegador (IndexedDB) por fuente, formato, nivel y ambiente:
+// repetir lo mismo no vuelve a pagar. Una respuesta que no llega se trata como posiblemente cobrada.
+const creativoDe = f => creativos.get(f.id) || (creativos.set(f.id, {modo: 'normal', nivel: 'good', ambiente: '', estado: '', error: '', resultado: null, ctl: null}), creativos.get(f.id));
+function fondoIA(f) { const c = creativos.get(f.id); return c?.modo === 'creativo' && c.resultado && !f.especial ? c.resultado : studio?.background(f); }
+let capaC = null;
+function capaCreativo(w, h) { if (!capaC) { const cv = document.createElement('canvas'); capaC = {cv, ctx: cv.getContext('2d')}; } if (capaC.cv.width !== w || capaC.cv.height !== h) { capaC.cv.width = w; capaC.cv.height = h; } return capaC; }
+function liberarResultado(r) { if (!r) return; [r.url, r.mascara].forEach(u => { if (u && !queue.uses(u)) URL.revokeObjectURL(u); }); }
+function soltarCreativos() { creativos.forEach(c => { c.ctl?.abort(); liberarResultado(c.resultado); }); creativos.clear(); }
+const CREATIVO_DB = 'admira-adaptador-creativo';
+function dbCreativo() { return new Promise((res, rej) => { const r = indexedDB.open(CREATIVO_DB, 1); r.onupgradeneeded = () => r.result.createObjectStore('r'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function leerCreativo(k) { try { const db = await dbCreativo(); return await new Promise(res => { const q = db.transaction('r').objectStore('r').get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch (_) { return null; } }
+async function guardarCreativo(k, v) { try { const db = await dbCreativo(); await new Promise(res => { const tx = db.transaction('r', 'readwrite'); tx.objectStore('r').put(v, k); tx.oncomplete = tx.onerror = () => res(); }); } catch (_) {} }
+const fuenteCreativo = () => state.origin.id ? `stock:${state.origin.id}` : `${state.srcName}|${state.src.ancho}x${state.src.alto}|${fuente?.file?.size || ''}|${fuente?.file?.lastModified || ''}`;
+const costeTxt = v => (EN ? `≈ $${v.toFixed(2)}` : `≈ ${v.toFixed(2).replace('.', ',')} $`);
+function creativoPosible(f) { if (f.especial || !state.src.ancho) return false; const p = perfil(f); return necesitaCreativo(state.src, p.ancho, p.alto); }
+function creativoHTML(f) {
+  if (f.especial || !state.src.ancho) return '';
+  const c = creativoDe(f), p = perfil(f), posible = creativoPosible(f), g = posible ? lienzo(state.src, p.ancho, p.alto) : null;
+  const nivelHTML = Object.values(NIVELES).map(n => `<label class="creativo-nivel"><input type="radio" name="creativo-nivel-${escHTML(f.id)}" value="${n.id}"${c.nivel === n.id ? ' checked' : ''}> ${n.nombre} · ${costeTxt(n.coste)}</label>`).join('');
+  return `<div class="creativo" data-creativo>
+    <div class="creativo-modo" role="group" aria-label="${t('Modo de adaptación', 'Adaptation mode')}">
+      <button type="button" class="pill${c.modo === 'normal' ? ' accent' : ''}" data-modo="normal" aria-pressed="${c.modo === 'normal'}">${t('Normal · recorte o escalado', 'Normal · crop or scale')}</button>
+      <button type="button" class="pill${c.modo === 'creativo' ? ' accent' : ''}" data-modo="creativo" aria-pressed="${c.modo === 'creativo'}"${posible ? '' : ' disabled'}>${t('Creativo · la IA añade lo que falta', 'Creative · AI adds what is missing')}</button>
+    </div>
+    ${!posible ? `<p class="muted">${t('Este formato tiene la proporción de la fuente: Normal ya lo llena sin perder nada.', 'This format has the source proportion: Normal already fills it with no loss.')}</p>` : ''}
+    <div class="creativo-op"${c.modo === 'creativo' && posible ? '' : ' hidden'}>
+      ${nivelHTML}
+      <label class="creativo-ambiente">${t('Ambiente para lo nuevo (opcional)', 'Atmosphere for the new areas (optional)')} <input data-ambiente maxlength="400" value="${escHTML(c.ambiente)}" placeholder="${t('Ej. calle de noche con luces cálidas', 'E.g. street at night with warm lights')}"></label>
+      <p class="muted">${g ? t(`La IA inventa el ${Math.round(g.relleno * 100)}% del formato alrededor del original, que se conserva intacto.${srcKind === 'video' ? ' En vídeo, el fondo es estático y sale del fotograma que se ve ahora.' : ''}${g.extremo ? ' Formato muy alargado: el detalle de lo nuevo será menor.' : ''}`, `The AI invents ${Math.round(g.relleno * 100)}% of the format around the untouched original.${srcKind === 'video' ? ' For video, the background is static and comes from the frame shown now.' : ''}${g.extremo ? ' Very elongated format: new areas will have less detail.' : ''}`) : ''}</p>
+      <div class="creativo-acciones"><button type="button" class="pill accent" data-generar></button><button type="button" class="pill" data-cancelar hidden>${t('Cancelar', 'Cancel')}</button><button type="button" class="pill" data-todas></button></div>
+      <p class="muted" data-estado role="status" aria-live="polite"></p>
+    </div>
+  </div>`;
+}
+function syncCreativo(box, f) {
+  const el = box.querySelector('[data-creativo]'); if (!el) return;
+  const c = creativoDe(f), n = NIVELES[c.nivel], ocupado = !!c.ctl;
+  const gen = el.querySelector('[data-generar]'), can = el.querySelector('[data-cancelar]'), todas = el.querySelector('[data-todas]'), st = el.querySelector('[data-estado]');
+  if (gen) { gen.textContent = c.resultado ? t(`✦ Generar otra · ${costeTxt(n.coste)}`, `✦ Generate another · ${costeTxt(n.coste)}`) : t(`✦ Generar · ${costeTxt(n.coste)}`, `✦ Generate · ${costeTxt(n.coste)}`); gen.disabled = ocupado; }
+  if (can) can.hidden = !ocupado;
+  const pend = selectedFormats().filter(x => creativoPosible(x) && !creativoDe(x).resultado && !creativoDe(x).ctl);
+  if (todas) { todas.hidden = pend.length < 2; todas.disabled = ocupado; todas.textContent = t(`Creativo en las ${pend.length} seleccionadas sin resultado · ${costeTxt(pend.length * n.coste)}`, `Creative on the ${pend.length} selected without a result · ${costeTxt(pend.length * n.coste)}`); }
+  if (st) st.textContent = c.estado === 'generando' ? t(`Generando con ${n.nombre}… el original se conserva.`, `Generating with ${n.nombre}… the original is preserved.`)
+    : c.estado === 'listo' ? (c.recuperado ? t('Resultado recuperado de este navegador, sin coste. Revisa la tarjeta y exporta.', 'Result restored from this browser, no cost. Review the card and export.') : t(`Listo con ${NIVELES[c.resultado?.nivel || c.nivel].nombre}. Revisa la tarjeta y exporta; se guarda en este navegador.`, `Ready with ${NIVELES[c.resultado?.nivel || c.nivel].nombre}. Review the card and export; it is kept in this browser.`))
+    : c.estado === 'error' ? mensajeCreativo(c.error, EN) : '';
+}
+function bindCreativo(box, f) {
+  const el = box.querySelector('[data-creativo]'); if (!el) return;
+  const c = creativoDe(f);
+  el.querySelectorAll('[data-modo]').forEach(b => b.onclick = () => { c.modo = b.dataset.modo; buildCardSettings(); refreshInfo(); });
+  el.querySelectorAll('input[type="radio"]').forEach(r => r.onchange = () => { if (r.checked) { c.nivel = r.value; syncCreativo(box, f); } });
+  const amb = el.querySelector('[data-ambiente]'); if (amb) amb.oninput = () => { c.ambiente = amb.value; };
+  el.querySelector('[data-generar]')?.addEventListener('click', () => generarCreativo(f));
+  el.querySelector('[data-cancelar]')?.addEventListener('click', () => { c.ctl?.abort(); });
+  el.querySelector('[data-todas]')?.addEventListener('click', async () => {
+    const pend = selectedFormats().filter(x => creativoPosible(x) && !creativoDe(x).resultado && !creativoDe(x).ctl);
+    for (const x of pend) { const cx = creativoDe(x); cx.modo = 'creativo'; cx.nivel = c.nivel; cx.ambiente = c.ambiente; await generarCreativo(x); if (cx.error === 'dudoso' || cx.error === 'session') break; }
+  });
+  syncCreativo(box, f);
+}
+function pintarCreativo(f) { const box = $('#card-settings'); if (box && currentSelected()?.id === f.id) syncCreativo(box, f); syncCreativoCards(); }
+async function aplicarCreativo(f, rec, g, recuperado) {
+  const p = perfil(f), c = creativoDe(f);
+  const el = new Image(), url = URL.createObjectURL(rec.blob); el.src = url; await el.decode();
+  // Máscara del original a tamaño de salida: una en gris para FFmpeg (alphamerge) y otra con alfa para la vista.
+  const r = rect(state.src, p.ancho, p.alto, 'contain', {fx: .5, fy: .5, zoom: 1}), q = mascaraRect(r.w, r.h, bordes(g), fundido(r.w, r.h));
+  const gris = document.createElement('canvas'), alfa = document.createElement('canvas');
+  gris.width = alfa.width = r.w; gris.height = alfa.height = r.h;
+  const cg = gris.getContext('2d'), ca = alfa.getContext('2d');
+  cg.fillStyle = '#000'; cg.fillRect(0, 0, r.w, r.h);
+  for (const k of [cg, ca]) { k.filter = `blur(${q.desenfoque}px)`; k.fillStyle = '#fff'; k.fillRect(q.x, q.y, q.w, q.h); k.filter = 'none'; }
+  const mascara = URL.createObjectURL(await new Promise(res => gris.toBlob(res, 'image/png'))); gris.width = gris.height = 0;
+  liberarResultado(c.resultado);
+  c.resultado = {el, url, mascara, mascaraAlfa: alfa, creativo: true, nivel: rec.nivel};
+  Object.assign(c, {estado: 'listo', error: '', recuperado});
+  f.on = true; refreshInfo(); pintarCreativo(f);
+}
+async function generarCreativo(f) {
+  const c = creativoDe(f); if (c.ctl || !creativoPosible(f)) return;
+  const p = perfil(f), nivel = NIVELES[c.nivel], g = lienzo(state.src, p.ancho, p.alto, nivel);
+  const ctl = c.ctl = new AbortController(); Object.assign(c, {estado: 'generando', error: '', recuperado: false}); pintarCreativo(f);
+  const vivo = () => c.ctl === ctl;
+  try {
+    const k = await claveCreativo({fuente: fuenteCreativo(), t: instante(), W: p.ancho, H: p.alto, nivel: nivel.id, ambiente: c.ambiente});
+    const guardado = await leerCreativo(k);
+    if (guardado?.blob) { if (vivo()) { c.ctl = null; await aplicarCreativo(f, guardado, g, true); } return; }
+    // Lienzo de referencia: gris donde falta, el original (fotograma actual en vídeo) en su sitio exacto.
+    const cv = document.createElement('canvas'); cv.width = g.ancho; cv.height = g.alto;
+    const ctx = cv.getContext('2d'); ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, g.ancho, g.alto);
+    ctx.imageSmoothingQuality = 'high'; ctx.drawImage(drawSource(g.original.w, g.original.h, 'contain', defaults()).el, g.original.x, g.original.y, g.original.w, g.original.h);
+    const imagen = cv.toDataURL('image/jpeg', 0.9); cv.width = cv.height = 0;
+    const tok = await fetch('/auth/api-token', {credentials: 'include', cache: 'no-store', signal: ctl.signal});
+    if (!tok.ok) throw new Error('session');
+    const {token} = await tok.json().catch(() => ({})); if (!token) throw new Error('session');
+    let r;
+    const tiempo = setTimeout(() => ctl.abort('tiempo'), 115000);
+    try { r = await fetch(AI_ENDPOINT, {method: 'POST', headers: {'Content-Type': 'application/json', Authorization: `Bearer ${token}`}, body: JSON.stringify(peticion(imagen, g, nivel, c.ambiente)), signal: ctl.signal}); }
+    catch (_) { throw new Error(ctl.signal.reason === 'tiempo' || !ctl.signal.aborted ? 'dudoso' : 'cancelado'); }
+    finally { clearTimeout(tiempo); }
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok || !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(d.image || '')) throw new Error(r.status === 401 ? 'session' : d.reason || d.error || `HTTP ${r.status}`);
+    const img = new Image(); img.src = d.image; await img.decode();
+    const v = ventanaEn(g, img.naturalWidth, img.naturalHeight), out = document.createElement('canvas'); out.width = v.w; out.height = v.h;
+    out.getContext('2d').drawImage(img, v.x, v.y, v.w, v.h, 0, 0, v.w, v.h);
+    const blob = await new Promise(res => out.toBlob(res, 'image/png')); out.width = out.height = 0;
+    const rec = {blob, nivel: nivel.id, modelo: nivel.modelo, w: v.w, h: v.h, fecha: Date.now()};
+    await guardarCreativo(k, rec);
+    if (!vivo()) return;
+    c.ctl = null; await aplicarCreativo(f, rec, g, false);
+  } catch (e) {
+    if (!vivo()) return;
+    const m = e?.message || String(e);
+    Object.assign(c, {ctl: null, estado: m === 'cancelado' ? '' : 'error', error: m});
+    pintarCreativo(f);
+  }
+}
 function buildCardSettings() {
   const box = $('#card-settings'); if (!box) return;
   const f = currentSelected();
   if (!f) { box.innerHTML = `<p class="muted">${t('Elige una tarjeta para ajustar su método, foco y zoom.','Select a card to adjust its method, focus and zoom.')}</p>`; return; }
   if(advertisement?.enabled()){box.textContent=`${f.nombre} · ${advertisement.description(f)}`;return;}
   const L = f.layout, size = f.especial ? `${L.entrega[0]}×${L.entrega[1]}` : `${perfil(f).ancho}×${perfil(f).alto}`;
-  box.innerHTML = `<div class="card-sel-hd">${t('Tarjeta seleccionada','Selected card')}: <b>${f.nombre}</b> · ${size}</div>${crearHTML()}${controlsHTML()}<div class="aviso"></div>`
+  box.innerHTML = `<div class="card-sel-hd">${t('Tarjeta seleccionada','Selected card')}: <b>${f.nombre}</b> · ${size}</div>${creativoHTML(f)}${crearHTML()}${controlsHTML()}<div class="aviso"></div>`
     + (f.especial && L.ambiguedades.length ? `<ul class="esp-warn">${L.ambiguedades.map(a => `<li>${t('Ambigüedad en el PDF','PDF ambiguity')}: ${a}</li>`).join('')}</ul>` : '');
-  bindControls(box, f); bindCrear(box, f); syncCrearSettings();
+  bindControls(box, f); bindCrear(box, f); bindCreativo(box, f); syncCrearSettings();
 }
 function bindControls(el, f) {
   const sigue = el.querySelector('[data-k="sigue"]');
@@ -641,6 +762,8 @@ function especialInfo(f) {
 }
 function cardAviso(f) {
   if(advertisement?.enabled())return advertisement.description(f);
+  const cbg=fondoIA(f);
+  if(cbg?.creativo)return t(`Creativo ${cbg.nivel.toUpperCase()} · la IA añade lo que falta${srcKind==='video'?' (fondo estático del fotograma elegido)':''} · original intacto, con fundido en los bordes`,`Creative ${cbg.nivel.toUpperCase()} · AI adds what is missing${srcKind==='video'?' (static background from the chosen frame)':''} · original untouched, feathered edges`);
   if(studio?.background(f))return t('Fondo IA estático + original conservado · composición sobre la pared completa','Static AI background + original preserved · full wall composition');
   if (f.especial) return especialInfo(f).aviso;
   if (creando(f)) return crearAviso(f);
@@ -719,12 +842,12 @@ function ffmpegCmd(f) {
   if(!state.src.ancho) return '';
   if(creando(f)) return crearCmd(f);
   const base=seguido(f,exportJob(state.src,perfil(f),plan(f)||{},modoEfectivo(f),ajustes(f,0),state.srcName,f.id));
-  const job=pictureJob(studio?.background(f)?aiJob(base,state.src,perfil(f),state.fmt[f.id],studio.background(f).url):base);
+  const bg=fondoIA(f),job=pictureJob(bg?aiJob(base,state.src,perfil(f),bg.creativo?{...state.fmt[f.id],fx:.5,fy:.5}:state.fmt[f.id],bg.url,{mascara:bg.mascara}):base);
   return 'ffmpeg ' + job.args.map(arg=>JSON.stringify(arg==='output.mp4'?job.filename:arg)).join(' ');
 }
 
 // ── Render en vivo (canvas) ─────────────────────────────────────────────────
-function drawInto(cv, f, override) { if(advertisement?.draw(cv,f))return null; if (creando(f)) return paintCrear(cv, perfil(f), f, null, override); paint(cv, perfil(f), modoEfectivo(f), ajustes(f), override,studio?.background(f)?.el); return null; }
+function drawInto(cv, f, override) { if(advertisement?.draw(cv,f))return null; if (creando(f)) return paintCrear(cv, perfil(f), f, null, override); const bg = fondoIA(f); paint(cv, perfil(f), modoEfectivo(f), bg?.creativo ? {...state.fmt[f.id], fx: .5, fy: .5} : ajustes(f), override, bg?.creativo ? bg : bg?.el); return null; }
 // What the preview draws: the media element, or for an SVG a raster at this canvas' needed resolution
 // (cached in √2 steps; the base image is used for the frame or two until it arrives).
 const SVG_PREVIEW = {paso: true, maxLado: 4096, maxPx: 2048 * 2048};
@@ -743,7 +866,14 @@ function paint(cv, output, m, s, override, background) {
   const drawRect=(mode,settings)=>{const r=rect(dims,output.ancho,output.alto,mode,settings);return [r.x*ratio,r.y*ratio,r.w*ratio,r.h*ratio];};
   ctx.filter = 'none'; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
   const drawCrop=settings=>{const c=cropWindow(dims,output.ancho,output.alto,settings);ctx.drawImage(src,c.x,c.y,c.w,c.h,0,0,W,H);};
-  if (background) { ctx.drawImage(background,0,0,W,H);ctx.drawImage(src,...drawRect('contain',{...s,zoom:1}));return; }
+  if (background) {
+    ctx.drawImage(background.el || background,0,0,W,H);
+    const r=drawRect('contain',{...s,zoom:1});
+    // Creativo: el original entra a través de su máscara (fundido en los bordes que tocan lo generado).
+    if (background.mascaraAlfa) { const c=capaCreativo(Math.max(1,Math.round(r[2])),Math.max(1,Math.round(r[3])));c.ctx.globalCompositeOperation='copy';c.ctx.drawImage(src,0,0,c.cv.width,c.cv.height);c.ctx.globalCompositeOperation='destination-in';c.ctx.drawImage(background.mascaraAlfa,0,0,c.cv.width,c.cv.height);c.ctx.globalCompositeOperation='source-over';ctx.drawImage(c.cv,r[0],r[1],r[2],r[3]); }
+    else ctx.drawImage(src,...r);
+    return;
+  }
   if (m === 'cover') { drawCrop(s); return; }
   if (m === 'blur') { ctx.filter = `blur(${14*Math.max(output.ancho,output.alto)/384*ratio}px) brightness(0.85)`; drawCrop({zoom:1.1,fx:.5,fy:.5}); ctx.filter = 'none'; }
   ctx.drawImage(src, ...drawRect('contain',s));
@@ -782,7 +912,7 @@ function destino(f) { if (f.especial) { const g = geometry(f.layout); return {an
 // puede forzar «Adaptar». Ver crear-core · motivoAccion y docs/adaptador.md.
 const recetaFicha = f => RECETAS.includes(f.receta) ? f.receta : null;
 const accionDe = f => accionEfectiva(crearCfg(f), state.src, destino(f), recetaFicha(f));
-const creando = f => !advertisement?.enabled() && !studio?.background(f) && !!state.src.ancho && accionDe(f) === 'crear';
+const creando = f => !advertisement?.enabled() && !fondoIA(f) && !!state.src.ancho && accionDe(f) === 'crear';
 const crearZoom = f => { const c = crearCfg(f), s = state.fmt[f.id]; return {fx: .5, fy: .5, zoom: Math.max(s.zoom, c.receta === 'tira' ? c.tira.zoom : 1)}; };
 function crearArgs(f, src = state.src) {
   const kind = srcKindCrear();
@@ -967,9 +1097,14 @@ if (document.fonts?.ready) document.fonts.ready.then(() => { stripCache.clear();
 // disproportion live in the title. Forcing either action is per card and persists.
 function crearControls(f) {
   const box = document.createElement('div'); box.className = 'crear-ctl';
-  box.innerHTML = `${previoHTML(f)}<div class="accion-seg" role="group" aria-label="${t('Adaptar o crear', 'Adapt or create')} · ${escHTML(f.nombre)}"><button type="button" class="accion-btn" data-accion="adaptar" aria-pressed="false">${t('Adaptar', 'Adapt')}</button><button type="button" class="accion-btn" data-accion="crear" aria-pressed="false">${t('Crear', 'Create')}</button></div>
+  box.innerHTML = `${previoHTML(f)}<div class="accion-seg" role="group" aria-label="${t('Adaptar o crear', 'Adapt or create')} · ${escHTML(f.nombre)}"><button type="button" class="accion-btn" data-accion="adaptar" aria-pressed="false">${t('Adaptar', 'Adapt')}</button><button type="button" class="accion-btn" data-accion="crear" aria-pressed="false">${t('Crear', 'Create')}</button><button type="button" class="creativo-btn" aria-pressed="false" hidden title="${t('Creativo: la IA añade lo que falta alrededor del original', 'Creative: AI adds what is missing around the original')}">✦ ${t('Creativo', 'Creative')}</button></div>
+    <div class="creativo-card" hidden><select class="creativo-sel" aria-label="${t('Motor del Creativo', 'Creative engine')} · ${escHTML(f.nombre)}">${Object.values(NIVELES).map(n => `<option value="${n.id}">${n.id.toUpperCase()} · ${costeTxt(n.coste)}</option>`).join('')}</select><button type="button" class="pill creativo-gen"></button><span class="creativo-st muted" aria-live="polite"></span></div>
     <div class="recetas" role="group" aria-label="${t('Receta', 'Recipe')} · ${escHTML(f.nombre)}" hidden>${RECETAS.map(r => `<button type="button" class="receta-btn" data-receta="${r}" aria-pressed="false" title="${RECETA_NOMBRE[r]}">${RECETA_CORTA[r]}</button>`).join('')}</div>`;
-  box.querySelectorAll('.accion-btn').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); crearCfg(f).accion = b.dataset.accion; pickCard(f); refreshInfo(); syncCrearSettings(); }));
+  box.querySelectorAll('.accion-btn').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); crearCfg(f).accion = b.dataset.accion; creativoDe(f).modo = 'normal'; pickCard(f); buildCardSettings(); refreshInfo(); syncCrearSettings(); }));
+  box.querySelector('.creativo-btn')?.addEventListener('click', e => { e.stopPropagation(); creativoDe(f).modo = 'creativo'; pickCard(f); buildCardSettings(); refreshInfo(); });
+  box.querySelector('.creativo-sel')?.addEventListener('change', e => { e.stopPropagation(); creativoDe(f).nivel = e.target.value; buildCardSettings(); syncCreativoCards(); });
+  box.querySelector('.creativo-sel')?.addEventListener('click', e => e.stopPropagation());
+  box.querySelector('.creativo-gen')?.addEventListener('click', e => { e.stopPropagation(); pickCard(f); generarCreativo(f); });
   box.querySelectorAll('.receta-btn').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const c = crearCfg(f); c.receta = b.dataset.receta; if (c.accion === 'adaptar') c.accion = 'crear'; pickCard(f); refreshInfo(); syncCrearSettings(); }));
   bindPrevio(box, f);
   return box;
@@ -1033,6 +1168,21 @@ function syncCrearCards() {
     el.querySelectorAll('.accion-btn').forEach(b => { b.setAttribute('aria-pressed', String(ef === b.dataset.accion)); b.disabled = !state.src.ancho; b.classList.toggle('auto', cfg.accion === 'auto' && ef === b.dataset.accion); b.title = cfg.accion !== 'auto' ? t('Forzado en esta tarjeta', 'Forced on this card') : recetaFicha(f) ? t(`Automático: la ficha del proyecto pide ${RECETA_NOMBRE[recetaFicha(f)]}`, `Automatic: the project ficha asks for ${RECETA_NOMBRE[recetaFicha(f)]}`) + (tg.r ? ` (r = ${fmtNum(tg.r, 2)})` : '') : t(`Automático: Crear con r ≥ ${fmtNum(UMBRAL_CREAR)}`, `Automatic: Create when r ≥ ${fmtNum(UMBRAL_CREAR)}`) + (tg.r ? ` (r = ${fmtNum(tg.r, 2)})` : ''); });
     const rec = el.querySelector('.recetas'); if (rec) rec.hidden = !tg.crea;
     el.querySelectorAll('.receta-btn').forEach(b => b.setAttribute('aria-pressed', String(cfg.receta === b.dataset.receta)));
+  });
+  syncCreativoCards();
+}
+// Creativo en la tarjeta: botón junto a Adaptar | Crear y, activo, motor + Generar + estado corto.
+function syncCreativoCards() {
+  document.querySelectorAll('#grid .fmt[data-f]').forEach(el => {
+    const f = FORMATOS.find(x => x.id === el.dataset.f), btn = el.querySelector('.creativo-btn'), row = el.querySelector('.creativo-card'); if (!f || !btn || !row) return;
+    const posible = creativoPosible(f) && !advertisement?.enabled(), c = creativoDe(f), on = posible && c.modo === 'creativo';
+    btn.hidden = !posible; btn.setAttribute('aria-pressed', String(on)); row.hidden = !on;
+    if (on) el.querySelectorAll('.accion-btn').forEach(b => { b.setAttribute('aria-pressed', 'false'); b.classList.remove('auto'); });
+    if (!on) return;
+    const n = NIVELES[c.nivel], sel = row.querySelector('.creativo-sel'), gen = row.querySelector('.creativo-gen'), st = row.querySelector('.creativo-st');
+    if (sel) sel.value = c.nivel;
+    if (gen) { gen.disabled = !!c.ctl; gen.textContent = c.resultado ? t('✦ Otra', '✦ Another') : t('✦ Generar', '✦ Generate'); gen.title = `${n.nombre} · ${costeTxt(n.coste)}`; }
+    if (st) st.textContent = c.estado === 'generando' ? t('Generando…', 'Generating…') : c.estado === 'listo' ? (c.recuperado ? t('recuperado, sin coste', 'restored, no cost') : t(`listo · ${(c.resultado?.nivel || c.nivel).toUpperCase()}`, `ready · ${(c.resultado?.nivel || c.nivel).toUpperCase()}`)) : c.estado === 'error' ? t('no se generó · ver Avanzado', 'not generated · see Advanced') : '';
   });
 }
 // Avanzado · recipe settings of the selected card.
@@ -1288,7 +1438,7 @@ if (encuadreOn) {
   });
 }
 function setSource(url, name, origin = {id:null,title:name}, kind = 'video', ext = 'png', extra = null) {
-  resetClassic();studio?.clear();twin?.close();soltarSujeto();
+  resetClassic();studio?.clear();twin?.close();soltarSujeto();soltarCreativos();
   state.origin = {id:origin.id||null,title:origin.title||name,composition:origin.composition||null};
   releaseStill(); releaseDerived(); stopAnim(); resetCrearMedia();
   if (svgRasters) { svgRasters.clear(); svgRasters = null; }
@@ -1493,7 +1643,7 @@ $('#src-select').onchange = (e) => {
     clase: o.dataset.type === 'video' ? 'video' : undefined, mime: item?.mime, ext: window.PixeriaStockFuentes?.extension(item) || item?.ext});
 };
 // Sin vídeo por defecto (ninguna marca): estado vacío hasta que el usuario elige uno.
-function emptySource() { resetClassic();soltarSujeto();cargaTurno++; releaseStill(); releaseDerived(); stopAnim(); resetCrearMedia(); if (svgRasters) { svgRasters.clear(); svgRasters = null; } svgSrc = null; fuente = null; publicarFuente('inicio'); srcKind = 'video'; img.removeAttribute('src'); syncKind(); video.removeAttribute('src'); video.load(); state.srcName = ''; state.src = {ancho:0,alto:0,fps:25,bitrateKbps:0}; $('#src-info').textContent = ''; $('#src-msg').textContent = ''; $('#src-preview').hidden = true; $('#btn-adaptar').disabled = true; $('.step[data-go="2"]').disabled = true; goStep(1); refreshInfo(); drawDirty = true; document.querySelectorAll('.fmt canvas').forEach((c) => c.getContext('2d').clearRect(0, 0, c.width, c.height)); }
+function emptySource() { resetClassic();soltarSujeto();soltarCreativos();cargaTurno++; releaseStill(); releaseDerived(); stopAnim(); resetCrearMedia(); if (svgRasters) { svgRasters.clear(); svgRasters = null; } svgSrc = null; fuente = null; publicarFuente('inicio'); srcKind = 'video'; img.removeAttribute('src'); syncKind(); video.removeAttribute('src'); video.load(); state.srcName = ''; state.src = {ancho:0,alto:0,fps:25,bitrateKbps:0}; $('#src-info').textContent = ''; $('#src-msg').textContent = ''; $('#src-preview').hidden = true; $('#btn-adaptar').disabled = true; $('.step[data-go="2"]').disabled = true; goStep(1); refreshInfo(); drawDirty = true; document.querySelectorAll('.fmt canvas').forEach((c) => c.getContext('2d').clearRect(0, 0, c.width, c.height)); }
 $('#src-file').onchange = (e) => {
   const f = e.target.files[0]; if (!f) return;
   if (f.size>MAX_SOURCE_BYTES) {$('#src-msg').textContent=t('El límite local es 100 MB. Elige un archivo más pequeño.','The local limit is 100 MB. Choose a smaller file.');e.target.value='';return;}
