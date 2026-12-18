@@ -5,7 +5,7 @@ import {mkdtempSync, writeFileSync, readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {NIVELES, ratioIA, lienzo, necesitaCreativo, peticion, bordes, mascaraRect, fundido, clave, ventanaEn, mensaje} from '../adaptaciones/creativo-adaptador.mjs';
-import {aiJob} from '../adaptaciones/ia-core.mjs';
+import {aiJob, goodVideoJob} from '../adaptaciones/ia-core.mjs';
 import {exportJob, stillJob} from '../adaptaciones/adapter-core.mjs';
 
 const V = {ancho: 1080, alto: 1920}, H = {ancho: 1920, alto: 1080};
@@ -108,4 +108,22 @@ test('FFmpeg: fondo generado + original intacto con fundido (imagen fija)', () =
   assert.ok(b2 > 200 && r2 < 60, `margen ${at(100, 540)}`);  // generado
   assert.ok(r3 > 40 && b3 > 40, `costura ${at(672, 540)}`);  // mezcla en el borde
   writeFileSync(join(dir, 'ok'), '1');
+});
+
+test('FFmpeg: Creativo vídeo GOOD se exporta tal cual, con el audio de la fuente', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'creativo-good-'));
+  const ff = (...a) => execFileSync('ffmpeg', ['-v', 'error', '-y', ...a], {cwd: dir});
+  ff('-f', 'lavfi', '-i', 'color=c=red:s=540x960:r=30:d=2', '-f', 'lavfi', '-i', 'sine=f=440:d=2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest', '-f', 'mp4', 'input');
+  ff('-f', 'lavfi', '-i', 'color=c=green:s=1920x1080:r=25:d=2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-f', 'mp4', 'good-video.mp4');
+  const V2 = {ancho: 540, alto: 960, duracion: 2};
+  const base = exportJob(V2, {ancho: 1920, alto: 1080, techoKbps: 8000, h264: 'high@4.1'}, {fps: 25, bitrateKbps: 4000}, 'blur', {fx: .5, fy: .5, zoom: 1}, 'x', '16:9');
+  const job = goodVideoJob(base, {ancho: 1920, alto: 1080}, 'blob:good');
+  assert.deepEqual(job.extraFiles, [{name: 'good-video.mp4', url: 'blob:good'}]);
+  assert.match(job.args[job.args.indexOf('-filter_complex') + 1], /^\[1:v\]scale=1920:1080:flags=[^,]+,fps=25,setsar=1\[out\]$/);
+  ff(...job.args.map(a => a === 'output.mp4' ? 'out.mp4' : a));
+  const info = execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_type,width,height', '-of', 'csv=p=0', 'out.mp4'], {cwd: dir}).toString();
+  assert.match(info, /video,1920,1080/); assert.match(info, /audio/);
+  ff('-i', 'out.mp4', '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgb24', 'f.rgb');
+  const px = readFileSync(join(dir, 'f.rgb')), [r, g] = [...px.subarray((540 * 1920 + 960) * 3, (540 * 1920 + 960) * 3 + 2)];
+  assert.ok(g > 100 && r < 60, `el vídeo de GOOD, no la fuente: ${r},${g}`);
 });

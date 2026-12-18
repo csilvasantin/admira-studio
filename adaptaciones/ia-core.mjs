@@ -32,6 +32,15 @@ export function aiJob(job,source,output,s,url,{wall=false,mascara=null}={}) {
   args.splice(at,0,'-loop','1','-framerate','25','-i','ai-background.png',...extra);
   return {...job,args,extraFiles:[{name:'ai-background.png',url},...(mascara?[{name:'ai-mask.png',url:mascara}]:[])],ia:true};
 }
+// Creativo vídeo GOOD: el puente local ya entrega el formato completo (fondo con movimiento + original a su
+// resolución con fundido). Se exporta tal cual con la codificación del formato; el audio sale de la fuente.
+export function goodVideoJob(job,output,url) {
+  const args=[...job.args],at=args.indexOf('-filter_complex');
+  if(at<0) throw new Error('graph');
+  args[at+1]=`[1:v]scale=${output.ancho}:${output.alto}:flags=${SCALE_FLAGS},fps=25,setsar=1[out]`;
+  args.splice(at,0,'-i','good-video.mp4');
+  return {...job,args,extraFiles:[{name:'good-video.mp4',url}],ia:true};
+}
 export async function generateBackground(image,output,brief,{fetchImpl=fetch,signal}={}) {
   const tokenRes=await fetchImpl('/auth/api-token',{credentials:'include',cache:'no-store',signal});
   if(!tokenRes.ok) throw new Error(tokenRes.status===401||tokenRes.status===403?'session':'token');

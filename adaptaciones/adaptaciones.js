@@ -6,7 +6,8 @@ import {compositionFromStock} from '../assets/content-composition.mjs?v=composit
 import {mountCampaign} from './campaign-studio.mjs?v=creator-project-20261114';
 let campaignWorkshop=null;
 import {mountTwin} from './gemelo-digital.mjs?v=creator-project-20261114';
-import {aiJob, AI_ENDPOINT} from './ia-core.mjs?v=adapter-detail-1';
+import {aiJob, goodVideoJob, AI_ENDPOINT} from './ia-core.mjs?v=adapter-detail-1';
+import {GOOD_VIDEO, MAX_SEGUNDOS as GOOD_MAX, estimar as estimarGood, duracionTxt, claveGood, saludGood, clienteGood, progresoTxt, mensajeGood} from './creativo-video.mjs';
 import {NIVELES, lienzo, necesitaCreativo, peticion, bordes, mascaraRect, fundido, clave as claveCreativo, ventanaEn, mensaje as mensajeCreativo} from './creativo-adaptador.mjs';
 import {ruta as rutaSujeto, focoEn, seguirJob, coberturaMedia, rutaFija, interes, planos, ENCUADRE} from './encuadre-core.mjs';
 import {APPLICATION_KEY,restoreApplications,applyApplications} from './aplicaciones-core.mjs';
@@ -271,6 +272,7 @@ async function exportFormats(formats,kinds='both',extra=null) {
   crearInput.name=animated?'input.gif':still?(svgSrc?'input.png':input||'input.png'):'input';
   const build=(f,src)=>{
     const bg=fondoIA(f);
+    if(bg?.video){const p=perfil(f);return [{job:{...goodVideoJob(exportJob(src,p,plan(f),'blur',{...state.fmt[f.id],fx:.5,fy:.5},state.srcName,f.id),p,bg.url),label:`${f.nombre} · Creativo GOOD vídeo`,creativo:'video'},f}];}
     if(bg){const out=destino(f),s=bg.creativo?{...state.fmt[f.id],fx:.5,fy:.5}:state.fmt[f.id],base=f.especial?especialJobs(f,kinds,src):[{...exportJob(src,perfil(f),plan(f), 'blur',s,state.srcName,f.id),label:f.nombre}];
       return base.map(job=>({job:{...aiJob(job,src,out,s,bg.url,{wall:!!f.especial,mascara:bg.mascara}),label:`${job.label} · ${bg.creativo?`Creativo ${bg.nivel.toUpperCase()}`:'IA'}`,creativo:bg.creativo?bg.nivel:undefined},f}));}
 
@@ -572,11 +574,17 @@ function markSelected() {
 // Por tarjeta: nivel GOOD o BEST, ambiente opcional y un resultado (fondo de la ventana del formato + máscara
 // del original). Los resultados se guardan en este navegador (IndexedDB) por fuente, formato, nivel y ambiente:
 // repetir lo mismo no vuelve a pagar. Una respuesta que no llega se trata como posiblemente cobrada.
-const creativoDe = f => creativos.get(f.id) || (creativos.set(f.id, {modo: 'normal', nivel: 'good', ambiente: '', estado: '', error: '', resultado: null, ctl: null}), creativos.get(f.id));
+const creativoDe = f => creativos.get(f.id) || (creativos.set(f.id, {modo: 'normal', nivel: srcKind === 'video' ? 'video' : 'good', ambiente: '', estado: '', error: '', resultado: null, ctl: null, progreso: null}), creativos.get(f.id));
+// Niveles: GOOD y BEST (imagen IA; en vídeo, fondo fijo del fotograma) y, solo en vídeo, GOOD con movimiento en este Mac.
+const nivelDe = id => id === 'video' ? GOOD_VIDEO : NIVELES[id] || NIVELES.good;
+const nivelesFuente = () => srcKind === 'video' ? [GOOD_VIDEO, ...Object.values(NIVELES)] : Object.values(NIVELES);
+let segPorTramo = 340;
+const estimacionGood = f => { const p = perfil(f); return estimarGood(video.duration || 0, p.ancho, p.alto, segPorTramo); };
+const nivelTxt = n => n.id === 'video' ? t('gratis', 'free') : costeTxt(n.coste);
 function fondoIA(f) { const c = creativos.get(f.id); return c?.modo === 'creativo' && c.resultado && !f.especial ? c.resultado : studio?.background(f); }
 let capaC = null;
 function capaCreativo(w, h) { if (!capaC) { const cv = document.createElement('canvas'); capaC = {cv, ctx: cv.getContext('2d')}; } if (capaC.cv.width !== w || capaC.cv.height !== h) { capaC.cv.width = w; capaC.cv.height = h; } return capaC; }
-function liberarResultado(r) { if (!r) return; [r.url, r.mascara].forEach(u => { if (u && !queue.uses(u)) URL.revokeObjectURL(u); }); }
+function liberarResultado(r) { if (!r) return; if (r.video) { r.video.pause(); r.video.removeAttribute('src'); r.video.load(); } [r.url, r.mascara].forEach(u => { if (u && !queue.uses(u)) URL.revokeObjectURL(u); }); }
 function soltarCreativos() { creativos.forEach(c => { c.ctl?.abort(); liberarResultado(c.resultado); }); creativos.clear(); }
 const CREATIVO_DB = 'admira-adaptador-creativo';
 function dbCreativo() { return new Promise((res, rej) => { const r = indexedDB.open(CREATIVO_DB, 1); r.onupgradeneeded = () => r.result.createObjectStore('r'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
@@ -585,10 +593,12 @@ async function guardarCreativo(k, v) { try { const db = await dbCreativo(); awai
 const fuenteCreativo = () => state.origin.id ? `stock:${state.origin.id}` : `${state.srcName}|${state.src.ancho}x${state.src.alto}|${fuente?.file?.size || ''}|${fuente?.file?.lastModified || ''}`;
 const costeTxt = v => (EN ? `≈ $${v.toFixed(2)}` : `≈ ${v.toFixed(2).replace('.', ',')} $`);
 function creativoPosible(f) { if (f.especial || !state.src.ancho) return false; const p = perfil(f); return necesitaCreativo(state.src, p.ancho, p.alto); }
+const errorCreativo = e => mensajeGood(e, EN) || mensajeCreativo(e, EN);
 function creativoHTML(f) {
   if (f.especial || !state.src.ancho) return '';
   const c = creativoDe(f), p = perfil(f), posible = creativoPosible(f), g = posible ? lienzo(state.src, p.ancho, p.alto) : null;
-  const nivelHTML = Object.values(NIVELES).map(n => `<label class="creativo-nivel"><input type="radio" name="creativo-nivel-${escHTML(f.id)}" value="${n.id}"${c.nivel === n.id ? ' checked' : ''}> ${n.nombre} · ${costeTxt(n.coste)}</label>`).join('');
+  const nivelHTML = nivelesFuente().map(n => `<label class="creativo-nivel"><input type="radio" name="creativo-nivel-${escHTML(f.id)}" value="${n.id}"${c.nivel === n.id ? ' checked' : ''}> ${n.nombre}${srcKind === 'video' && n.id !== 'video' ? t(' · fondo fijo', ' · still background') : ''} · ${nivelTxt(n)}</label>`).join('');
+  const est = srcKind === 'video' && posible ? estimacionGood(f) : null;
   return `<div class="creativo" data-creativo>
     <div class="creativo-modo" role="group" aria-label="${t('Modo de adaptación', 'Adaptation mode')}">
       <button type="button" class="pill${c.modo === 'normal' ? ' accent' : ''}" data-modo="normal" aria-pressed="${c.modo === 'normal'}">${t('Normal · recorte o escalado', 'Normal · crop or scale')}</button>
@@ -598,7 +608,8 @@ function creativoHTML(f) {
     <div class="creativo-op"${c.modo === 'creativo' && posible ? '' : ' hidden'}>
       ${nivelHTML}
       <label class="creativo-ambiente">${t('Ambiente para lo nuevo (opcional)', 'Atmosphere for the new areas (optional)')} <input data-ambiente maxlength="400" value="${escHTML(c.ambiente)}" placeholder="${t('Ej. calle de noche con luces cálidas', 'E.g. street at night with warm lights')}"></label>
-      <p class="muted">${g ? t(`La IA inventa el ${Math.round(g.relleno * 100)}% del formato alrededor del original, que se conserva intacto.${srcKind === 'video' ? ' En vídeo, el fondo es estático y sale del fotograma que se ve ahora.' : ''}${g.extremo ? ' Formato muy alargado: el detalle de lo nuevo será menor.' : ''}`, `The AI invents ${Math.round(g.relleno * 100)}% of the format around the untouched original.${srcKind === 'video' ? ' For video, the background is static and comes from the frame shown now.' : ''}${g.extremo ? ' Very elongated format: new areas will have less detail.' : ''}`) : ''}</p>
+      <p class="muted" data-nota-video${c.nivel === 'video' ? '' : ' hidden'}>${est ? t(`La IA inventa el ${Math.round(g.relleno * 100)}% del formato con movimiento durante todo el vídeo, en este Mac y sin coste: ${est.tramos} tramos de unos 2,5 s, ${duracionTxt(est.segundos)}. El original se conserva intacto. Puedes cerrar la página: el trabajo sigue en el Mac y se recupera al volver a pulsar Generar.${video.duration > GOOD_MAX ? ` Máximo ${GOOD_MAX / 60} minutos.` : ''}`, `The AI invents ${Math.round(g.relleno * 100)}% of the format with motion for the whole video, on this Mac at no cost: ${est.tramos} segments of about 2.5 s, ${duracionTxt(est.segundos)}. The original is untouched. You can close the page: the job keeps running on the Mac and is recovered by pressing Generate again.${video.duration > GOOD_MAX ? ` ${GOOD_MAX / 60} minutes max.` : ''}`) : ''}</p>
+      <p class="muted" data-nota-fija${c.nivel === 'video' ? ' hidden' : ''}>${g ? t(`La IA inventa el ${Math.round(g.relleno * 100)}% del formato alrededor del original, que se conserva intacto.${srcKind === 'video' ? ' En vídeo, el fondo es estático y sale del fotograma que se ve ahora.' : ''}${g.extremo ? ' Formato muy alargado: el detalle de lo nuevo será menor.' : ''}`, `The AI invents ${Math.round(g.relleno * 100)}% of the format around the untouched original.${srcKind === 'video' ? ' For video, the background is static and comes from the frame shown now.' : ''}${g.extremo ? ' Very elongated format: new areas will have less detail.' : ''}`) : ''}</p>
       <div class="creativo-acciones"><button type="button" class="pill accent" data-generar></button><button type="button" class="pill" data-cancelar hidden>${t('Cancelar', 'Cancel')}</button><button type="button" class="pill" data-todas></button></div>
       <p class="muted" data-estado role="status" aria-live="polite"></p>
     </div>
@@ -606,15 +617,17 @@ function creativoHTML(f) {
 }
 function syncCreativo(box, f) {
   const el = box.querySelector('[data-creativo]'); if (!el) return;
-  const c = creativoDe(f), n = NIVELES[c.nivel], ocupado = !!c.ctl;
+  const c = creativoDe(f), n = nivelDe(c.nivel), ocupado = !!c.ctl, enVideo = c.nivel === 'video';
+  el.querySelector('[data-nota-video]')?.toggleAttribute('hidden', !enVideo); el.querySelector('[data-nota-fija]')?.toggleAttribute('hidden', enVideo);
   const gen = el.querySelector('[data-generar]'), can = el.querySelector('[data-cancelar]'), todas = el.querySelector('[data-todas]'), st = el.querySelector('[data-estado]');
-  if (gen) { gen.textContent = c.resultado ? t(`✦ Generar otra · ${costeTxt(n.coste)}`, `✦ Generate another · ${costeTxt(n.coste)}`) : t(`✦ Generar · ${costeTxt(n.coste)}`, `✦ Generate · ${costeTxt(n.coste)}`); gen.disabled = ocupado; }
+  if (gen) { gen.textContent = enVideo ? t(`✦ Generar vídeo · gratis · ${duracionTxt(estimacionGood(f).segundos)}`, `✦ Generate video · free · ${duracionTxt(estimacionGood(f).segundos)}`) : c.resultado ? t(`✦ Generar otra · ${costeTxt(n.coste)}`, `✦ Generate another · ${costeTxt(n.coste)}`) : t(`✦ Generar · ${costeTxt(n.coste)}`, `✦ Generate · ${costeTxt(n.coste)}`); gen.disabled = ocupado; }
   if (can) can.hidden = !ocupado;
   const pend = selectedFormats().filter(x => creativoPosible(x) && !creativoDe(x).resultado && !creativoDe(x).ctl);
-  if (todas) { todas.hidden = pend.length < 2; todas.disabled = ocupado; todas.textContent = t(`Creativo en las ${pend.length} seleccionadas sin resultado · ${costeTxt(pend.length * n.coste)}`, `Creative on the ${pend.length} selected without a result · ${costeTxt(pend.length * n.coste)}`); }
-  if (st) st.textContent = c.estado === 'generando' ? t(`Generando con ${n.nombre}… el original se conserva.`, `Generating with ${n.nombre}… the original is preserved.`)
-    : c.estado === 'listo' ? (c.recuperado ? t('Resultado recuperado de este navegador, sin coste. Revisa la tarjeta y exporta.', 'Result restored from this browser, no cost. Review the card and export.') : t(`Listo con ${NIVELES[c.resultado?.nivel || c.nivel].nombre}. Revisa la tarjeta y exporta; se guarda en este navegador.`, `Ready with ${NIVELES[c.resultado?.nivel || c.nivel].nombre}. Review the card and export; it is kept in this browser.`))
-    : c.estado === 'error' ? mensajeCreativo(c.error, EN) : '';
+  if (todas) { todas.hidden = pend.length < 2 || enVideo; todas.disabled = ocupado; todas.textContent = t(`Creativo en las ${pend.length} seleccionadas sin resultado · ${costeTxt(pend.length * n.coste)}`, `Creative on the ${pend.length} selected without a result · ${costeTxt(pend.length * n.coste)}`); }
+  if (st) st.textContent = c.estado === 'generando' ? (enVideo ? progresoTxt(c.progreso, EN) || t('Conectando con GOOD local…', 'Connecting to local GOOD…') : t(`Generando con ${n.nombre}… el original se conserva.`, `Generating with ${n.nombre}… the original is preserved.`))
+    : c.estado === 'listo' && c.resultado?.video ? t('Listo: vídeo con movimiento de GOOD local. Revisa la tarjeta (se reproduce con la fuente) y exporta.', 'Ready: motion video from local GOOD. Review the card (it plays with the source) and export.')
+    : c.estado === 'listo' ? (c.recuperado ? t('Resultado recuperado de este navegador, sin coste. Revisa la tarjeta y exporta.', 'Result restored from this browser, no cost. Review the card and export.') : t(`Listo con ${nivelDe(c.resultado?.nivel || c.nivel).nombre}. Revisa la tarjeta y exporta; se guarda en este navegador.`, `Ready with ${nivelDe(c.resultado?.nivel || c.nivel).nombre}. Review the card and export; it is kept in this browser.`))
+    : c.estado === 'error' ? errorCreativo(c.error) : '';
 }
 function bindCreativo(box, f) {
   const el = box.querySelector('[data-creativo]'); if (!el) return;
@@ -649,6 +662,7 @@ async function aplicarCreativo(f, rec, g, recuperado) {
 }
 async function generarCreativo(f) {
   const c = creativoDe(f); if (c.ctl || !creativoPosible(f)) return;
+  if (c.nivel === 'video') return generarVideo(f);
   const p = perfil(f), nivel = NIVELES[c.nivel], g = lienzo(state.src, p.ancho, p.alto, nivel);
   const ctl = c.ctl = new AbortController(); Object.assign(c, {estado: 'generando', error: '', recuperado: false}); pintarCreativo(f);
   const vivo = () => c.ctl === ctl;
@@ -685,6 +699,64 @@ async function generarCreativo(f) {
     Object.assign(c, {ctl: null, estado: m === 'cancelado' ? '' : 'error', error: m});
     pintarCreativo(f);
   }
+}
+// ── Creativo vídeo · GOOD local: todo el vídeo con movimiento, en este Mac ──
+// El trabajo vive en el puente (identificado por los bytes, el formato y el ambiente): cerrar la página no lo
+// para, y volver a pulsar Generar lo recupera (o sigue desde el primer tramo que falte si se detuvo).
+async function bytesFuente(signal) {
+  if (fuente?.file) return fuente.file;
+  const url = video.currentSrc || video.src; if (!url) throw new Error('good-fuente');
+  try { const r = await fetch(url, {signal, credentials: 'omit'}); if (!r.ok) throw 0; return await r.blob(); }
+  catch (_) { throw new Error(signal?.aborted ? 'cancelado' : 'good-fuente'); }
+}
+const pausa = (ms, signal) => new Promise((res, rej) => { const k = setTimeout(res, ms); signal?.addEventListener('abort', () => { clearTimeout(k); rej(new Error('cancelado')); }, {once: true}); });
+async function generarVideo(f) {
+  const c = creativoDe(f), p = perfil(f), ctl = c.ctl = new AbortController(), vivo = () => c.ctl === ctl;
+  Object.assign(c, {estado: 'generando', error: '', recuperado: false, progreso: null}); pintarCreativo(f);
+  let api = null, id = null;
+  try {
+    if ((video.duration || 0) > GOOD_MAX) throw new Error('good-largo');
+    const salud = await saludGood(); segPorTramo = salud.completo?.segPorTramo || segPorTramo; api = clienteGood(salud.token);
+    c.progreso = {phase: t('Leyendo el vídeo original…', 'Reading the original video…')}; pintarCreativo(f);
+    const blob = await bytesFuente(ctl.signal);
+    id = await claveGood(await blob.arrayBuffer(), p.ancho, p.alto, c.ambiente);
+    let job = await api.estado(id);
+    if (!job) job = await api.enviar(blob, p.ancho, p.alto, c.ambiente);
+    else if (job.state === 'failed' || job.state === 'cancelled') job = await api.seguir(job.id) || job;
+    id = job.id;
+    while (job.state !== 'complete') {
+      if (job.state === 'failed') throw new Error('good-fallo');
+      if (job.state === 'cancelled') throw new Error('cancelado');
+      if (!vivo()) return;
+      c.progreso = job; pintarCreativo(f);
+      await pausa(4000, ctl.signal);
+      job = await api.estado(id); if (!job) throw new Error('good-offline');
+    }
+    c.progreso = {phase: t('Descargando el resultado…', 'Downloading the result…')}; pintarCreativo(f);
+    const res = await api.resultado(id);
+    if (!vivo()) return;
+    const url = URL.createObjectURL(res), el = document.createElement('video');
+    Object.assign(el, {muted: true, playsInline: true, preload: 'auto', src: url});
+    el.addEventListener('seeked', () => { drawDirty = true; }); el.addEventListener('loadeddata', () => { drawDirty = true; });
+    await new Promise((ok, mal) => { el.onloadeddata = ok; el.onerror = () => mal(new Error('good-resultado')); });
+    liberarResultado(c.resultado);
+    c.resultado = {video: el, url, creativo: true, nivel: 'video', w: job.width, h: job.height};
+    Object.assign(c, {ctl: null, estado: 'listo', error: '', progreso: null});
+    f.on = true; refreshInfo(); pintarCreativo(f);
+  } catch (e) {
+    const m = e?.message || String(e);
+    if (m === 'cancelado' && api && id) api.cancelar(id).catch(() => {});
+    if (!vivo()) return;
+    Object.assign(c, {ctl: null, estado: m === 'cancelado' ? '' : 'error', error: m, progreso: null});
+    pintarCreativo(f);
+  }
+}
+// En la vista, el resultado va al compás de la fuente (misma posición, reproduce y pausa con ella).
+function compasGood(rv) {
+  if (!rv || rv.readyState < 1) return;
+  if (!rv.seeking && Math.abs(rv.currentTime - video.currentTime) > 0.3) rv.currentTime = Math.min(video.currentTime, (rv.duration || 1e9) - 0.05);
+  if (!video.paused && rv.paused) rv.play().catch(() => {});
+  else if (video.paused && !rv.paused) rv.pause();
 }
 function buildCardSettings() {
   const box = $('#card-settings'); if (!box) return;
@@ -763,6 +835,7 @@ function especialInfo(f) {
 function cardAviso(f) {
   if(advertisement?.enabled())return advertisement.description(f);
   const cbg=fondoIA(f);
+  if(cbg?.video)return t('Creativo GOOD vídeo · la IA añade lo que falta con movimiento durante todo el vídeo (este Mac) · original intacto, con fundido en los bordes','Creative GOOD video · AI adds what is missing with motion for the whole video (this Mac) · original untouched, with feathered edges');
   if(cbg?.creativo)return t(`Creativo ${cbg.nivel.toUpperCase()} · la IA añade lo que falta${srcKind==='video'?' (fondo estático del fotograma elegido)':''} · original intacto, con fundido en los bordes`,`Creative ${cbg.nivel.toUpperCase()} · AI adds what is missing${srcKind==='video'?' (static background from the chosen frame)':''} · original untouched, feathered edges`);
   if(studio?.background(f))return t('Fondo IA estático + original conservado · composición sobre la pared completa','Static AI background + original preserved · full wall composition');
   if (f.especial) return especialInfo(f).aviso;
@@ -842,7 +915,8 @@ function ffmpegCmd(f) {
   if(!state.src.ancho) return '';
   if(creando(f)) return crearCmd(f);
   const base=seguido(f,exportJob(state.src,perfil(f),plan(f)||{},modoEfectivo(f),ajustes(f,0),state.srcName,f.id));
-  const bg=fondoIA(f),job=pictureJob(bg?aiJob(base,state.src,perfil(f),bg.creativo?{...state.fmt[f.id],fx:.5,fy:.5}:state.fmt[f.id],bg.url,{mascara:bg.mascara}):base);
+  const bg=fondoIA(f);if(bg?.video)return 'ffmpeg '+goodVideoJob(base,perfil(f),'good-video.mp4').args.map(arg=>JSON.stringify(arg==='output.mp4'?base.filename:arg)).join(' ');
+  const job=pictureJob(bg?aiJob(base,state.src,perfil(f),bg.creativo?{...state.fmt[f.id],fx:.5,fy:.5}:state.fmt[f.id],bg.url,{mascara:bg.mascara}):base);
   return 'ffmpeg ' + job.args.map(arg=>JSON.stringify(arg==='output.mp4'?job.filename:arg)).join(' ');
 }
 
@@ -866,7 +940,8 @@ function paint(cv, output, m, s, override, background) {
   const drawRect=(mode,settings)=>{const r=rect(dims,output.ancho,output.alto,mode,settings);return [r.x*ratio,r.y*ratio,r.w*ratio,r.h*ratio];};
   ctx.filter = 'none'; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
   const drawCrop=settings=>{const c=cropWindow(dims,output.ancho,output.alto,settings);ctx.drawImage(src,c.x,c.y,c.w,c.h,0,0,W,H);};
-  if (background) {
+  if (background?.video) { compasGood(background.video); if (background.video.readyState >= 2) { ctx.drawImage(background.video,0,0,W,H); return; } }
+  if (background && !background.video) {
     ctx.drawImage(background.el || background,0,0,W,H);
     const r=drawRect('contain',{...s,zoom:1});
     // Creativo: el original entra a través de su máscara (fundido en los bordes que tocan lo generado).
@@ -1098,7 +1173,7 @@ if (document.fonts?.ready) document.fonts.ready.then(() => { stripCache.clear();
 function crearControls(f) {
   const box = document.createElement('div'); box.className = 'crear-ctl';
   box.innerHTML = `${previoHTML(f)}<div class="accion-seg" role="group" aria-label="${t('Adaptar o crear', 'Adapt or create')} · ${escHTML(f.nombre)}"><button type="button" class="accion-btn" data-accion="adaptar" aria-pressed="false">${t('Adaptar', 'Adapt')}</button><button type="button" class="accion-btn" data-accion="crear" aria-pressed="false">${t('Crear', 'Create')}</button><button type="button" class="creativo-btn" aria-pressed="false" hidden title="${t('Creativo: la IA añade lo que falta alrededor del original', 'Creative: AI adds what is missing around the original')}">✦ ${t('Creativo', 'Creative')}</button></div>
-    <div class="creativo-card" hidden><select class="creativo-sel" aria-label="${t('Motor del Creativo', 'Creative engine')} · ${escHTML(f.nombre)}">${Object.values(NIVELES).map(n => `<option value="${n.id}">${n.id.toUpperCase()} · ${costeTxt(n.coste)}</option>`).join('')}</select><button type="button" class="pill creativo-gen"></button><span class="creativo-st muted" aria-live="polite"></span></div>
+    <div class="creativo-card" hidden><select class="creativo-sel" aria-label="${t('Motor del Creativo', 'Creative engine')} · ${escHTML(f.nombre)}"></select><button type="button" class="pill creativo-gen"></button><span class="creativo-st muted" aria-live="polite"></span></div>
     <div class="recetas" role="group" aria-label="${t('Receta', 'Recipe')} · ${escHTML(f.nombre)}" hidden>${RECETAS.map(r => `<button type="button" class="receta-btn" data-receta="${r}" aria-pressed="false" title="${RECETA_NOMBRE[r]}">${RECETA_CORTA[r]}</button>`).join('')}</div>`;
   box.querySelectorAll('.accion-btn').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); crearCfg(f).accion = b.dataset.accion; creativoDe(f).modo = 'normal'; pickCard(f); buildCardSettings(); refreshInfo(); syncCrearSettings(); }));
   box.querySelector('.creativo-btn')?.addEventListener('click', e => { e.stopPropagation(); creativoDe(f).modo = 'creativo'; pickCard(f); buildCardSettings(); refreshInfo(); });
@@ -1179,10 +1254,12 @@ function syncCreativoCards() {
     btn.hidden = !posible; btn.setAttribute('aria-pressed', String(on)); row.hidden = !on;
     if (on) el.querySelectorAll('.accion-btn').forEach(b => { b.setAttribute('aria-pressed', 'false'); b.classList.remove('auto'); });
     if (!on) return;
-    const n = NIVELES[c.nivel], sel = row.querySelector('.creativo-sel'), gen = row.querySelector('.creativo-gen'), st = row.querySelector('.creativo-st');
+    const n = nivelDe(c.nivel), sel = row.querySelector('.creativo-sel'), gen = row.querySelector('.creativo-gen'), st = row.querySelector('.creativo-st');
+    const opciones = nivelesFuente();
+    if (sel && [...sel.options].map(o => o.value).join() !== opciones.map(x => x.id).join()) sel.innerHTML = opciones.map(x => `<option value="${x.id}">${x.id === 'video' ? t('GOOD vídeo', 'GOOD video') : x.id.toUpperCase()} · ${nivelTxt(x)}</option>`).join('');
     if (sel) sel.value = c.nivel;
-    if (gen) { gen.disabled = !!c.ctl; gen.textContent = c.resultado ? t('✦ Otra', '✦ Another') : t('✦ Generar', '✦ Generate'); gen.title = `${n.nombre} · ${costeTxt(n.coste)}`; }
-    if (st) st.textContent = c.estado === 'generando' ? t('Generando…', 'Generating…') : c.estado === 'listo' ? (c.recuperado ? t('recuperado, sin coste', 'restored, no cost') : t(`listo · ${(c.resultado?.nivel || c.nivel).toUpperCase()}`, `ready · ${(c.resultado?.nivel || c.nivel).toUpperCase()}`)) : c.estado === 'error' ? t('no se generó · ver Avanzado', 'not generated · see Advanced') : '';
+    if (gen) { gen.disabled = !!c.ctl; gen.textContent = c.resultado && c.nivel !== 'video' ? t('✦ Otra', '✦ Another') : t('✦ Generar', '✦ Generate'); gen.title = `${n.nombre} · ${n.id === 'video' ? duracionTxt(estimacionGood(f).segundos) : costeTxt(n.coste)}`; }
+    if (st) st.textContent = c.estado === 'generando' ? (c.nivel === 'video' && c.progreso?.tramos ? t(`tramo ${c.progreso.tramo}/${c.progreso.tramos}`, `segment ${c.progreso.tramo}/${c.progreso.tramos}`) : t('Generando…', 'Generating…')) : c.estado === 'listo' ? (c.recuperado ? t('recuperado, sin coste', 'restored, no cost') : (c.resultado?.video ? t('listo · vídeo GOOD', 'ready · GOOD video') : t(`listo · ${(c.resultado?.nivel || c.nivel).toUpperCase()}`, `ready · ${(c.resultado?.nivel || c.nivel).toUpperCase()}`))) : c.estado === 'error' ? t('no se generó · ver Avanzado', 'not generated · see Advanced') : '';
   });
 }
 // Avanzado · recipe settings of the selected card.
