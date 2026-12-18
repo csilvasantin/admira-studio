@@ -133,6 +133,7 @@
         <button id="export-all" class="pill accent" type="button" disabled>Adapt</button>
       </div>
       <p id="export-status" role="status" aria-live="polite"></p>
+      <p id="encuadre-status" class="muted" role="status" aria-live="polite"></p>
       <section id="paquete" class="paquete" aria-labelledby="paquete-h" hidden>
         <div class="paquete-hd"><h2 id="paquete-h">Package per shop</h2><span id="paquete-progreso" class="tag"></span></div>
         <p id="paquete-fuente" class="muted"></p>
@@ -150,6 +151,7 @@
         <label>Default framing
           <select id="modo-global"><option value="auto">Auto (Admira Studio rule)</option><option value="cover">Crop (fill)</option><option value="blur">Expand · blurred background</option><option value="contain">Contain · black</option></select>
         </label>
+        <label class="encuadre-on"><input type="checkbox" id="encuadre-on" checked> Smart framing: the crop follows faces, people and objects shot by shot (analysed in this browser)</label>
         <label>Compatibility
           <select id="compat"><option value="universal">Universal players</option><option value="fhd" selected>Full HD players</option><option value="uhd">4K players</option></select>
         </label>

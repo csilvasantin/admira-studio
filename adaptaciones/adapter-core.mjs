@@ -7,7 +7,8 @@ export const defaults = () => ({modo:'auto',fx:.5,fy:.5,zoom:1});
 const modes = ['auto','cover','contain','blur'];
 const clamp = (v,lo,hi,fallback) => Number.isFinite(v) ? Math.max(lo,Math.min(hi,v)) : fallback;
 export function settings(raw = {}) {
-  return {modo:modes.includes(raw?.modo)?raw.modo:'auto',fx:clamp(raw?.fx,0,1,.5),fy:clamp(raw?.fy,0,1,.5),zoom:clamp(raw?.zoom,1,2,1)};
+  // sigue:false = foco manual (encuadre inteligente apagado en esa tarjeta); por defecto sigue al sujeto.
+  return {modo:modes.includes(raw?.modo)?raw.modo:'auto',fx:clamp(raw?.fx,0,1,.5),fy:clamp(raw?.fy,0,1,.5),zoom:clamp(raw?.zoom,1,2,1),...(raw?.sigue===false?{sigue:false}:{})};
 }
 // Format families: the general library, the project's own formats (ficha) and its segmented videowalls.
 const FAMILIES = {proyecto:f=>f.proyecto, especiales:f=>f.especial};

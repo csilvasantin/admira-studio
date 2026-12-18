@@ -132,6 +132,7 @@
         <button id="export-all" class="pill accent" type="button" disabled>Adaptar</button>
       </div>
       <p id="export-status" role="status" aria-live="polite"></p>
+      <p id="encuadre-status" class="muted" role="status" aria-live="polite"></p>
       <section id="paquete" class="paquete" aria-labelledby="paquete-h" hidden>
         <div class="paquete-hd"><h2 id="paquete-h">Paquete por estanco</h2><span id="paquete-progreso" class="tag"></span></div>
         <p id="paquete-fuente" class="muted"></p>
@@ -149,6 +150,7 @@
         <label>Encaje por defecto
           <select id="modo-global"><option value="auto">Auto (regla Admira Studio)</option><option value="cover">Recortar (llenar)</option><option value="blur">Expandir · fondo desenfocado</option><option value="contain">Contener · negro</option></select>
         </label>
+        <label class="encuadre-on"><input type="checkbox" id="encuadre-on" checked> Encuadre inteligente: el recorte sigue caras, personas y objetos plano a plano (se analiza en este navegador)</label>
         <label>Compatibilidad
           <select id="compat"><option value="universal">Cualquier equipo</option><option value="fhd" selected>Parque Full HD</option><option value="uhd">Parque 4K</option></select>
         </label>

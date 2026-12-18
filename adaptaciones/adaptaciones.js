@@ -7,6 +7,7 @@ import {mountCampaign} from './campaign-studio.mjs?v=creator-project-20261114';
 let campaignWorkshop=null;
 import {mountTwin} from './gemelo-digital.mjs?v=creator-project-20261114';
 import {aiJob} from './ia-core.mjs?v=adapter-detail-1';
+import {ruta as rutaSujeto, focoEn, seguirJob, coberturaMedia, rutaFija, interes, planos, ENCUADRE} from './encuadre-core.mjs';
 import {APPLICATION_KEY,restoreApplications,applyApplications} from './aplicaciones-core.mjs';
 import {mountStudio} from './studio-adaptaciones.mjs';
 import {formatosPedidos, proyectoPorFormatos, encenderSolo, enlacesEspacio, esPaginaAdaptador, abrirVista, guardadoEnVista, PROYECTO_ALTADIS} from './formato-url.mjs?v=altadis-18-4';
@@ -36,6 +37,14 @@ const MODOS = { auto: t('Auto (regla Admira Studio)', 'Auto (Admira Studio rule)
 const picker = {query:'',orientation:'all',open:new Set()};
 const state = { sel: '', proyecto: GENERAL, profile: 'standard', compat: 'fhd', modoGlobal: 'auto', fmt: {}, crear: {}, src: { ancho: 0, alto: 0, fps: 25, bitrateKbps: 0 }, srcName: '', origin: { id: null, title: '' } };
 FORMATOS.forEach((f) => (state.fmt[f.id] = { modo: 'auto', fx: 0.5, fy: 0.5, zoom: 1 }));
+// Encuadre inteligente (Carlos, 18-dic-2026): el recorte sigue al sujeto (caras, personas, objetos) plano a
+// plano. Las muestras de la fuente se analizan en este navegador (encuadre-detector.mjs, MediaPipe); cada
+// formato calcula su ruta de foco (encuadre-core.mjs). «sigue: false» en una tarjeta = foco manual.
+const ENCUADRE_KEY = 'pixeria.adapter.encuadre';
+const sujeto = {activo: (() => { try { return localStorage.getItem(ENCUADRE_KEY) !== 'off'; } catch (_) { return true; } })(),
+  clave: '', estado: 'inactivo', muestras: null, progreso: 0, error: '', ctl: null, cache: new Map()};
+// Para la ficha técnica y la depuración: el análisis de la fuente activa (solo lectura).
+(window.PixeriaAdaptador ||= {fuente: null}).encuadre = () => ({estado: sujeto.estado, muestras: sujeto.muestras});
 // Crear (formatos extremos, 6-oct-2026): acción y receta por formato (crear-core.mjs). Por defecto, la
 // receta de la ficha del proyecto o «barrido»; la acción «auto» pasa a Crear con r ≥ UMBRAL_CREAR.
 const crearBase = f => defaultsFicha(f.receta);
@@ -161,7 +170,7 @@ function restoreSettings(lists) {
 // kinds applies to special layouts: the client delivery file, one MP4 per screen, or both.
 // Crear: `receta` (crearPared) composes the recipe on the physical wall; the cuts are the same.
 function especialJobs(f,kinds,src=state.src,receta=null) {
-  const tech=especialTech(f),mode=studio?.background(f)?'blur':modoEfectivo(f),s=state.fmt[f.id],jobs=[];
+  const tech=especialTech(f),mode=studio?.background(f)?'blur':modoEfectivo(f),s=receta?state.fmt[f.id]:ajustes(f,0),jobs=[];
   const tag=receta?{crear:receta.receta,duration:receta.duracion,input:receta.picture?crearInput.name:undefined,extras:receta.extras}:{};
   const rl=receta?` · ${RECETA_CORTA[receta.receta]}`:'';
   if(kinds!=='segments') jobs.push({...atlasJob(src,f.layout,mode,s,tech,receta),...tag,label:`${f.nombre} · ${t('entrega','delivery')}${rl}`});
@@ -169,7 +178,7 @@ function especialJobs(f,kinds,src=state.src,receta=null) {
     const job=Object.assign(segmentsJob(src,f.layout,mode,s,tech,receta),tag);job.label=`${f.nombre} · ${job.outputs.length} ${t('pantallas','screens')}${rl}`;
     job.outputs.forEach(o=>o.label=`${f.nombre} · ${t('pantalla','screen')} ${o.n}/${o.N}`);jobs.push(job);
   }
-  return jobs;
+  return receta||mode!=='cover'?jobs:jobs.map(job=>seguido(f,job,src));
 }
 // Exports go to the background queue: each line freezes its job (settings, size and
 // source) at click time, so the user can keep editing, switch video or go back to step 1.
@@ -267,7 +276,7 @@ async function exportFormats(formats,kinds='both',extra=null) {
       const p=perfil(f);
       return [{job:{...crearJob({...crearArgs(f,src),profile:p,technical:plan(f)||{},name:state.srcName,id:f.id,rotulo:rotuloLayoutDe(f,p)}),label:`${f.nombre} · ${RECETA_CORTA[crearCfg(f).receta]}`},f}];
     }
-    return f.especial?especialJobs(f,kinds,src).map(job=>({job,f})):[{job:{...exportJob(src,perfil(f),plan(f),modoEfectivo(f),state.fmt[f.id],state.srcName,f.id),label:f.nombre},f}];
+    return f.especial?especialJobs(f,kinds,src).map(job=>({job,f})):[{job:{...seguido(f,exportJob(src,perfil(f),plan(f),modoEfectivo(f),ajustes(f,0),state.srcName,f.id),src),label:f.nombre},f}];
   };
   // Recipes need their frames (video), thumbnails and ticker strips before the job exists.
   for(const f of formats) if(creando(f)) {try{await prepararCrear(f,f.especial?wallOutput(f):perfil(f));}catch(_){}}
@@ -357,13 +366,48 @@ function especialTech(f) {
   const [segmentPerfil, segmentNivel] = cell.h264.split('@');
   return { bitrateKbps: p.bitrateKbps || perfil(f).techoKbps, h264Perfil: p.h264Perfil || 'high', h264Nivel: p.h264Nivel || '5.1', segmentPerfil, segmentNivel };
 }
+const salidaDe = f => f.especial ? wallOutput(f) : perfil(f);
+function rutaDe(f) {
+  const s = state.fmt[f.id];
+  if (!sujeto.activo || !sujeto.muestras || !state.src.ancho || s.sigue === false) return null;
+  const o = salidaDe(f), k = `r|${f.id}|${o.ancho}x${o.alto}|${s.zoom}|${s.fx}|${s.fy}`;
+  if (!sujeto.cache.has(k)) sujeto.cache.set(k, rutaSujeto(sujeto.muestras, state.src, o.ancho, o.alto, {zoom: s.zoom, base: {fx: s.fx, fy: s.fy}}));
+  return sujeto.cache.get(k);
+}
+const instante = () => srcKind === 'video' ? (video.currentTime || 0) : 0;
+// Ajustes de una tarjeta en el instante t: los suyos con el foco de la ruta del sujeto, si la sigue.
+function ajustes(f, t = instante()) { const s = state.fmt[f.id]; if (modoEfectivo(f) !== 'cover') return s; const r = rutaDe(f); return r?.length ? {...s, ...focoEn(r, t)} : s; }
+// El trabajo de FFmpeg con el recorte que sigue al sujeto (solo vídeo: en una imagen la ruta es un punto).
+function seguido(f, job, src = state.src) { if (modoEfectivo(f) !== 'cover') return job; const o = salidaDe(f); return seguirJob(job, src, o.ancho, o.alto, ajustes(f, 0), rutaDe(f)); }
+// ¿Cabe el sujeto en el recorte? Hace falta verlo en la mayoría de las muestras y que quepa de media.
+function sujetoCabe(f) {
+  const r = rutaDe(f); if (!r?.length) return false;
+  const o = salidaDe(f), s = state.fmt[f.id], k = `c|${f.id}|${o.ancho}x${o.alto}|${s.zoom}|${s.fx}|${s.fy}`;
+  if (!sujeto.cache.has(k)) {
+    const vistos = sujeto.muestras.filter(m => m.cajas.some(c => c.clase !== 'detalle')).length / sujeto.muestras.length;
+    sujeto.cache.set(k, vistos >= 0.6 && coberturaMedia(sujeto.muestras, state.src, o.ancho, o.alto, s, r) >= ENCUADRE.cabe);
+  }
+  return sujeto.cache.get(k);
+}
+function textoSujeto(f, m) {
+  const r = m === 'cover' ? rutaDe(f) : null; if (!r?.length) return '';
+  // Sin margen para mover el recorte (mismo formato que la fuente) no hay nada que encuadrar.
+  const o = salidaDe(f), c = cropWindow(state.src, o.ancho, o.alto, state.fmt[f.id]);
+  if (c.w >= state.src.ancho - 2 && c.h >= state.src.alto - 2) return '';
+  if (rutaFija(r)) return t('encuadre en el sujeto', 'framed on the subject');
+  const n = r.filter(p => p.corte).length;
+  return t(`sigue al sujeto · ${n} ${n === 1 ? 'plano' : 'planos'}`, `follows the subject · ${n} ${n === 1 ? 'shot' : 'shots'}`);
+}
 function modoEfectivo(f) {
   const m = state.fmt[f.id].modo !== 'auto' ? state.fmt[f.id].modo : state.modoGlobal;
   if (m !== 'auto') return m;
   const p = f.especial ? wallPlan(f) : plan(f); if (!p || p.error) return 'blur';
   // 'expandir' (laterales generativos con IA) existe en el motor, pero esta página
   // NO se usa IA de pago: se sustituye por fondo desenfocado del propio vídeo.
-  return (p.encaje === 'recortar' || p.encaje === 'exacto') ? 'cover' : 'blur';
+  if (p.encaje === 'recortar' || p.encaje === 'exacto') return 'cover';
+  // Encuadre inteligente: perder hasta la mitad del cuadro es aceptable si el sujeto cabe entero.
+  if (p.encaje === 'contener' && (p.recortePerdido ?? 1) <= 0.5 && sujetoCabe(f)) return 'cover';
+  return 'blur';
 }
 
 // ── Size library: searching never changes selection ────────────────────────
@@ -509,7 +553,8 @@ function refreshOriginal() {
 const controlsHTML = () => `<div class="ctl"><span>${t('Método','Method')}</span><select data-k="modo">${Object.entries(MODOS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
       <span>${t('Foco X','Focus X')}</span><input type="range" data-k="fx" min="0" max="1" step="0.01" value="0.5">
       <span>${t('Foco Y','Focus Y')}</span><input type="range" data-k="fy" min="0" max="1" step="0.01" value="0.5">
-      <span>Zoom</span><input type="range" data-k="zoom" min="1" max="2" step="0.01" value="1"></div>`;
+      <span>Zoom</span><input type="range" data-k="zoom" min="1" max="2" step="0.01" value="1">
+      <label class="sigue"><input type="checkbox" data-k="sigue" checked> ${t('Seguir al sujeto (al mover el foco pasa a manual)','Follow the subject (moving the focus makes it manual)')}</label></div>`;
 // Avanzado actúa sobre la tarjeta seleccionada: método, foco y zoom, aviso de recorte y dudas del PDF.
 function selectable(el, f) {
   el.tabIndex = 0; el.setAttribute('role', 'button'); el.setAttribute('aria-pressed', 'false');
@@ -531,7 +576,18 @@ function buildCardSettings() {
   bindControls(box, f); bindCrear(box, f); syncCrearSettings();
 }
 function bindControls(el, f) {
-  el.querySelectorAll('[data-k]').forEach((inp) => { inp.value = state.fmt[f.id][inp.dataset.k]; inp.setAttribute('aria-label', `${t('Ajuste','Setting')} ${inp.dataset.k} · ${f.nombre}`); inp.oninput = () => { const k = inp.dataset.k; state.fmt[f.id][k] = k === 'modo' ? inp.value : +inp.value; refreshInfo(); }; });
+  const sigue = el.querySelector('[data-k="sigue"]');
+  el.querySelectorAll('[data-k]').forEach((inp) => {
+    const k = inp.dataset.k, s = () => state.fmt[f.id];
+    // Siguiendo al sujeto, los deslizadores de foco muestran el foco de ahora: al tocarlos se parte de ahí.
+    if (inp.type === 'checkbox') inp.checked = s().sigue !== false; else inp.value = (k === 'fx' || k === 'fy') ? ajustes(f)[k] : s()[k];
+    inp.setAttribute('aria-label', `${t('Ajuste','Setting')} ${k} · ${f.nombre}`);
+    inp.oninput = () => {
+      if (inp.type === 'checkbox') s().sigue = inp.checked;
+      else { s()[k] = k === 'modo' ? inp.value : +inp.value; if ((k === 'fx' || k === 'fy') && s().sigue !== false) { s().sigue = false; if (sigue) sigue.checked = false; } }
+      refreshInfo();
+    };
+  });
 }
 // ── Videowalls segmentados (perfil de cliente): pared física con cortes + entrega con una celda por pantalla ──
 // The wall fills the card width; long walls keep at least WALL_MIN_H px of height and scroll inside the card.
@@ -579,7 +635,7 @@ function especialInfo(f) {
     try { const receta = crearPared({...crearArgs(f), pared: g.pared, rotulo: rotuloLayoutDe(f, wallOutput(f))}); cmd = `\n\nffmpeg ${atlasJob(state.src, L, m, s, tech, receta).args.map(a => JSON.stringify(a)).join(' ')}`; } catch (_) {}
     return { aviso: `${crearAviso(f)} · ${t('sobre la pared','on the wall')} ${g.pared.ancho}×${g.pared.alto}`, plan: files.join('\n') + cmd };
   }
-  const rawAtlas=state.src.ancho?atlasJob(state.src,L,studio?.background(f)?'blur':m,s,tech):null;
+  const rawAtlas=state.src.ancho?(m==='cover'&&!studio?.background(f)?seguido(f,atlasJob(state.src,L,m,ajustes(f,0),tech)):atlasJob(state.src,L,studio?.background(f)?'blur':m,s,tech)):null;
   const atlas=rawAtlas&&studio?.background(f)?aiJob(rawAtlas,state.src,wallOutput(f),s,studio.background(f).url,{wall:true}):rawAtlas;
   return { aviso:studio?.background(f)?cardAviso(f):aviso, plan: files.join('\n') + (atlas ? `\n\nffmpeg ${pictureJob(atlas).args.map(a => JSON.stringify(a)).join(' ')}` : '') };
 }
@@ -601,7 +657,7 @@ function cardAviso(f) {
     }
   }
   return p && !p.error
-    ? `${what ? what + ' · ' : ''}${MODOS[m]} · ${Math.round(lost * 100)}% ${t('perdido', 'lost')}${m === 'blur' ? t(' · fondo derivado, sin expansión IA', ' · derived background, no AI expansion') : ''}`
+    ? `${what ? what + ' · ' : ''}${MODOS[m]} · ${Math.round(lost * 100)}% ${t('perdido', 'lost')}${textoSujeto(f, m) ? ' · ' + textoSujeto(f, m) : ''}${m === 'blur' ? t(' · fondo derivado, sin expansión IA', ' · derived background, no AI expansion') : ''}`
     : t('Elige un vídeo o una imagen para calcular el recorte.', 'Choose a video or an image to calculate cropping.');
 }
 function refreshInfo() {
@@ -662,13 +718,13 @@ const secLabel = v => (Math.round(v * 100) / 100).toLocaleString(EN ? 'en-US' : 
 function ffmpegCmd(f) {
   if(!state.src.ancho) return '';
   if(creando(f)) return crearCmd(f);
-  const base=exportJob(state.src,perfil(f),plan(f)||{},modoEfectivo(f),state.fmt[f.id],state.srcName,f.id);
+  const base=seguido(f,exportJob(state.src,perfil(f),plan(f)||{},modoEfectivo(f),ajustes(f,0),state.srcName,f.id));
   const job=pictureJob(studio?.background(f)?aiJob(base,state.src,perfil(f),state.fmt[f.id],studio.background(f).url):base);
   return 'ffmpeg ' + job.args.map(arg=>JSON.stringify(arg==='output.mp4'?job.filename:arg)).join(' ');
 }
 
 // ── Render en vivo (canvas) ─────────────────────────────────────────────────
-function drawInto(cv, f, override) { if(advertisement?.draw(cv,f))return null; if (creando(f)) return paintCrear(cv, perfil(f), f, null, override); paint(cv, perfil(f), modoEfectivo(f), state.fmt[f.id], override,studio?.background(f)?.el); return null; }
+function drawInto(cv, f, override) { if(advertisement?.draw(cv,f))return null; if (creando(f)) return paintCrear(cv, perfil(f), f, null, override); paint(cv, perfil(f), modoEfectivo(f), ajustes(f), override,studio?.background(f)?.el); return null; }
 // What the preview draws: the media element, or for an SVG a raster at this canvas' needed resolution
 // (cached in √2 steps; the base image is used for the frame or two until it arrives).
 const SVG_PREVIEW = {paso: true, maxLado: 4096, maxPx: 2048 * 2048};
@@ -697,7 +753,7 @@ function paint(cv, output, m, s, override, background) {
 function drawEspecial(el, f) {
   const wall = el.querySelector('canvas.wall'), atlas = el.querySelector('canvas.atlas'); if (!wall || !mediaReady()) return null;
   // Crear: the recipe is painted on the physical wall and the delivery copies its cuts, so both animate.
-  const g = geometry(f.layout); let info = null; if(advertisement?.draw(wall,f)){} else if (creando(f)) info = paintCrear(wall, wallOutput(f), f); else paint(wall, wallOutput(f), modoEfectivo(f), state.fmt[f.id],null,studio?.background(f)?.el);
+  const g = geometry(f.layout); let info = null; if(advertisement?.draw(wall,f)){} else if (creando(f)) info = paintCrear(wall, wallOutput(f), f); else paint(wall, wallOutput(f), modoEfectivo(f), ajustes(f),null,studio?.background(f)?.el);
   const k = wall.width / g.pared.ancho, a = atlas.width / g.entrega.ancho, ctx = atlas.getContext('2d');
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, atlas.width, atlas.height);
@@ -1187,8 +1243,52 @@ function releaseDerived() {
   if (derivedURL && !queue.uses(derivedURL)) URL.revokeObjectURL(derivedURL);
   derivedURL = null;
 }
+function soltarSujeto() { sujeto.ctl?.abort(); Object.assign(sujeto, {clave: '', estado: 'inactivo', muestras: null, progreso: 0, error: '', ctl: null}); sujeto.cache.clear(); pintarSujeto(); }
+const claveSujeto = () => `${srcKind}|${srcKind === 'video' ? (video.currentSrc || video.getAttribute('src')) : (fuente?.url || img.currentSrc || state.srcName)}|${state.src.ancho}x${state.src.alto}`;
+async function analizarSujeto() {
+  if (!sujeto.activo || !state.src.ancho || advertisement?.enabled()) { pintarSujeto(); return; }
+  const clave = claveSujeto(); if (clave === sujeto.clave && sujeto.estado !== 'error') return;
+  sujeto.ctl?.abort(); const ctl = new AbortController();
+  Object.assign(sujeto, {clave, estado: 'cargando', muestras: null, progreso: 0, error: '', ctl}); sujeto.cache.clear(); pintarSujeto();
+  const vivo = () => sujeto.ctl === ctl;
+  const opts = {signal: ctl.signal, onCarga: p => { if (vivo()) { sujeto.estado = 'cargando'; sujeto.progreso = p; pintarSujeto(); } },
+    onProgreso: p => { if (vivo()) { sujeto.estado = 'analizando'; sujeto.progreso = p; pintarSujeto(); } }};
+  try {
+    const D = await import('./encuadre-detector.mjs?v=encuadre-1');
+    const muestras = srcKind === 'video' ? await D.analizarVideo(video.currentSrc || video.src, {...state.src}, opts) : await D.analizarImagen(media(), {...state.src}, opts);
+    if (!vivo()) return;
+    Object.assign(sujeto, {estado: 'listo', muestras, progreso: 1, ctl: null});
+  } catch (e) {
+    if (!vivo()) return;
+    Object.assign(sujeto, {estado: 'error', error: e?.message || String(e), ctl: null});
+  }
+  sujeto.cache.clear(); pintarSujeto(); buildCardSettings(); refreshInfo();
+}
+function pintarSujeto() {
+  const el = $('#encuadre-status'); if (!el) return;
+  const pct = Math.round(sujeto.progreso * 100);
+  if (!sujeto.activo) { el.textContent = t('Encuadre inteligente desactivado: los recortes usan el foco de cada tarjeta.', 'Smart framing off: crops use each card\'s focus.'); return; }
+  if (sujeto.estado === 'cargando') { el.textContent = t(`Preparando el detector de caras y objetos en este navegador (solo la primera vez, ~19 MB)… ${pct}%`, `Preparing the face and object detector in this browser (first time only, ~19 MB)… ${pct}%`); return; }
+  if (sujeto.estado === 'analizando') { el.textContent = t(`Buscando al sujeto plano a plano… ${pct}%`, `Finding the subject shot by shot… ${pct}%`); return; }
+  if (sujeto.estado === 'error') { el.textContent = t(`No se pudo analizar el sujeto (${sujeto.error}); los recortes usan el foco de cada tarjeta.`, `Could not analyse the subject (${sujeto.error}); crops use each card's focus.`); return; }
+  if (sujeto.estado !== 'listo' || !sujeto.muestras) { el.textContent = ''; return; }
+  const M = sujeto.muestras, vistos = M.filter(m => interes(m.cajas, state.src)).length, caras = M.filter(m => m.cajas.some(c => c.clase === 'cara')).length;
+  const n = planos(M).length, esVideo = srcKind === 'video';
+  el.textContent = !vistos ? t('Encuadre inteligente: no se ha encontrado un sujeto claro; los recortes usan el foco de cada tarjeta.', 'Smart framing: no clear subject found; crops use each card\'s focus.')
+    : t(`Encuadre inteligente: sujeto en ${Math.round(vistos / M.length * 100)}% ${esVideo ? `de ${M.length} muestras · ${n} ${n === 1 ? 'plano' : 'planos'}` : 'de la imagen'}${caras ? ` · caras en ${caras}` : ''}. Los recortes lo siguen; al mover el foco de una tarjeta pasa a manual.`,
+        `Smart framing: subject in ${Math.round(vistos / M.length * 100)}% ${esVideo ? `of ${M.length} samples · ${n} ${n === 1 ? 'shot' : 'shots'}` : 'of the image'}${caras ? ` · faces in ${caras}` : ''}. Crops follow it; moving a card's focus makes it manual.`);
+}
+const encuadreOn = $('#encuadre-on');
+if (encuadreOn) {
+  encuadreOn.checked = sujeto.activo;
+  encuadreOn.addEventListener('change', () => {
+    sujeto.activo = encuadreOn.checked; try { localStorage.setItem(ENCUADRE_KEY, sujeto.activo ? 'on' : 'off'); } catch (_) {}
+    if (sujeto.activo) analizarSujeto(); else { sujeto.ctl?.abort(); Object.assign(sujeto, {clave: '', estado: 'inactivo', muestras: null, ctl: null}); sujeto.cache.clear(); pintarSujeto(); }
+    buildCardSettings(); refreshInfo();
+  });
+}
 function setSource(url, name, origin = {id:null,title:name}, kind = 'video', ext = 'png', extra = null) {
-  resetClassic();studio?.clear();twin?.close();
+  resetClassic();studio?.clear();twin?.close();soltarSujeto();
   state.origin = {id:origin.id||null,title:origin.title||name,composition:origin.composition||null};
   releaseStill(); releaseDerived(); stopAnim(); resetCrearMedia();
   if (svgRasters) { svgRasters.clear(); svgRasters = null; }
@@ -1303,7 +1403,7 @@ function animReady(via) {
   const text = `${state.srcName} · ${g.ancho}×${g.alto} · ${t('GIF animado','animated GIF')} · ${g.fotogramas} ${t('fotogramas','frames')} · ${secLabel(animSeconds)} s`;
   $('#src-info').textContent = text; $('#src-info-2').textContent = text; $('#src-msg').textContent = '';
   $('#src-preview').hidden = false; $('#btn-adaptar').disabled = false; $('.step[data-go="2"]').disabled = false;
-  publicarFuente('listo'); refreshOriginal(); refreshInfo(); drawDirty = true;
+  publicarFuente('listo'); refreshOriginal(); refreshInfo(); drawDirty = true; analizarSujeto();
 }
 // HEIC fuera de Safari: libheif-js (WASM) bajo demanda, decodifica a PNG y la imagen sigue como una más.
 async function heicWasm() {
@@ -1349,7 +1449,7 @@ img.addEventListener('load', () => {
   $('#src-info').textContent = `${state.srcName} · ${W}×${H} · ${kind}`;
   $('#src-info-2').textContent = `${state.srcName} · ${W}×${H} · ${kind}`; $('#src-msg').textContent = '';
   $('#src-preview').hidden = false; $('#btn-adaptar').disabled = false; $('.step[data-go="2"]').disabled = false;
-  drawDirty = true; refreshOriginal(); refreshInfo();
+  drawDirty = true; refreshOriginal(); refreshInfo(); analizarSujeto();
 });
 img.addEventListener('error', () => {
   if (!isImage() || !img.getAttribute('src')) return;
@@ -1384,7 +1484,7 @@ video.addEventListener('loadedmetadata', () => {
   $('#src-info').textContent = `${state.srcName} · ${video.videoWidth}×${video.videoHeight} · ${video.duration.toFixed(1)} s`;
   $('#src-info-2').textContent = state.srcName; $('#src-msg').textContent = '';
   $('#src-preview').hidden = false; $('#btn-adaptar').disabled = false; $('.step[data-go="2"]').disabled = false;
-  refreshOriginal(); refreshInfo();
+  refreshOriginal(); refreshInfo(); analizarSujeto();
 });
 $('#src-select').onchange = (e) => {
   const o = e.target.selectedOptions[0]; if (!o.value) { emptySource(); return; }
@@ -1393,7 +1493,7 @@ $('#src-select').onchange = (e) => {
     clase: o.dataset.type === 'video' ? 'video' : undefined, mime: item?.mime, ext: window.PixeriaStockFuentes?.extension(item) || item?.ext});
 };
 // Sin vídeo por defecto (ninguna marca): estado vacío hasta que el usuario elige uno.
-function emptySource() { resetClassic();cargaTurno++; releaseStill(); releaseDerived(); stopAnim(); resetCrearMedia(); if (svgRasters) { svgRasters.clear(); svgRasters = null; } svgSrc = null; fuente = null; publicarFuente('inicio'); srcKind = 'video'; img.removeAttribute('src'); syncKind(); video.removeAttribute('src'); video.load(); state.srcName = ''; state.src = {ancho:0,alto:0,fps:25,bitrateKbps:0}; $('#src-info').textContent = ''; $('#src-msg').textContent = ''; $('#src-preview').hidden = true; $('#btn-adaptar').disabled = true; $('.step[data-go="2"]').disabled = true; goStep(1); refreshInfo(); drawDirty = true; document.querySelectorAll('.fmt canvas').forEach((c) => c.getContext('2d').clearRect(0, 0, c.width, c.height)); }
+function emptySource() { resetClassic();soltarSujeto();cargaTurno++; releaseStill(); releaseDerived(); stopAnim(); resetCrearMedia(); if (svgRasters) { svgRasters.clear(); svgRasters = null; } svgSrc = null; fuente = null; publicarFuente('inicio'); srcKind = 'video'; img.removeAttribute('src'); syncKind(); video.removeAttribute('src'); video.load(); state.srcName = ''; state.src = {ancho:0,alto:0,fps:25,bitrateKbps:0}; $('#src-info').textContent = ''; $('#src-msg').textContent = ''; $('#src-preview').hidden = true; $('#btn-adaptar').disabled = true; $('.step[data-go="2"]').disabled = true; goStep(1); refreshInfo(); drawDirty = true; document.querySelectorAll('.fmt canvas').forEach((c) => c.getContext('2d').clearRect(0, 0, c.width, c.height)); }
 $('#src-file').onchange = (e) => {
   const f = e.target.files[0]; if (!f) return;
   if (f.size>MAX_SOURCE_BYTES) {$('#src-msg').textContent=t('El límite local es 100 MB. Elige un archivo más pequeño.','The local limit is 100 MB. Choose a smaller file.');e.target.value='';return;}
