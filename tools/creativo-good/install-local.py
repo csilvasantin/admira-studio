@@ -6,7 +6,7 @@ Models and Python dependencies must already be installed from official sources.
 import sys,os,plistlib,shutil,subprocess,json
 from pathlib import Path
 root=Path(sys.argv[1]).resolve();app=root/'app';app.mkdir(exist_ok=True)
-for name in ['server.py','workflow.py']:shutil.copy2(Path(__file__).parent/name,app/name)
+for name in ['server.py','workflow.py','completo.py']:shutil.copy2(Path(__file__).parent/name,app/name)
 python=root/'venv/bin/python';comfy=root/'ComfyUI/main.py'
 if not python.exists() or not comfy.exists():raise SystemExit('GOOD runtime not installed')
 base=Path.home()/'Library/LaunchAgents';base.mkdir(exist_ok=True)

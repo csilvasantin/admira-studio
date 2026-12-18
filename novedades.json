@@ -367,5 +367,10 @@
   "v.27.10.2026.r3.17:10": [
     "AdmiraStudioImporter: nuevo historial de novedades por versión en la ayuda, con las diferencias entre 1.0.1 y 1.0.2 y su estado de publicación.",
     "La 1.0.2 continúa aprobada con publicación diferida; las novedades web no cambian el paquete ni la extensión instalada."
+  ],
+  "v.18.12.2026.r1.22:20": [
+    "Adaptador: en vídeo el recorte sigue al sujeto plano a plano; caras y objetos se detectan en tu navegador, sin coste.",
+    "Creativo en cada tarjeta: la IA añade lo que falta alrededor del original, que queda intacto. GOOD (≈ 0,04 $) o BEST a 2K (≈ 0,14 $).",
+    "En vídeo, GOOD vídeo inventa los márgenes con movimiento durante todo el vídeo en el Mac Studio, sin coste."
   ]
 }

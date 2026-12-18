@@ -1,20 +1,22 @@
 {
-  "version": "v.03.12.2026.r1.08:42",
-  "deployedAt": "2026-12-03T07:42:58Z",
-  "author": "SubNeo",
-  "agent": "SubNeo",
-  "deployer": "SubNeo",
+  "version": "v.18.12.2026.r1.22:20",
+  "deployedAt": "2026-12-18T21:20:56Z",
+  "author": "DeepAgent Neo",
+  "agent": "DeepAgent Neo",
+  "deployer": "DeepAgent Neo",
   "machine": "MacStudio",
-  "signature": "SubNeo · MacStudio",
-  "git": "0c4e7dbf716c94637a7bd78c378f53c0679b156e",
-  "gitFull": "0c4e7dbf716c94637a7bd78c378f53c0679b156e",
-  "gitShort": "0c4e7db",
+  "signature": "DeepAgent Neo · MacStudio",
+  "git": "3a46ef9319535c4a89fc6f32c6eea2d9a725e05b",
+  "gitFull": "3a46ef9319535c4a89fc6f32c6eea2d9a725e05b",
+  "gitShort": "3a46ef9",
   "dirty": false,
   "novedades": [
-    "Etiquetas: #admirita ya no se traduce (salía «admired») y se borraron de la tabla las traducciones viejas de admira…, corsair, streamdeck e iphone (encargo #8098)."
+    "Adaptador: en vídeo el recorte sigue al sujeto plano a plano; caras y objetos se detectan en tu navegador, sin coste.",
+    "Creativo en cada tarjeta: la IA añade lo que falta alrededor del original, que queda intacto. GOOD (≈ 0,04 $) o BEST a 2K (≈ 0,14 $).",
+    "En vídeo, GOOD vídeo inventa los márgenes con movimiento durante todo el vídeo en el Mac Studio, sin coste."
   ],
   "rollback": {
-    "git": "9b6200b12ad9b3ce9769ab1a59e9b202d4f79b7f"
+    "git": "0ce10263b69a2564f45388118526914af34c9d2f"
   },
   "sourcePatches": [
     ".source-patches/altadis-18-formato-url.json",

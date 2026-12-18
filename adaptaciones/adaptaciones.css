@@ -500,3 +500,22 @@ body.image-source[data-paso="1"] #cuad-avanzado-live .profile-label{display:none
 
 .adapter-project-picker{max-width:32rem;margin:0 0 16px}
 .adapter-project-picker .project-label{margin-top:8px}
+
+/* Encuadre inteligente y Creativo (18-dic-2026) */
+.card-settings .sigue, .adv-live .encuadre-on { display: flex; gap: .5em; align-items: center; grid-column: 1 / -1; }
+#encuadre-status { margin: .25em 0 0; font-size: .85em; }
+.creativo { display: grid; gap: .5em; margin: .5em 0 .75em; padding: .6em; border: 1px dashed currentColor; border-radius: 6px; }
+.creativo-modo { display: flex; flex-wrap: wrap; gap: .5em; }
+.creativo-op { display: grid; gap: .4em; }
+.creativo-op[hidden] { display: none; }
+.creativo-nivel { display: flex; gap: .5em; align-items: center; }
+.creativo-ambiente { display: grid; gap: .25em; }
+.creativo-ambiente input { width: 100%; }
+.creativo-acciones { display: flex; flex-wrap: wrap; gap: .5em; }
+.creativo-acciones [hidden] { display: none; }
+.creativo-btn{font:inherit;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;background:transparent;color:var(--mu);border:0;border-left:1px solid var(--ln);border-radius:0;cursor:pointer;min-height:28px}
+.creativo-btn:hover{background:var(--hover);color:var(--tx)}
+.creativo-btn[aria-pressed="true"]{background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac);font-weight:700}
+.creativo-btn[hidden]{display:none}
+.creativo-card { display: flex; flex-wrap: wrap; gap: .4em; align-items: center; margin-top: .4em; font-size: 12px; }
+.creativo-card[hidden] { display: none; }
