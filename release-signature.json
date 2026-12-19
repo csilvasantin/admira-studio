@@ -1,17 +1,12 @@
 {
-  "version": "v.18.12.2026.r1.22:20",
+  "version": "v.19.12.2026.r1.16:07",
   "author": "DeepAgent Neo",
   "agent": "DeepAgent Neo",
   "deployer": "DeepAgent Neo",
   "machine": "MacStudio",
   "signature": "DeepAgent Neo · MacStudio",
-  "git": "3a46ef9319535c4a89fc6f32c6eea2d9a725e05b",
-  "gitShort": "3a46ef9",
-  "gitFull": "3a46ef9319535c4a89fc6f32c6eea2d9a725e05b",
-  "dirty": false,
-  "novedades": [
-    "Adaptador: en vídeo el recorte sigue al sujeto plano a plano; caras y objetos se detectan en tu navegador, sin coste.",
-    "Creativo en cada tarjeta: la IA añade lo que falta alrededor del original, que queda intacto. GOOD (≈ 0,04 $) o BEST a 2K (≈ 0,14 $).",
-    "En vídeo, GOOD vídeo inventa los márgenes con movimiento durante todo el vídeo en el Mac Studio, sin coste."
-  ]
+  "git": "c83cdbe71e73136b0a634f6ecf1d09f6713280b7",
+  "gitShort": "c83cdbe",
+  "gitFull": "c83cdbe71e73136b0a634f6ecf1d09f6713280b7",
+  "dirty": false
 }
