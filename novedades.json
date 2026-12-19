@@ -386,5 +386,9 @@
   ],
   "v.19.12.2026.r3.21:47": [
     "Las páginas arrancan antes: sus estilos ya no dependen de otro dominio, que a veces no respondía."
+  ],
+  "v.19.12.2026.r4.22:45": [
+    "El Calendario de emisión abre al momento, aunque clearchannel.tv no responda.",
+    "Las páginas arrancan antes: sus estilos ya no dependen de otro dominio."
   ]
 }
