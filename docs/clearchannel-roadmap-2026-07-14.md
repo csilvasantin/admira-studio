@@ -126,7 +126,7 @@ Despliegue a la red, panel de control por central/tienda, límites de coste, tra
 
 ## 7. Riesgos y plan B para la demo en vivo
 
-- **Sin conexión a `carlossilva.info`** (design tokens externos): la página degrada con el `styles.css` local — estructura y colores base se mantienen. Plan B: servir con red o aceptar la nav sin los tokens externos.
+- **Design tokens:** desde el 19-dic-2026 se sirven desde el propio dominio (`assets/admira-design/`), así que la demo ya no depende de `carlossilva.info`.
 - **Autoplay de audio bloqueado por el navegador:** todos los reproductores requieren un click manual (no hay autoplay). El botón "Emitir" hace `play()` tras interacción del usuario; si el navegador lo bloquea, el texto indica pulsar play manualmente.
 - **Confusión demo vs real:** cada bloque lleva una etiqueta explícita de estado (placeholder / real). No se presenta nada simulado como si fuera producción.
 
