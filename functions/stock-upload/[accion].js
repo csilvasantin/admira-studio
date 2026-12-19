@@ -24,7 +24,7 @@
  * Desde el 9-oct-2026 también suben por aquí la caja 2 del Adaptador (importar.js) y el Stock de
  * admira.studio (app.js), así que funciona igual en admira.studio, en admira.studio y en los previews.
  */
-import {MOTORES, STAGED_KEY, tipoMimeOk, stockBase, cabeceras, error, respuesta, conLongitud} from '../_stock-proxy.js';
+import {MOTORES, STAGED_KEY, tipoMimeOk, stockBase, cabeceras, credencial, error, respuesta, conLongitud} from '../_stock-proxy.js';
 import {MAX_LOCAL_BYTES} from '../../assets/stock-local-files.mjs';
 
 // Tope de la ruta = el del Worker (STOCK_STAGED_MAX, 2 GB): el Stock de admira.studio ya subía episodios
@@ -59,7 +59,8 @@ async function start(request, env) {
   if (!Number.isSafeInteger(size) || size <= 0) return error(400, 'bad-size');
   const max=body.motor==='local'?MAX_LOCAL_BYTES:MAX_SIZE;
   if (size > max) return error(413, 'too-big', {max});
-  return reenviarJSON(env, '/stock/upload/init', {mime: body.mime, size});
+  // El Stock identifica a quien empieza la subida; los demás pasos van con el uploadId que entrega aquí.
+  return reenviarJSON(env, '/stock/upload/init', {mime: body.mime, size}, await credencial(request, env));
 }
 
 async function parte(request, env) {
@@ -120,10 +121,10 @@ async function leerJSON(request) {
   }
 }
 
-async function reenviarJSON(env, path, body) {
+async function reenviarJSON(env, path, body, quien = {}) {
   let r;
   try {
-    r = await fetch(stockBase(env) + path, {method: 'POST', headers: cabeceras({'Content-Type': 'application/json'}), body: JSON.stringify(body)});
+    r = await fetch(stockBase(env) + path, {method: 'POST', headers: cabeceras({'Content-Type': 'application/json', ...quien}), body: JSON.stringify(body)});
   } catch (e) {
     return error(502, 'stock-unreachable');
   }

@@ -156,8 +156,8 @@
       if(!url){ setStatus('Pega la URL de la canción.','err'); return; }
       if(!store){ setStatus('Indica la tienda destino.','err'); return; }
       setStatus('Publicando en Stock y enviando al Xpacio…','wait'); this.disabled=true; var btn=this;
-      fetch(API+'/hilomusical/push',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({store:store, sourceUrl:url, title:title, motor:'pixeria'})})
+      import('/assets/stock-credencial.mjs').then(function(m){ return m.stockFetch(API+'/hilomusical/push',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({store:store, sourceUrl:url, title:title, motor:'pixeria'})}); })
       .then(function(r){ return r.json().then(function(d){ if(!r.ok) throw new Error(d.detail||d.error||('HTTP '+r.status)); return d; }); })
       .then(function(d){ setStatus('✓ En el Stock (id '+d.id+') y en el hilo de «'+d.store+'». Sonará en segundos.','ok'); loadPlaylist(); })
       .catch(function(e){ setStatus('✖ Error ('+e.message+').','err'); })

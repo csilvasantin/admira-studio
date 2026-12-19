@@ -2,6 +2,7 @@ import {API,furnitureData,loadFurniture,dimensions,replacementURL,textures} from
 import {mountXpace} from '../xpaces/viewer.mjs';
 import {GLTFExporter} from '../xpaces/engine/vendor/GLTFExporter.mjs';
 import * as T from '../xpaces/engine/premium-three.mjs';
+import {stockFetch} from '../stock-credencial.mjs';
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function styles(){for(const path of ['../xpaces/viewer.css','./editor.css']){const href=new URL(path,import.meta.url).href;if(!document.querySelector(`link[href="${href}"]`)){const link=document.createElement('link');link.rel='stylesheet';link.href=href;document.head.append(link);}}}
 let active;
@@ -34,7 +35,7 @@ export async function openFurniture(item){
   const bytes=await new GLTFExporter().parseAsync(clone,{binary:true,onlyVisible:true});if(controller.signal.aborted)return;
   model.viewer.render(performance.now());const thumbnail=document.createElement('canvas');thumbnail.width=384;thumbnail.height=256;thumbnail.getContext('2d').drawImage(model.canvas,0,0,384,256);const poster=thumbnail.toDataURL('image/jpeg',.82);
   let binary='';for(const part of new Uint8Array(bytes))binary+=String.fromCharCode(part);
-  const response=await fetch(API+'/stock/publish',{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify({type:'furni',mime:'model/gltf-binary',motor:'Admira Studio Better · TrinityMacMini',title,base64:btoa(binary),poster,tags:['3d','mueble',data.slug,'variante'],quality:'better',externalRef:'furniture:'+data.xpace+':'+data.inventoryIds[0],prompt:JSON.stringify(variant),comment:'Variante de '+item.id+'. Original conservado. Inventario: '+data.inventoryIds.join(', ')})});const saved=await response.json();if(!response.ok||!saved.id||saved.ok===false)throw Error(saved.error||'Stock no confirmó el guardado');
+  const response=await stockFetch(API+'/stock/publish',{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify({type:'furni',mime:'model/gltf-binary',motor:'Admira Studio Better · TrinityMacMini',title,base64:btoa(binary),poster,tags:['3d','mueble',data.slug,'variante'],quality:'better',externalRef:'furniture:'+data.xpace+':'+data.inventoryIds[0],prompt:JSON.stringify(variant),comment:'Variante de '+item.id+'. Original conservado. Inventario: '+data.inventoryIds.join(', ')})});const saved=await response.json();if(!response.ok||!saved.id||saved.ok===false)throw Error(saved.error||'Stock no confirmó el guardado');
   const link=document.createElement('a');link.href=replacementURL(data.xpace,form.elements.target.value,saved.id);link.textContent='Ver variante en el Xpace · '+form.elements.target.value;result.append(link);message.textContent='Variante guardada en Stock. Disponible en el inventario del Xpace.';dialog.dataset.saved=saved.id;window.dispatchEvent(new CustomEvent('furniture-saved'));
  }catch(e){if(!controller.signal.aborted)message.textContent='No se ha completado el guardado: '+e.message;}finally{saving=false;submit.disabled=pendingTextures>0;}});
  return dialog;

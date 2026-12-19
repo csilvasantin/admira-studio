@@ -26,10 +26,10 @@
  *       'pieza-de-otro-cliente'  es de otro cliente, o de varios
  *   sugerido          id del cliente que se deduce, o null si no se deduce ninguno o hay varios
  *   generica          true si no se deduce ningún cliente ni grupo: se trata como de Admira
- *   origenVerificado  siempre false. El índice no guarda quién subió cada pieza, y el motor, el título, el
- *                     comentario y las etiquetas los escribe quien la sube, que puede no tener ni cuenta. Será
- *                     true cuando el Stock exija sesión para publicar y lo anote. Mientras tanto, quien publica
- *                     tiene que mirar la pieza y el texto; la barrera es el permiso de _redes-permisos.js.
+ *   origenVerificado  de momento, siempre false. Cada pieza nueva del Stock lleva `subidoPor: {tipo, sitio}` si consta
+ *                     quién la subió, y null si no (pixer-worker/docs/stock-identidad.md). Cuando se dé por cerrada
+ *                     la revisión de docs/exportador-redes.md, este campo podrá salir de ahí. Mientras tanto, quien
+ *                     publica mira la pieza y el texto; la barrera es el permiso de _redes-permisos.js.
  *
  * El guion bajo inicial hace que Pages no publique este fichero como ruta.
  */

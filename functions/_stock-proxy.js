@@ -2,6 +2,8 @@
  * /stock-publish (stock-publish.js) y la subida por partes /stock-upload/* (stock-upload/[accion].js).
  * El guion bajo inicial hace que Pages no lo publique como ruta (igual que _auth.js).
  */
+import {sessionInfo, createApiToken} from './_auth.js';
+
 export const STOCK_API = 'https://api.admira.store';
 // Quién publica por aquí: exportaciones del Adaptador, importaciones por URL (su caja 2 y la del
 // Stock de admira.studio: yt-dlp o mp4 directo) y ficheros locales del Stock de admira.studio (9-oct-2026).
@@ -35,6 +37,13 @@ export function cabeceras(extra = {}) {
     Referer: 'https://www.admira.studio/adaptaciones/',
     ...extra,
   };
+}
+
+// Con qué se identifica ante el Stock quien sube: el token de su sesión. Sin sesión no se manda nada y decide el
+// Stock. Es la misma firma que da /auth/api-token al navegador; ver docs/stock-identidad.md.
+export async function credencial(request, env) {
+  const session = await sessionInfo(request, env);
+  return session ? {Authorization: 'Bearer ' + (await createApiToken(env, session.email)).token} : {};
 }
 
 export function error(status, message, extra = null) {

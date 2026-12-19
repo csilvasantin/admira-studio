@@ -153,6 +153,9 @@ responden en `https://admira.studio`.
 **No pongas en `REDES_PILOTO` a ningún cliente de fuera de Admira hasta que Carlos dé por cerrada la revisión de acceso al
 Stock.** Los detalles no van aquí, porque este fichero es público. Mientras tanto, el piloto es solo con cuentas de Admira.
 
+Las piezas nuevas del Stock ya guardan quién las subió (`subidoPor`; ver [docs/stock-identidad.md](stock-identidad.md)).
+Al cerrar esa revisión, `origenVerificado` en `functions/_pieza-cliente.js` podrá usarlo.
+
 La ventana no da por buena la ficha de una pieza: avisa de que hay que comprobarla y no copia su descripción sin que se
 le pida.
 
