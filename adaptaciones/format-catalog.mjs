@@ -54,8 +54,7 @@ export function matchingFormats(formats,{query='',orientation='all',category,pro
  const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[×:]/g,'x').replace(/\s+/g,'');
  const q=norm(query);
  return formats.filter(f=>{
-  if(profile==='proyecto'){ if(!isProjectFormat(f)) return false; }
-  else if(formatFamily(f)!==profile) return false;
+  if(!inFamily(f,profile)) return false;
   if(category&&f.category!==category) return false;
   const [w,h]=f.custom||({'9:16':[1080,1920],'16:9':[1920,1080],'1:1':[1080,1080],'4:5':[1080,1350]}[f.id]||[0,0]);
   if(orientation!=='all'&&(orientation==='portrait'?h<=w:orientation==='landscape'?w<=h:w!==h)) return false;
@@ -77,13 +76,15 @@ export function restoreCustomFormats(raw,en=false) {
 // The size library is the 42 presets (social 8, digital 6, display 23, print 5).
 // Project formats and sizes the user typed are other families.
 export const LIBRARY_SIZE_COUNT = 42;
-export const isLibrarySize = f => !f.proyecto && !f.especial && !f.user;
+export const isLibrarySize = f => !f.proyecto && !f.especial && !f.user && !f.xpaceos;
 export function applyCampaign(formats, campaignId, campaigns = CAMPAIGNS) {
  const campaign = campaigns.find(c => c.id === campaignId);
  if (!campaign) return 0;
  let n = 0;
  const profile = campaign.profile || 'standard';
  for (const f of formats) {
+  // Una campaña marca exactamente su lote: los formatos por defecto que no son de su familia se apagan.
+  if (f.xpaceos || (f.base && profile !== 'standard' && !isProjectFormat(f))) { f.on = false; continue; }
   // Biblioteca: solo presets de redes/digital/display/impresión.
   // Campañas de proyecto (ficha): activan la familia «proyecto» y sus formatos.
   if (profile === 'standard') {
@@ -130,11 +131,13 @@ export const PROJECT_GROUPS = [
  {id:'myblu',es:'MyBlu',en:'MyBlu',matches:f=>!f.especial&&!!f.myblu},
  {id:'especiales',es:'Especiales · videowalls',en:'Specials · video walls',matches:f=>!!f.especial},
 ];
-export const inFamily = (f, profile = 'standard') => profile === 'proyecto' ? isProjectFormat(f) : formatFamily(f) === profile;
+// `base` (vertical, horizontal y Custom, siempre por defecto en el Adaptador) sale en cualquier familia, en su grupo.
+export const inFamily = (f, profile = 'standard') => !!f.base || (profile === 'proyecto' ? isProjectFormat(f) : formatFamily(f) === profile);
+export const BASE_GROUP = {id:'base',es:'Siempre · vertical, horizontal y Custom',en:'Always · portrait, landscape and Custom',matches:f=>!!f.base};
 export function sizeGroups(formats, profile = 'standard') {
  const family = formats.filter(f => inFamily(f, profile));
  const defs = profile === 'standard' ? CATEGORIES.map(c => ({...c, matches: f => f.category === c.id})) : PROJECT_GROUPS;
- return defs.map(({matches, ...d}) => ({...d, members: family.filter(matches)})).filter(g => g.members.length);
+ return [BASE_GROUP, ...defs].map(({matches, ...d}) => ({...d, members: family.filter(f => matches(f) && (d.id === 'base' || !f.base))})).filter(g => g.members.length);
 }
 // Tri-estado: 'true' (todos), 'false' (ninguno) o 'mixed' (algunos), como aria-checked.
 export function selectionState(members) {

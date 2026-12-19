@@ -22,7 +22,7 @@ function servir() {
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://local');
     if (url.pathname === '/auth-gate.js') { res.writeHead(200, {'content-type': 'text/javascript'}); return res.end(''); }
-    if (url.pathname === '/auth/session') { res.writeHead(200, {'content-type': 'application/json'}); return res.end('{"ok":true,"clientes":[]}'); }
+    if (url.pathname === '/auth/session') { res.writeHead(200, {'content-type': 'application/json'}); return res.end('{"ok":true,"clientes":null}'); }
     let file = path.join(ROOT, decodeURIComponent(url.pathname));
     if (!file.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
     try { if (fs.statSync(file).isDirectory()) file = path.join(file, 'index.html'); } catch (_) {}
@@ -35,7 +35,7 @@ function servir() {
 
 test('?formato= es una vista temporal: no pisa lo guardado, se suelta y no actúa fuera del Adaptador', {skip: !chromium && 'Playwright no disponible (PLAYWRIGHT_MODULE)', timeout: 180000}, async () => {
   const server = await servir(), base = `http://127.0.0.1:${server.address().port}`;
-  const browser = await chromium.launch({headless: true});
+  const browser = await chromium.launch({headless: true, channel: process.env.PLAYWRIGHT_CHANNEL || undefined});
   try {
     const context = await browser.newContext({viewport: {width: 1400, height: 1000}});
     await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => route.abort());
