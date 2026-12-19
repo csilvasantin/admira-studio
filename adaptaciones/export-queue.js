@@ -3,6 +3,40 @@
 // own copy of the job and the source URL: changing video, sizes or step never touches it.
 const ACTIVE=new Set(['queued','running']);
 const size=bytes=>bytes<1048576?`${Math.ceil(bytes/1024)} KB`:`${(bytes/1048576).toFixed(1)} MB`;
+// ── Exportador a redes ─────────────────────────────────────────────────────
+// Cada pieza guardada en el Stock lleva un enlace a la ventana /publicar/, siempre en pestaña propia: Google y
+// LinkedIn no se dejan enmarcar. Va al dominio sin www, el único que tiene la sesión y admite conectar cuentas.
+export const publicarHref=(id,lang)=>`https://admira.studio/publicar/?pieza=${encodeURIComponent(id)}&lang=${lang==='en'?'en':'es'}`;
+// Lo traído de otra red y lo adaptado a partir de ello no se publica. Quien decide es el servidor; aquí se aplica
+// la misma idea solo para no ofrecer un enlace que va a acabar en un «no se puede».
+const MOTOR_IMPORTADO=/yt-dlp|telegram import|pixeria import|^import$/i;
+// Dirección de otra web. Los dominios de la casa son los de CASA, en functions/_pieza-cliente.js.
+export function webAjena(direccion) {
+  try {const u=new URL(direccion);return /^https?:$/.test(u.protocol)&&!/(^|\.)(admira\.(studio|store|tv|app|biz|live)|admiranext\.com)$/i.test(u.hostname);} catch(_) {return false;}
+}
+// De qué dirección salió la fuente del Adaptador: la importada en la caja 2 (`ultima`, de importar.js, que llega como
+// un archivo más) o la que se pegó como enlace directo. null si es un archivo del equipo o una pieza del Stock.
+// El archivo pasa por un <input type=file>, y no todos los navegadores devuelven el mismo objeto: se compara también por datos.
+const mismoArchivo=(a,b)=>!!a&&!!b&&(a===b||(a.name===b.name&&a.size===b.size&&a.lastModified===b.lastModified));
+export function urlDeOrigen(fuente,ultima) {
+  const url=fuente?.file?(mismoArchivo(fuente.file,ultima?.file)?ultima.url:null):fuente?.origen==='url'?fuente.url:null;
+  try {
+    const u=new URL(url);if(!/^https?:$/.test(u.protocol)) return null;
+    // El prompt del Stock es público: sin usuario, clave ni consulta, donde van las firmas de los enlaces privados.
+    // De YouTube se conserva el id del vídeo, que es lo único que dice cuál es.
+    const v=/(^|\.)youtube\.com$/i.test(u.hostname)&&u.searchParams.get('v');
+    return u.origin+u.pathname+(v?`?v=${encodeURIComponent(v)}`:'');
+  } catch(_) {return null;}
+}
+export const antecesorDe=pieza=>pieza?.externalRef||/^adaptación · origen (\S+)/i.exec(pieza?.prompt||'')?.[1]||null;
+export function linajeImportado(pieza,porId=()=>null) {
+  const vistos=new Set();
+  for(let p=pieza;p&&!vistos.has(p.id)&&vistos.size<10;p=porId(antecesorDe(p))) {
+    if(MOTOR_IMPORTADO.test(p.motor||'')||webAjena(antecesorDe(p))) return true;
+    vistos.add(p.id);
+  }
+  return false;
+}
 export function createExportQueue({engine,t,onComplete=()=>{},onRelease=()=>{},onChange=()=>{},onCreate=()=>{}}) {
   const items=[];let seq=0,running=null,collapsed=false;
   const reasons={
@@ -42,6 +76,15 @@ export function createExportQueue({engine,t,onComplete=()=>{},onRelease=()=>{},o
     if(ACTIVE.has(item.state)) {
       const x=document.createElement('button');x.type='button';x.className='eq-cancel';x.textContent='×';x.setAttribute('aria-label',`${t('Cancelar','Cancel')} ${item.label}`);
       x.onclick=()=>cancel(item);side.append(x);
+    }
+    // item.stock.items: piezas de esta línea ya guardadas en el Stock, con su id real ({id, num}).
+    const guardadas=item.stock?.items||[];
+    if(guardadas.length&&item.importado) {
+      const n=document.createElement('small');n.className='eq-note eq-importado';
+      n.textContent=t('Origen importado: no se puede publicar en redes','Imported source: it cannot be published to social media');name.append(n);
+    } else for(const pieza of guardadas) {
+      const a=document.createElement('a');a.href=publicarHref(pieza.id,t('es','en'));a.target='_blank';a.rel='noopener';a.className='eq-dl eq-publicar';
+      a.textContent=`${t('Publicar','Publish')}${pieza.num?` #${pieza.num}`:''}`;a.title=t('Publicar en redes (YouTube o LinkedIn)','Publish to social media (YouTube or LinkedIn)');side.append(a);
     }
     if(item.note) {const n=document.createElement('small');n.className='eq-note';n.textContent=item.note;name.append(n);}
     li.append(name,side);return li;

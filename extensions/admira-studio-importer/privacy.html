@@ -12,7 +12,7 @@
 </head>
 <body>
   <main>
-    <header><div class="eyebrow">Admira Studio · Chrome Extension</div><h1>Privacidad de AdmiraStudioImporter</h1><p class="updated">Actualizada para la versión 1.0.4</p></header>
+    <header><div class="eyebrow">Admira Studio · Chrome Extension</div><h1>Privacidad de AdmiraStudioImporter</h1><p class="updated">Actualizada para la versión 1.0.19</p></header>
     <p>La extensión <strong>AdmiraStudioImporter</strong> permite pegar un enlace público de imagen, vídeo o audio, o buscar un vídeo de YouTube y preparar su importación al Stock de Admira Studio.</p>
     <p>El buscador integrado y la comprobación de sesión para elegir proyecto se incorporan en la versión 1.0.4. En las versiones anteriores, la extensión prepara la importación a partir de un vídeo abierto en YouTube y la comprobación del acceso se realiza en Admira Studio.</p>
 
@@ -35,6 +35,9 @@
     <h2>Subtítulos opcionales para cápsulas</h2>
     <p>Si eliges subtítulos en castellano o inglés, Admira Studio extrae el audio del vídeo importado y lo envía a Cloudflare Workers AI para transcribirlo y traducirlo. El vídeo con subtítulos visibles se genera en tu navegador y se guarda como una nueva versión en Stock, conservando el original. Si eliges formato vertical, horizontal o ambos, el navegador prepara las copias con la imagen completa y el audio original; este ajuste de formato no envía el vídeo a un servicio de IA. Ambas opciones se aplican solo al vídeo seleccionado y no se guardan como preferencias. La extensión no envía directamente audio a servicios de IA ni contiene claves. Mantén Stock abierto durante el proceso y revisa los subtítulos automáticos.</p>
 
+    <h2>Exportar a redes</h2>
+    <p>Desde la versión 1.0.19, el panel tiene el botón <strong>Exportar a redes</strong>. Abre <code>admira.studio/publicar</code> en una pestaña nueva y solo le indica el idioma del panel. La extensión no conecta cuentas de YouTube ni de LinkedIn, no recibe sus permisos y no ve lo que publicas: todo eso ocurre en la web de Admira Studio. Qué datos guarda la web y cómo retirar el permiso está en la <a href="https://admira.studio/privacidad.html#redes">política de privacidad de Admira Studio</a>.</p>
+
     <h2>Lo que no hacemos</h2>
     <ul>
       <li>No vendemos datos ni los usamos para publicidad, perfiles comerciales o decisiones crediticias.</li>
@@ -53,7 +56,7 @@
     <p class="note">El uso de la información recibida de las API de Google cumple la Política de Datos de Usuario de Chrome Web Store, incluidos sus requisitos de Uso Limitado. / The use of information received from Google APIs adheres to the Chrome Web Store User Data Policy, including the Limited Use requirements.</p>
 
     <h2>English summary</h2>
-    <p>AdmiraStudioImporter sends selected public media links to Studio and title searches to YouTube, reads public video metadata and checks the existing Admira Studio session to list available projects. The selected video and import options are sent to Admira Studio when the user requests an import. Chrome stores import preferences. The extension contains no analytics, ads or remotely loaded code. Contact: <a href="mailto:hola@admiranext.com">hola@admiranext.com</a>.</p>
+    <p>AdmiraStudioImporter sends selected public media links to Studio and title searches to YouTube, reads public video metadata and checks the existing Admira Studio session to list available projects. The selected video and import options are sent to Admira Studio when the user requests an import. Chrome stores import preferences. The “Export to social media” button (version 1.0.19) only opens admira.studio/publicar in a new tab: the extension does not connect social accounts, receive their permissions or see what you publish. See the <a href="https://admira.studio/en/privacy.html#social">Admira Studio privacy policy</a>. The extension contains no analytics, ads or remotely loaded code. Contact: <a href="mailto:hola@admiranext.com">hola@admiranext.com</a>.</p>
     <footer>AdmiraStudioImporter · Admira Studio · <a href="/extensions/admira-studio-importer/support">Soporte</a></footer>
   </main>
 </body>

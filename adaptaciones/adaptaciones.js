@@ -20,7 +20,7 @@ let studio = null, twin = null, advertisement = null;
 import { perfilDeSalida, planificar } from '/assets/signage-perfiles.js';
 import { STORAGE_KEY, defaults, restore, snapshot, rect, cropWindow, exportBudget, exportJob, STILL, stillSeconds, stillJob, animJob, animPreviewJob } from './adapter-core.mjs?v=adapter-detail-1';
 import { createEngine, MAX_SOURCE_BYTES } from './adapter-export.js?v=installation-20261009';
-import { createExportQueue } from './export-queue.js';
+import { createExportQueue, linajeImportado, antecesorDe, urlDeOrigen, webAjena } from './export-queue.js?v=redes-2';
 import { publishAdaptation, shortFormat, adaptationTitle, MAX_STOCK_BYTES } from './stock-publish.mjs';
 import { createCatalog, CATEGORIES, CAMPAIGNS, matchingFormats, customFormat, restoreCustomFormats, formatFamily, isProjectFormat, isLibrarySize, applyCampaign, setGroupSelected, groupSelection, selectAllSizes } from './format-catalog.mjs';
 import { GENERAL, YOKUP_URL, PROJECT_KEY, projectStorageKey, formatRef, resolveRef, projectLibrary, projectCampaigns, parseYokup, mergeProjects, migrateStorage, initialProject, adaptationFormats, baseFormats, indexForAccount, projectsForAccount, accountProject } from './proyectos-core.mjs?v=account-projects-1';
@@ -201,17 +201,38 @@ async function saveToStock(item,file) {
   if(file.blob.type!=='video/mp4') return;
   savingToStock++;try {await saveOne(item,file);} finally {savingToStock--;}
 }
+// ¿El original se trajo de otra red (caja 2, importador, Telegram)? Entonces su adaptación no se publica en redes.
+// El índice completo del Stock (unos 3 MB) solo se pide si el original deriva a su vez de otra pieza o no está en
+// la lista cargada. Si no se puede leer se ofrece el enlace: la ventana /publicar/ vuelve a comprobarlo y lo explica.
+let indiceStock=null;
+function stockPorId() {
+  if(!indiceStock) indiceStock=fetch('/stock-index',{credentials:'same-origin',redirect:'manual',cache:'no-store'}).then(async r=>{
+    if(!r.ok) throw new Error(`stock-index ${r.status||r.type}`);
+    return new Map(((await r.json()).items||[]).map(it=>[it.id,it]));
+  }).catch(e=>{indiceStock=null;throw e;});
+  return indiceStock;
+}
+async function origenImportado(origin) {
+  if(origin.importado||linajeImportado(origin.stock)) return true;
+  if(!origin.id||(origin.stock&&!antecesorDe(origin.stock))) return false;
+  try {const indice=await stockPorId();return linajeImportado(indice.get(origin.id),id=>indice.get(id));}
+  catch(e) {console.warn('[publicar]',e?.message||e);return false;}
+}
 async function saveOne(item,file) {
   const total=item.files.length,format=shortFormat(item.format,file.output);
   const title=adaptationTitle(item.origin.title,item.client,format);
-  item.stock=item.stock||{ok:0,fail:0,ids:[]};
+  item.stock=item.stock||{ok:0,fail:0,ids:[],items:[]};
   queue.note(item,t('Guardando en el Stock…','Saving to Stock…'));
   let result;
   // Los MP4 grandes suben por partes: la nota de la cola enseña el porcentaje.
   const onProgress=(hecho,bytes)=>queue.note(item,`${t('Guardando en el Stock…','Saving to Stock…')} ${Math.floor(hecho/bytes*100)} %`);
-  try {result=await publishAdaptation(file.blob,{title,originId:item.origin.id,client:item.client,format,width:file.output.W,height:file.output.H,duration:item.duration,still:!!item.still,receta:item.receta||null},null,{onProgress});}
+  try {result=await publishAdaptation(file.blob,{title,originId:item.origin.id,originUrl:item.origin.url,client:item.client,format,width:file.output.W,height:file.output.H,duration:item.duration,still:!!item.still,receta:item.receta||null},null,{onProgress});}
   catch(_) {result={ok:false,error:'network'};}
-  if(result.ok){item.stock.ok++;item.stock.ids.push(result.num?`#${result.num}`:result.id);}else item.stock.fail++;
+  if(result.ok){
+    item.importado=await origenImportado(item.origin);
+    item.stock.ok++;item.stock.ids.push(result.num?`#${result.num}`:result.id);
+    if(result.id)item.stock.items.push({id:result.id,num:result.num}); // el id real, para «Publicar #num»
+  }else item.stock.fail++;
   const done=item.stock.ok+item.stock.fail;
   if(done<total){queue.note(item,`${t('Guardando en el Stock…','Saving to Stock…')} ${done}/${total}`);return;}
   queue.note(item,item.stock.fail
@@ -1525,7 +1546,10 @@ if (encuadreOn) {
 }
 function setSource(url, name, origin = {id:null,title:name}, kind = 'video', ext = 'png', extra = null) {
   resetClassic();studio?.clear();twin?.close();soltarSujeto();soltarCreativos();
-  state.origin = {id:origin.id||null,title:origin.title||name,composition:origin.composition||null};
+  const urlOrigen = urlDeOrigen(extra, window.PixeriaImportar?.ultimo);
+  state.origin = {id:origin.id||null,title:origin.title||name,composition:origin.composition||null,
+    stock:extra?.url?window.PixeriaStock?.item(extra.url)||null:null, // ficha del Stock, si la hay
+    url:urlOrigen,importado:webAjena(urlOrigen)};                     // traído de otra web: caja 2 o enlace directo
   releaseStill(); releaseDerived(); stopAnim(); resetCrearMedia();
   if (svgRasters) { svgRasters.clear(); svgRasters = null; }
   svgSrc = extra?.svgTexto ? {texto: extra.svgTexto, medidas: extra.svg} : null;
@@ -1993,7 +2017,7 @@ const hexOf = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2
 const sha256 = async data => hexOf(await crypto.subtle.digest('SHA-256', data));
 // Fuente estable del lote: el id del Stock o el SHA-256 del archivo (o de la URL remota).
 async function packageSource() {
-  const f = {id: state.origin.id || null, titulo: state.origin.title || state.srcName, url: fuente?.url || null, clave: null};
+  const f = {id: state.origin.id || null, titulo: state.origin.title || state.srcName, url: fuente?.url || null, urlOrigen: state.origin.url || null, clave: null};
   if (f.id) f.clave = sourceKey({stockId: f.id});
   else if (fuente?.file) f.clave = sourceKey({sha256: await sha256(await fuente.file.arrayBuffer())});
   else if (fuente?.url) f.clave = sourceKey({sha256: await sha256(new TextEncoder().encode(fuente.url))});
@@ -2130,7 +2154,7 @@ async function publishPackage() {
     const f = p.files.get(piece.formato), fmt = fmtById(piece.formato), size = fmt ? (fmt.layout?.entrega || fmt.custom) : [0, 0];
     // Progreso de la subida por partes de cada pieza grande; al terminar el lote se pinta «Stock: x/y piezas».
     const onProgress = (hecho, bytes) => { $('#estancos-status').textContent = t(`Stock: subiendo ${piece.formato} · ${Math.floor(hecho / bytes * 100)} %`, `Stock: uploading ${piece.formato} · ${Math.floor(hecho / bytes * 100)} %`); };
-    return publishAdaptation(f.blob, {title: adaptationTitle(p.fuente.titulo, {nombre: FICHA?.nombre || EST.proyecto}, fmt?.nombre || piece.formato), originId: p.fuente.id, client: null, format: piece.formato, width: size[0], height: size[1], duration: f.duracion, still: !!f.item?.still}, {tags: piece.tags, externalRef: piece.externalRef, comment: piece.comment}, {onProgress});
+    return publishAdaptation(f.blob, {title: adaptationTitle(p.fuente.titulo, {nombre: FICHA?.nombre || EST.proyecto}, fmt?.nombre || piece.formato), originId: p.fuente.id, originUrl: p.fuente.urlOrigen, client: null, format: piece.formato, width: size[0], height: size[1], duration: f.duracion, still: !!f.item?.still}, {tags: piece.tags, externalRef: piece.externalRef, comment: piece.comment}, {onProgress});
   };
   const base = p.log.slice();
   const log = await publishPieces(mp4, {upload, known, onStep: l => { p.log = [...base, ...l]; renderPackage(); }});

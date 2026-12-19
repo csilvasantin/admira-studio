@@ -46,5 +46,8 @@
     'YouTube cambió el formato de los resultados.': 'YouTube changed the results format.',
     'Escribe una búsqueda de entre 1 y 200 caracteres.': 'Enter a search between 1 and 200 characters long.',
     'YouTube no está disponible. Vuelve a intentarlo.': 'YouTube is unavailable. Try again.',
+    'Exportar a redes': 'Export to social media',
+    'Publica tus creaciones en YouTube o LinkedIn': 'Publish your creations on YouTube or LinkedIn',
+    'Se abre en una pestaña nueva': 'Opens in a new tab',
   });
 })(globalThis);

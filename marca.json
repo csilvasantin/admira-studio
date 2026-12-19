@@ -288,14 +288,36 @@
     "assets/expert-cli.js",
     "_redirects",
     "test/studio-page-exceptions.json",
-    "functions/_studio-home.js"
+    "functions/_studio-home.js",
+    "publicar/",
+    "assets/publicar-redes.mjs",
+    "assets/publicar-redes.css",
+    "functions/api/redes/",
+    "functions/_redes.js",
+    "functions/_redes-comun.js",
+    "functions/_redes-cifrado.js",
+    "functions/_redes-permisos.js",
+    "functions/_redes-youtube.js",
+    "functions/_redes-linkedin.js",
+    "functions/_pieza-cliente.js",
+    "functions/_stock-proxy.js",
+    "functions/stock-upload/",
+    "terminos.html",
+    "en/terms.html",
+    "privacidad.html",
+    "en/privacy.html",
+    "docs/exportador-redes.md",
+    "docs/youtube-compartir.md"
   ],
   "_por_que_propios": [
     "Existen solo en admira.studio y no tienen equivalente en Pixeria. El sync no los toca",
     "ni los borra.",
     "privacy.html: desde idioma=es (3-oct-2026) es un puente a /en/privacy.html para no romper enlaces externos (p. ej. la política del acceso Google).",
     "assets/intro-studio/ (17-oct-2026, NeoMacStudio): intro en vídeo de la portada con el look Matrix de admira.studio (script, vídeos ES/EN y música). Solo existe aquí; la carga la inyecta la última «sustitución».",
-    "assets/studio-workflow/ (22-oct-2026): presentación compacta propia del Creador de Studio; marca.json inyecta sus recursos y declara las acciones de la portada ES/EN. No cambia el motor compartido de campañas."
+    "assets/studio-workflow/ (22-oct-2026): presentación compacta propia del Creador de Studio; marca.json inyecta sus recursos y declara las acciones de la portada ES/EN. No cambia el motor compartido de campañas.",
+    "Exportador a redes (19-dic-2026): publicar/, assets/publicar-redes.*, functions/api/redes/, functions/_redes*.js, functions/_pieza-cliente.js, terminos.html, en/terms.html y docs/exportador-redes.md solo existen aquí. Las cuentas se conectan con la sesión y las direcciones de vuelta de admira.studio.",
+    "privacidad.html, en/privacy.html, functions/_stock-proxy.js, functions/stock-upload/ y docs/youtube-compartir.md también existen en Pixeria, pero aquí llevan cambios de los que depende el exportador.",
+    "CUIDADO: el exportador añade además unas líneas a ficheros que siguen siendo compartidos y que ./sync.sh --aplicar pisaría: functions/_middleware.js, functions/_auth.js, stock.html, en/stock.html, adaptaciones/adaptaciones.js, adaptaciones/export-queue.js y extensions/. Hay que portarlos antes de sincronizar."
   ],
   "incluidos": [
     "/assets/xpaces/README.md",

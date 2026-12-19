@@ -1346,6 +1346,10 @@
       if (isFurniture3D(it) || isXpace(it) || it.mime === 'application/x-blender') return DL.descargar(it.url, DL.nombre(it, {ext: (isFurniture3D(it)||isXpace(it)) ? 'glb' : 'blend'}));
       return DL.item(paraDescarga(it));
     }
+    // Exportador a redes: la ventana /publicar/ va siempre en pestaña propia, porque Google y LinkedIn no se
+    // dejan enmarcar. Solo recibe el id; si la pieza se puede publicar lo decide el servidor, y allí se explica.
+    function sePublica(it) { return !!it && !!it.id && ['video', 'image'].includes(displayType(it)); }
+    function publicarHref(it) { return 'https://admira.studio/publicar/?pieza=' + encodeURIComponent(it.id) + '&lang=es'; }
     function descargarAssets(items) {
       const lista = (items || []).filter(Boolean);
       const DL = window.PixeriaDescarga;
@@ -1398,6 +1402,7 @@
               <button type="button" class="stock-card-btn" data-act="descargar" title="Descargar el fichero a este ordenador" aria-label="Descargar a este ordenador"><span aria-hidden="true">⬇</span></button>
               <button type="button" class="stock-card-btn" data-act="max" title="Maximizar" aria-label="Maximizar asset"><span aria-hidden="true">⛶</span></button>
               ${typeLabel === 'video' ? `<button type="button" class="stock-card-btn" data-act="compartir" title="Subir a YouTube" aria-label="Subir a YouTube"><svg viewBox="0 0 28 20" width="24" height="17" aria-hidden="true"><path fill="#ff0033" d="M27.4 3.1A3.5 3.5 0 0 0 25 .6C22.8 0 14 0 14 0S5.2 0 3 .6A3.5 3.5 0 0 0 .6 3.1 36.7 36.7 0 0 0 0 10a36.7 36.7 0 0 0 .6 6.9A3.5 3.5 0 0 0 3 19.4c2.2.6 11 .6 11 .6s8.8 0 11-.6a3.5 3.5 0 0 0 2.4-2.5A36.7 36.7 0 0 0 28 10a36.7 36.7 0 0 0-.6-6.9Z"/><path fill="#fff" d="m11.2 14.3 7.3-4.3-7.3-4.3v8.6Z"/></svg></button>` : ''}
+              ${sePublica(it) ? `<button type="button" class="stock-card-btn" data-act="publicar" title="Publicar en redes (YouTube o LinkedIn)" aria-label="Publicar en redes"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>` : ''}
               <button type="button" class="stock-card-btn danger" data-act="del" title="Eliminar" aria-label="Eliminar asset"><span aria-hidden="true">🗑</span></button>
             </div>
             ${titleInline}
@@ -1798,6 +1803,7 @@
           ${/^capsula-url:[a-f0-9]{16}$/.test(it.externalRef || '') ? '<button type="button" class="btn" data-act="edit-capsule" aria-expanded="false">Editar con Ainimation</button>' : ''}
           <a class="btn" href="${escAttr(ainimationImportHref(it))}" target="_blank" rel="noopener">AI Editar en AInimation</a>
           <button type="button" class="btn" data-act="descargar" title="Guarda el fichero en este ordenador con un nombre legible">⬇ Descargar a este ordenador</button>
+          ${sePublica(it) ? `<a class="btn" data-act="publicar" href="${escAttr(publicarHref(it))}" target="_blank" rel="noopener" title="Publicar en redes (YouTube o LinkedIn)">Publicar en redes ↗</a>` : ''}
           <button type="button" class="btn prio0-btn" data-act="prio0" title="Envía este asset AHORA al destino que elijas e interrumpe lo que se esté emitiendo">⚠ Prioridad 0 · interrumpir</button>
         </div>`;
       if (isXpace(it)) {
@@ -2117,6 +2123,7 @@
         else if (btn.dataset.act === 'playlist') { e.preventDefault(); PL.open([item]); }
         else if (btn.dataset.act === 'descargar') { e.preventDefault(); descargarAsset(item); }
         else if (btn.dataset.act === 'compartir') { e.preventDefault(); window.YTCompartir?.abrir(item); }
+        else if (btn.dataset.act === 'publicar') { e.preventDefault(); if (sePublica(item)) window.open(publicarHref(item), '_blank', 'noopener'); }
         // 'open' es <a target=_blank> → deja burbujear sin preventDefault
         e.stopPropagation();
         return;

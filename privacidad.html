@@ -1,43 +1,14 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <!-- ═══════════════ VERJA DE ACCESO · ADMIRA STUDIO CERRADO HASTA LANZAMIENTO ═══════════════
-       Reutiliza la MISMA verja del ecosistema (admira.live / admiranext.com): auth-gate.js,
-       login con Google + misma whitelist de usuarios (worker admira-whitelist). Verja ACTIVA
-       por defecto. ?gate=off es un escape SOLO para esa carga (no persiste), por si el login
-       falla. Mientras esté cerrado: meta noindex + robots.txt Disallow.
-       PARA REABRIR EL SITIO EL DÍA DEL LANZAMIENTO: borrar TODO este bloque (marcadores
-       GATE-INICIO … GATE-FIN) de cada .html, restaurar robots.public.txt → robots.txt y
-       borrar /auth-gate.js. Ver checklist en el PR de la verja. -->
-  <!-- GATE-INICIO -->
+  <!-- Página pública: Google y LinkedIn la revisan sin sesión. No lleva la verja (auth-gate.js). -->
   <meta name="robots" content="noindex, nofollow">
-  <script>
-  (function(){
-    var GATE_DEFAULT = 'on';                       // verja activa — sitio cerrado
-    var on = GATE_DEFAULT;
-    try{
-      var q = new URLSearchParams(location.search).get('gate');
-      if(q==='on'||q==='off') on = q;              // escape puntual, solo esta carga
-    }catch(e){}
-    if(on!=='on') return;                          // sitio normal SOLO con ?gate=off explícito
-    var s=document.createElement('script'); s.src='/auth-gate.js?v=19.12.2026.r1.1607';
-    (document.head||document.documentElement).appendChild(s);
-    // Si a los 10s el gate sigue bloqueando y no hay sesión, lo más probable es que el
-    // origen aún no esté autorizado en Google → mensaje claro en pantalla.
-    setTimeout(function(){
-      if(!document.documentElement.classList.contains('gate-locked')) return;
-      var el=document.getElementById('admira-err');
-      if(el && !el.textContent) el.textContent='\u2716 SI EL LOGIN NO ABRE: ORIGEN www.admira.studio PENDIENTE DE AUTORIZAR EN GOOGLE CLOUD';
-    }, 10000);
-  })();
-  </script>
-  <!-- GATE-FIN -->
 
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="admiranext-version" content="Admira Studio v.19.12.2026.r1.16:07">
   <title>Privacidad — Admira Studio</title>
-  <meta name="description" content="Politica de privacidad de Admira Studio: que datos se recogen (newsletter y analitica web sin cookies), con que base legal y como ejercer tus derechos RGPD.">
+  <meta name="description" content="Política de privacidad de Admira Studio: qué datos se recogen, qué guardamos si conectas YouTube o LinkedIn, con qué base legal y cómo ejercer tus derechos.">
   <meta name="theme-color" content="#020602">
   <link rel="canonical" href="https://www.admira.studio/privacidad.html">
   <link rel="alternate" hreflang="es" href="https://www.admira.studio/privacidad.html">
@@ -96,56 +67,82 @@
   <main class="legal">
     <p class="eyebrow">Admira Studio · Legal</p>
     <h1>Privacidad</h1>
-    <p class="updated">Ultima actualizacion: 1 de octubre de 2026</p>
+    <p class="updated">Última actualización: 19 de diciembre de 2026</p>
 
-    <p>Esta pagina explica que datos personales trata Admira Studio, con que finalidad y base legal, y como puedes ejercer tus derechos. Admira Studio es un proyecto de creacion de contenidos con IA operado por su responsable; el contacto para cualquier asunto de privacidad es <a href="mailto:hola@admiranext.com">hola@admiranext.com</a>.</p>
+    <p>Esta página explica qué datos personales trata Admira Studio, con qué finalidad y base legal, y cómo puedes ejercer tus derechos. Admira Studio es un proyecto de creación de contenidos con IA operado por su responsable; el contacto para cualquier asunto de privacidad es <a href="mailto:hola@admiranext.com">hola@admiranext.com</a>.</p>
 
     <h2>Responsable del tratamiento</h2>
     <p>Carlos Silva (Admira Studio). Correo de contacto: <a href="mailto:hola@admiranext.com">hola@admiranext.com</a>.</p>
 
-    <h2>Que datos tratamos y para que</h2>
+    <h2>Qué datos tratamos y para qué</h2>
     <table>
       <thead><tr><th>Dato</th><th>Finalidad</th><th>Base legal</th></tr></thead>
       <tbody>
-        <tr><td>Email (suscripcion al radar)</td><td>Enviarte el radar mensual de modelos y novedades de Admira Studio</td><td>Tu consentimiento</td></tr>
-        <tr><td>Datos de navegacion anonimos (Cloudflare Web Analytics)</td><td>Medir el uso del sitio de forma agregada para mejorarlo</td><td>Interes legitimo (sin cookies ni identificadores personales)</td></tr>
-        <tr><td>Mensajes que nos envies (email)</td><td>Atender tu solicitud o propuesta</td><td>Interes legitimo / consentimiento</td></tr>
+        <tr><td>Email (suscripción al radar)</td><td>Enviarte el radar mensual de modelos y novedades de Admira Studio</td><td>Tu consentimiento</td></tr>
+        <tr><td>Datos de navegación anónimos (Cloudflare Web Analytics)</td><td>Medir el uso del sitio de forma agregada para mejorarlo</td><td>Interés legítimo (sin cookies ni identificadores personales)</td></tr>
+        <tr><td>Cuentas de YouTube y LinkedIn que conectes, y lo que publiques en ellas (<a href="#redes">detalle</a>)</td><td>Publicar el contenido que tú confirmas en la cuenta que eliges</td><td>Tu consentimiento al conectar la cuenta</td></tr>
+        <tr><td>Mensajes que nos envíes (email)</td><td>Atender tu solicitud o propuesta</td><td>Interés legítimo / consentimiento</td></tr>
       </tbody>
     </table>
 
     <h2>Newsletter</h2>
-    <p>Si te suscribes al radar, guardamos tu correo para enviarte la newsletter. Puedes darte de baja en cualquier momento respondiendo a cualquier envio o escribiendo a <a href="mailto:hola@admiranext.com">hola@admiranext.com</a>. No cedemos tu correo a terceros con fines comerciales.</p>
+    <p>Si te suscribes al radar, guardamos tu correo para enviarte la newsletter. Puedes darte de baja en cualquier momento respondiendo a cualquier envío o escribiendo a <a href="mailto:hola@admiranext.com">hola@admiranext.com</a>. No cedemos tu correo a terceros con fines comerciales.</p>
 
-    <h2>Cookies y analitica</h2>
-    <p><strong>No usamos cookies de analitica, publicidad ni seguimiento</strong>, y por eso no mostramos ningun banner de cookies. Para entender como se usa el sitio usamos <strong>Cloudflare Web Analytics</strong>, una analitica <strong>sin cookies</strong>: no guarda nada en tu navegador (ni cookies ni localStorage), no usa huellas digitales (fingerprinting) ni identificadores personales, y solo nos ofrece metricas agregadas (paginas vistas, visitas, pais, navegador y rendimiento).</p>
+    <h2>Cookies y analítica</h2>
+    <p><strong>No usamos cookies de analítica, publicidad ni seguimiento</strong>, y por eso no mostramos ningún banner de cookies. Para entender cómo se usa el sitio usamos <strong>Cloudflare Web Analytics</strong>, una analítica <strong>sin cookies</strong>: no guarda nada en tu navegador (ni cookies ni localStorage), no usa huellas digitales (fingerprinting) ni identificadores personales, y solo nos ofrece métricas agregadas (páginas vistas, visitas, país, navegador y rendimiento).</p>
     <table>
       <thead><tr><th>Cookie / almacenamiento</th><th>Tipo</th><th>Finalidad</th></tr></thead>
       <tbody>
-        <tr><td>Cookie de sesion de acceso</td><td>Tecnica (necesaria)</td><td>Mantener tu sesion tras entrar con Google en las zonas de acceso restringido</td></tr>
-        <tr><td>Preferencias de interfaz (localStorage)</td><td>Tecnica</td><td>Recordar ajustes de la pagina, como los paneles visibles</td></tr>
+        <tr><td>Cookie de sesión de acceso</td><td>Técnica (necesaria)</td><td>Mantener tu sesión tras entrar con Google en las zonas de acceso restringido</td></tr>
+        <tr><td>Preferencias de interfaz (localStorage)</td><td>Técnica</td><td>Recordar ajustes de la página, como los paneles visibles</td></tr>
+        <tr><td>Borrador de la publicación (sessionStorage)</td><td>Técnica</td><td>No perder el texto mientras conectas una cuenta; desaparece al cerrar la pestaña</td></tr>
       </tbody>
     </table>
-    <p>Este almacenamiento es estrictamente necesario para que el sitio funcione y no requiere consentimiento. Al entrar con Google, Google puede establecer sus propias cookies tecnicas de inicio de sesion. Si algun dia usaramos cookies no necesarias, te pediriamos permiso antes.</p>
+    <p>Este almacenamiento es estrictamente necesario para que el sitio funcione y no requiere consentimiento. Al entrar con Google, Google puede establecer sus propias cookies técnicas de inicio de sesión. Si algún día usáramos cookies no necesarias, te pediríamos permiso antes.</p>
 
-    <h2>Quien procesa tus datos</h2>
+    <h2 id="redes">Cuentas de redes conectadas</h2>
+    <p>Puedes conectar un canal de YouTube o un perfil de LinkedIn para publicar en él contenido creado en Admira Studio. Solo ocurre si tú lo pides, y cada publicación la confirmas tú. Para YouTube usamos los servicios de la API de YouTube (YouTube API Services), sujetos a los <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">Términos del Servicio de YouTube</a> y a la <a href="https://www.google.com/policies/privacy" target="_blank" rel="noopener">Política de Privacidad de Google</a>. Para LinkedIn se aplican sus <a href="https://www.linkedin.com/legal/user-agreement" target="_blank" rel="noopener">condiciones de uso</a> y su <a href="https://www.linkedin.com/legal/privacy-policy" target="_blank" rel="noopener">política de privacidad</a>.</p>
+    <table>
+      <thead><tr><th>Qué guardamos</th><th>Para qué</th><th>Hasta cuándo</th></tr></thead>
+      <tbody>
+        <tr><td>El permiso de acceso que te da la red (tokens), cifrado. Nunca tu contraseña: no la vemos</td><td>Publicar lo que confirmas y comprobar que ha salido bien</td><td>Hasta que desconectes la cuenta</td></tr>
+        <tr><td>Identificador, nombre, foto y enlace del canal o perfil</td><td>Enseñarte en qué cuenta vas a publicar</td><td>Hasta que desconectes la cuenta</td></tr>
+        <tr><td>En YouTube, una huella (hash) del identificador de tu cuenta de Google. No guardamos tu correo de Google</td><td>Saber si esa cuenta está conectada también para otro cliente antes de retirar el permiso</td><td>Hasta que desconectes la cuenta</td></tr>
+        <tr><td>Tu correo de Admira Studio</td><td>Saber quién conectó la cuenta y quién publicó</td><td>En la conexión, hasta desconectar; en el registro de publicaciones se conserva</td></tr>
+        <tr><td>Cada publicación: pieza, destino, texto, visibilidad, fecha, resultado y enlace</td><td>Mostrarte el estado, continuar si se corta y no publicar dos veces</td><td>Al desconectar borramos el texto, el enlace y el identificador que le dio la red. Queda el registro de qué pieza, para qué cliente, quién, cuándo y con qué resultado</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Permisos que pedimos.</strong> En YouTube: subir vídeos, ver los datos de tu canal e identificar la cuenta. En LinkedIn: tu nombre y foto, y publicar en tu perfil. No leemos mensajes ni comentarios, y no editamos ni borramos nada de lo que ya tengas en esas redes.</p>
+    <p><strong>Quién lo ve.</strong> Un canal de YouTube lo ven y lo pueden usar las personas autorizadas del cliente para el que lo conectaste. Un perfil de LinkedIn solo lo usa quien lo conectó. Los administradores de Admira Studio pueden ver qué cuentas están conectadas y quién las conectó, y desconectarlas. El contenido y el texto que publicas se envían a la red que elijas, y a nadie más. No vendemos estos datos ni los usamos para publicidad ni para entrenar modelos de IA.</p>
+    <p><strong>Cómo retirar el permiso.</strong></p>
     <ul>
-      <li><strong>Google</strong> — inicio de sesion con tu cuenta de Google en las zonas de acceso restringido.</li>
-      <li><strong>Cloudflare</strong> — infraestructura del sitio, almacenamiento seguro de la lista de suscriptores y analitica web sin cookies (Cloudflare Web Analytics).</li>
-      <li><strong>GitHub Pages</strong> — alojamiento del sitio web.</li>
+      <li>Con el botón «Desconectar» de <a href="https://admira.studio/publicar/">Publicar en redes</a>. Borramos en el momento el permiso y los datos de la cuenta. En YouTube también pedimos a Google que lo retire, salvo que la misma cuenta de Google siga conectada para otro cliente. LinkedIn no permite retirarlo desde aquí. Cuando el permiso sigue activo, te lo decimos y te damos el enlace para quitarlo. Puedes desconectar lo que conectaste aunque ya no gestiones ese cliente.</li>
+      <li>Desde tu cuenta de Google, en <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a>, o desde LinkedIn, en <a href="https://www.linkedin.com/psettings/permitted-services" target="_blank" rel="noopener">Servicios permitidos</a>. A partir de ahí no podemos publicar. Para borrar también lo que guardamos, pulsa «Desconectar» o escríbenos.</li>
+      <li>Escribiendo a <a href="mailto:hola@admiranext.com">hola@admiranext.com</a>. Borramos los datos de la cuenta lo antes posible, y siempre en 7 días como máximo.</li>
+    </ul>
+    <p>Desconectar no borra lo que ya has publicado: eso se borra en YouTube o en LinkedIn.</p>
+    <p>El uso que hace Admira Studio de la información recibida de las API de Google cumple la <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Política de Datos de Usuario de los Servicios API de Google</a>, incluidos los requisitos de Uso Limitado.</p>
+
+    <h2>Quién procesa tus datos</h2>
+    <ul>
+      <li><strong>Google</strong> — inicio de sesión con tu cuenta de Google en las zonas de acceso restringido.</li>
+      <li><strong>Cloudflare</strong> — alojamiento e infraestructura del sitio, almacenamiento de la lista de suscriptores y de las cuentas de redes conectadas, y analítica web sin cookies (Cloudflare Web Analytics).</li>
+      <li><strong>YouTube (Google) y LinkedIn</strong> — solo si conectas una cuenta: reciben el contenido y el texto que publicas en ella.</li>
     </ul>
 
-    <h2>Conservacion</h2>
-    <p>Conservamos tu correo mientras sigas suscrito o hasta que solicites la baja. Las metricas de Cloudflare Web Analytics son agregadas y no permiten identificarte.</p>
+    <h2>Conservación</h2>
+    <p>Conservamos tu correo mientras sigas suscrito o hasta que solicites la baja. Las métricas de Cloudflare Web Analytics son agregadas y no permiten identificarte.</p>
 
     <h2>Tus derechos</h2>
-    <p>Puedes ejercer tus derechos de acceso, rectificacion, supresion, oposicion, limitacion y portabilidad escribiendo a <a href="mailto:hola@admiranext.com">hola@admiranext.com</a>. Si lo consideras necesario, tienes derecho a reclamar ante la Agencia Espanola de Proteccion de Datos (<a href="https://www.aepd.es" rel="noopener">aepd.es</a>).</p>
+    <p>Puedes ejercer tus derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a <a href="mailto:hola@admiranext.com">hola@admiranext.com</a>. Si lo consideras necesario, tienes derecho a reclamar ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es" rel="noopener">aepd.es</a>).</p>
 
-    <p class="note">Este documento es una politica base orientada a un sitio personal/profesional. Si Admira Studio opera como entidad mercantil o trata datos a mayor escala, conviene revisarla con asesoramiento legal para adaptarla a tu caso concreto.</p>
+    <p class="note">Este documento es una política base orientada a un sitio personal/profesional. Si Admira Studio opera como entidad mercantil o trata datos a mayor escala, conviene revisarla con asesoramiento legal para adaptarla a tu caso concreto.</p>
   </main>
 
   <footer class="site-footer">
     <span>Admira Studio</span>
-    <p>Creacion de contenidos con IA, dirigida con criterio humano.</p>
+    <p>Creación de contenidos con IA, dirigida con criterio humano.</p>
+    <p><a href="/privacidad.html">Privacidad</a> · <a href="/terminos.html">Términos de uso</a></p>
     <a href="mailto:hola@admiranext.com">hola@admiranext.com</a>
   </footer>
 
