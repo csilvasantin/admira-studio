@@ -18,7 +18,7 @@ let studio = null, twin = null, advertisement = null;
 // Render en vivo en canvas; las reglas son las del motor de signage de Admira Studio.
 // Reutiliza el motor de reglas real de Admira Studio: assets/signage-perfiles.js
 import { perfilDeSalida, planificar } from '/assets/signage-perfiles.js';
-import { STORAGE_KEY, defaults, restore, snapshot, rect, cropWindow, exportBudget, exportJob, STILL, stillSeconds, stillJob, animJob, animPreviewJob } from './adapter-core.mjs?v=adapter-detail-1';
+import { STORAGE_KEY, defaults, restore, snapshot, rect, cropWindow, exportBudget, fitLongVideo, exportJob, STILL, stillSeconds, stillJob, animJob, animPreviewJob } from './adapter-core.mjs?v=adapter-detail-1';
 import { createEngine, MAX_SOURCE_BYTES } from './adapter-export.js?v=installation-20261009';
 import { createExportQueue } from './export-queue.js';
 import { publishAdaptation, shortFormat, adaptationTitle, MAX_STOCK_BYTES } from './stock-publish.mjs';
@@ -294,8 +294,13 @@ async function exportFormats(formats,kinds='both',extra=null) {
   for(const f of formats) if(creando(f)) {try{await prepararCrear(f,f.especial?wallOutput(f):perfil(f));}catch(_){}}
   let jobs;
   try{jobs=svgSrc?[]:mp4Formats.flatMap(f=>build(f,state.src));}catch(_){status.textContent=t('No se pudo preparar la receta para este contenido.','Could not prepare the recipe for this content.');return;}
-  const budgetJobs=svgSrc?mp4Formats.flatMap(f=>build(f,state.src)):jobs;
+  let budgetJobs=svgSrc?mp4Formats.flatMap(f=>build(f,state.src)):jobs;
   const longest=Math.max(duration||0,...budgetJobs.map(j=>j.job.duration||0));
+  // Un vídeo largo baja su bitrate lo justo para caber en el navegador; el de los formatos de proyecto es una especificación.
+  if(!still&&!animated&&!svgSrc&&jobs.length){
+    const fitted=fitLongVideo(longest,jobs.map(j=>j.job),jobs.map(({f})=>f.proyecto||f.especial?null:perfil(f).sueloKbps));
+    if(fitted) budgetJobs=jobs=jobs.map((j,i)=>({...j,job:fitted[i]}));
+  }
   const budget=budgetJobs.length?exportBudget(longest,budgetJobs.map(j=>j.job)):null;
   if(budget) {status.textContent=budget==='batch-size'
     ?t('El lote supera el presupuesto local de memoria. Selecciona menos formatos y expórtalos por separado.','This batch exceeds the local memory budget. Select fewer formats and export them separately.')
@@ -344,7 +349,7 @@ async function exportFormats(formats,kinds='both',extra=null) {
     }
     return;
   }
-  for(const {job,f} of jobs) await add(job,f,sourceURL,sub);
+  for(const {job,f} of jobs) await add(job,f,sourceURL,job.bitrateAjustado?`${sub} · ${t('vídeo largo','long video')}: ${job.bitrateKbps} kbps`:sub);
 }
 $('#export-all').onclick=()=>exportFormats(selectedFormats());
 // Back to the active project's defaults (General: the four ratios and the standard library).
