@@ -51,12 +51,33 @@ export function cropWindow(source,W,H,s) {
   return {w,h,x:Math.max(0,Math.min(source.ancho-w,Math.round(-r.x*source.ancho/r.w/2)*2)),
     y:Math.max(0,Math.min(source.alto-h,Math.round(-r.y*source.alto/r.h/2)*2))};
 }
+const JOB_BUDGET=96*1048576,BATCH_BUDGET=192*1048576;
+const jobBytes=(kbps,duration)=>(kbps+128)*1000/8*duration*1.1;
 export function exportBudget(duration,jobs) {
   if(!Number.isFinite(duration)||duration<=0) return 'duration';
-  const sizes=jobs.map(job=>(job.bitrateKbps+128)*1000/8*duration*1.1);
-  if(sizes.some(size=>size>96*1048576)) return 'job-size';
-  if(sizes.reduce((a,b)=>a+b,0)>192*1048576) return 'batch-size';
+  const sizes=jobs.map(job=>jobBytes(job.bitrateKbps,duration));
+  if(sizes.some(size=>size>JOB_BUDGET)) return 'job-size';
+  if(sizes.reduce((a,b)=>a+b,0)>BATCH_BUDGET) return 'batch-size';
   return null;
+}
+// Vídeo largo (19-dic-2026): si el lote no cabe al bitrate del perfil, se baja lo justo para que quepa, nunca
+// por debajo del suelo de calidad del perfil. `floors[i]` = suelo en kbps, o null si el bitrate de ese trabajo
+// es una especificación (formatos de proyecto, videowalls) y no se toca. Devuelve los trabajos, o null si ni así cabe.
+export function fitLongVideo(duration,jobs,floors) {
+  if(!Number.isFinite(duration)||duration<=0) return null;
+  if(!exportBudget(duration,jobs)) return jobs;
+  const fixed=jobs.filter((_,i)=>floors[i]==null),free=jobs.length-fixed.length;
+  const room=BATCH_BUDGET-fixed.reduce((sum,job)=>sum+jobBytes(job.bitrateKbps,duration),0);
+  if(!free||room<=0) return null;
+  const kbps=Math.floor(Math.min(JOB_BUDGET,room/free)*8/1000/(duration*1.1))-128;
+  const fitted=jobs.map((job,i)=>{
+    if(floors[i]==null||job.bitrateKbps<=kbps) return job;
+    if(kbps<floors[i]) return null;
+    const args=[...job.args];
+    for(const [flag,value] of [['-b:v',kbps],['-maxrate',kbps],['-bufsize',kbps*2]]) {const at=args.indexOf(flag);if(at<0)return null;args[at+1]=`${value}k`;}
+    return {...job,args,bitrateKbps:kbps,bitrateAjustado:true};
+  });
+  return fitted.includes(null)||exportBudget(duration,fitted)?null:fitted;
 }
 // Filter graph that composes the reframed picture at W×H and labels it [label].
 // The special layouts compose one master wall here and cut every screen from it.
