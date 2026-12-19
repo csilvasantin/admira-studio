@@ -6,10 +6,20 @@ import {settings} from './adapter-core.mjs?v=adapter-detail-1';
 import {RECETAS} from './crear-core.mjs?v=adapter-detail-1';
 import {isClassicFormat} from './classic-step.mjs';
 
+// Siempre por defecto (Carlos, 19-dic-2026): vertical, horizontal y Custom (el canvas de XpaceOS). Si el proyecto ya
+// trae su propio 1080×1920 o 1920×1080 (Altadis, Starbucks), ese hace de vertical u horizontal: no se duplica.
+const PAR = [['9:16', 1080, 1920], ['16:9', 1920, 1080]];
+export function baseFormats(project, formats) {
+  const own = project === GENERAL ? [] : formats.filter(format => format.proyecto === project && !format.especial);
+  const pair = PAR.map(([id, w, h]) => own.find(format => format.custom?.[0] === w && format.custom?.[1] === h)
+    || formats.find(format => isClassicFormat(format) && format.id === id));
+  return [...pair.filter(Boolean), ...formats.filter(format => format.xpaceos)];
+}
+// Lo que ve un proyecto: los formatos por defecto y, detrás, los suyos. General conserva toda la biblioteca.
 export function adaptationFormats(project, formats) {
   if (project === GENERAL) return formats;
-  const own = formats.filter(format => format.proyecto === project);
-  return own.length ? own : formats.filter(isClassicFormat);
+  const base = baseFormats(project, formats);
+  return [...base, ...formats.filter(format => format.proyecto === project && !base.includes(format))];
 }
 
 export const GENERAL = 'general';
@@ -198,6 +208,26 @@ export function mergeProjects(yokup = [], index = []) {
   const rest = yokup.filter(p => !ownIds.has(p.id) && p.estado === 'activo').map(p => ({id: p.id, nombre: p.nombre, ficha: null, propios: false}));
   const sort = (a, b) => a.nombre.localeCompare(b.nombre, 'es', {sensitivity: 'base'});
   return [...own.sort(sort), ...rest.sort(sort)];
+}
+
+// Proyectos de la cuenta (Carlos, 19-dic-2026): «si mi usuario es de Altadis, que salgan los formatos de Altadis».
+// clientes = null → sin restricción (equipo, superusuario); [ids] → solo los de esos clientes. Un cliente sin ficha
+// sale igual, con vertical, horizontal y Custom. Es una vista, como el resto del filtro por cliente del estudio.
+const clavesDe = p => [p.id, p.cliente, ...(p.alias || [])].filter(Boolean);
+export const indexForAccount = (index, clientes) => Array.isArray(clientes) ? index.filter(p => clavesDe(p).some(id => clientes.includes(id))) : index;
+export function projectsForAccount(projects, clientes) {
+  if (!Array.isArray(clientes)) return projects;
+  const own = projects.filter(p => clavesDe({...p.ficha, id: p.id}).some(id => clientes.includes(id)));
+  const covered = new Set(own.flatMap(p => clavesDe({...p.ficha, id: p.id})));
+  const rest = clientes.filter(id => ID_RE.test(id) && !covered.has(id))
+    .map(id => ({id, nombre: id.split('-').map(x => x.charAt(0).toUpperCase() + x.slice(1)).join(' '), ficha: null, propios: false}));
+  return [...own, ...rest];
+}
+// Proyecto con el que arranca la cuenta: el pedido o el último si es suyo; si no, el primero de los suyos. General
+// solo queda para quien no tiene cliente asignado.
+export function accountProject(id, projects, clientes) {
+  if (!Array.isArray(clientes) || projects.some(p => p.id === id)) return id;
+  return projects[0]?.id || GENERAL;
 }
 
 // ?proyecto=<id|alias>: devuelve el id canónico, GENERAL o null si no se conoce.

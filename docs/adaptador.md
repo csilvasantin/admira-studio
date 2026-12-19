@@ -152,6 +152,39 @@ Verificación: `test/adapter-proyectos.test.mjs` cubre:
 Además, guarda capturas a 1440 y 390 px.
 
 
+## Formatos por cuenta, los de siempre y Custom (19-dic-2026)
+
+Encargo de Carlos, 19-dic-2026: las opciones de adaptación salen filtradas por el proyecto del usuario, y en todos los proyectos salen siempre **vertical, horizontal y Custom**. Custom es el plano que la persona tiene en el canvas de XpaceOS, en el Windows 95 de admira.live.
+
+**Qué ve cada cuenta.** Lo decide `clientes` de `/auth/session`:
+
+| `clientes` | Qué sale |
+|---|---|
+| `null` (equipo) | Todos los proyectos y General |
+| `["altadis"]` | Solo Altadis: sus formatos, sus videowalls y los de siempre. Sin selector, porque no hay nada que elegir |
+| varios | Solo sus proyectos, con selector |
+| `[]`, un cliente sin ficha o una sesión sin verificar | Vertical, horizontal, Custom y la biblioteca general |
+
+El filtro también vale para `?proyecto=`, `?expertProject=`, `/proyecto` y `/marca` en la CLI Experto, y para «Ver como» de un superusuario. Es una **vista, no una barrera de seguridad**: las fichas de `adaptaciones/proyectos/` las puede leer cualquiera con sesión.
+
+**Los de siempre.** `baseFormats` (`proyectos-core.mjs`) pone primero 1080 × 1920 y 1920 × 1080. Si el proyecto ya los tiene (Altadis `cliente-01` y `cliente-02`; Starbucks los suyos) usa los del proyecto, sin duplicarlos. Entran marcados la primera vez; si la persona los desmarca, se respeta (`base` en las preferencias guardadas). En General ya no entran marcados 1:1 ni 4:5: siguen en la biblioteca.
+
+**Custom.** Un formato por cada medida distinta del plano, con id `xpaceos-<ancho>x<alto>`. No generan formato, y el panel lo explica:
+- «Este navegador», porque es una ventana y no una pantalla;
+- una pantalla sin resolución conocida;
+- una pantalla demasiado pequeña para vídeo (menos de 64 px de lado, como la taza de 32 × 16);
+- una medida que ya está entre las de siempre.
+
+**Cómo llega el plano.** XpaceOS lo guarda en el navegador de cada persona (`localStorage` de admira.live), que admira.studio no puede leer. No hay servidor ni secreto compartido; siempre lo pide la persona:
+1. En XpaceOS, «Usar en Adaptador» abre `/adaptaciones/#xpaceos=<plano>`. El fragmento no viaja en la petición, y se quita de la URL al leerlo.
+2. En el Adaptador, «Traer desde XpaceOS» abre `admira.live/windows95/plano-adaptador.html`, que contesta con `postMessage` solo a admira.studio. El Adaptador comprueba el origen y la ventana.
+
+El plano se valida y se recorta (24 pantallas, textos limitados) y queda en `pixeria.adapter.custom.v1`, también en el navegador. Por eso **no se comparte entre equipos**, y si cambia el plano en XpaceOS hay que pulsar «Actualizar desde XpaceOS».
+
+Módulos: `adaptaciones/custom-xpaceos.mjs`, `assets/project-scope.mjs` y `assets/project-scope.css`. Al otro lado, `win95-xpaceos-adaptador.mjs` en el repositorio del Consejo; el formato del plano (`v: 1`) es el contrato entre los dos. Tests: `test/custom-xpaceos.test.mjs` y, en navegador, `test/adaptador-cuenta-custom.e2e.test.mjs` (con `PLAYWRIGHT_MODULE` y, si se usa el Chrome instalado, `PLAYWRIGHT_CHANNEL=chrome`).
+
+**Creador.** `/creador/` carga el mismo `adaptaciones.js`, que se paraba al no encontrar el mural del MacStudio (`#studio-wall`, solo en `/adaptaciones/`). Ahora lo salta y el módulo carga entero.
+
 ## Imágenes
 
 Encargo de Carlos, 5-oct-2026. El Adaptador también adapta **imágenes fijas**. Motivo: Carlos eligió el último contenido generado en el Stock, la imagen «Un anuncio de café humeando…» (`1791230658801-jnv969`, JPG de 1280×720), y no aparecía porque la lista solo admitía `type === 'video'`.

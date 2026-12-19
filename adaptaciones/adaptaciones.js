@@ -23,9 +23,11 @@ import { createEngine, MAX_SOURCE_BYTES } from './adapter-export.js?v=installati
 import { createExportQueue } from './export-queue.js';
 import { publishAdaptation, shortFormat, adaptationTitle, MAX_STOCK_BYTES } from './stock-publish.mjs';
 import { createCatalog, CATEGORIES, CAMPAIGNS, matchingFormats, customFormat, restoreCustomFormats, formatFamily, isProjectFormat, isLibrarySize, applyCampaign, setGroupSelected, groupSelection, selectAllSizes } from './format-catalog.mjs';
-import { GENERAL, YOKUP_URL, PROJECT_KEY, projectStorageKey, formatRef, resolveRef, projectLibrary, projectCampaigns, parseYokup, mergeProjects, migrateStorage, initialProject, adaptationFormats } from './proyectos-core.mjs?v=project-destinations-1';
+import { GENERAL, YOKUP_URL, PROJECT_KEY, projectStorageKey, formatRef, resolveRef, projectLibrary, projectCampaigns, parseYokup, mergeProjects, migrateStorage, initialProject, adaptationFormats, baseFormats, indexForAccount, projectsForAccount, accountProject } from './proyectos-core.mjs?v=account-projects-1';
+import { XPACEOS_URL, leerCustom, guardarCustom, quitarCustom, formatosDePlano, mapaDePlano, planoDeFragmento, pedirPlano, mensajeCustom } from './custom-xpaceos.mjs?v=custom-1';
+import { readAccount } from '../assets/project-scope.mjs?v=account-projects-1';
 import { geometry, segmentsJob, atlasJob, atlasFilename, segmentFilename, segmentKbps } from './especiales-core.mjs?v=adapter-detail-1';
-import { sizeGroups, selectionState, toggleSelection, selectionAction } from './format-catalog.mjs';
+import { inFamily, sizeGroups, selectionState, toggleSelection, selectionAction } from './format-catalog.mjs';
 import { pngDensity } from './png-density.mjs';
 import { validateEstancos, formatsFor, packagePlan, groupByEstanco, manifest as packageManifest, zipEntries, buildZip, zipName, sourceKey, publishPlan, publishPieces, FFLATE, PROGRAMAR_URL, PROGRAMAR_MAX, programPieces, loteKey } from './estancos-core.mjs?v=altadis-ia-20261007';
 import { gifPlayer, hasImageDecoder, decodeHEIC, LIBHEIF, rasterSVG, svgCache } from './fuentes-especiales.mjs';
@@ -89,6 +91,7 @@ let stillSec = STILL.default;
 try { stillSec = stillSeconds(localStorage.getItem(STILL_KEY)); } catch (_) {}
 let srcExt = 'png';
 let initialized = false;
+let CUSTOM = null; // plano de XpaceOS guardado en este navegador (custom-xpaceos.mjs)
 // ?formato=cliente-NN (gemelos de admira.store): vista temporal que no pisa lo guardado (formato-url.mjs).
 let vistaFormato = null, formatoEnfocar = '';
 // [CLASSIC-SELECTION-START]
@@ -102,7 +105,7 @@ const availableFormats = () => {
 };
 const selectedFormats = () => classicActive()
   ? FORMATOS.filter(f => isClassicFormat(f) && f.id === classicTargetId)
-  : availableFormats().filter(f => f.on && (state.profile === 'proyecto' ? isProjectFormat(f) : formatFamily(f) === state.profile));
+  : availableFormats().filter(f => f.on && inFamily(f, state.profile));
 const currentSelected = () => selectedFormats().find(f => f.id === state.sel);
 // [CLASSIC-SELECTION-END]
 // Biblioteca uses the compatibility selector; project formats keep native resolutions.
@@ -115,6 +118,8 @@ const readJSON = key => { try { return JSON.parse(localStorage.getItem(key)); } 
 const RATIOS = ['9:16', '16:9', '1:1', '4:5'];
 function settingsSnapshot() {
   const snap = snapshot(state, FORMATOS);
+  // Formatos por defecto que el usuario ya ha visto: uno nuevo (otra pantalla del Custom) entra marcado.
+  if (projectScoped) snap.base = FORMATOS.filter(f => f.base).map(f => f.id);
   snap.crear = Object.fromEntries(FORMATOS.filter(f => state.crear[f.id] && JSON.stringify(state.crear[f.id]) !== JSON.stringify(crearBase(f))).map(f => [f.id, state.crear[f.id]]));
   return snap;
 }
@@ -148,8 +153,7 @@ const defaultFamily = () => {
 // Creator workflow keeps its existing default selection.
 function resetState() {
   Object.assign(state, {profile: defaultFamily(), compat: 'fhd', modoGlobal: FICHA?.ajustes?.metodo || 'auto'});
-  FORMATOS.forEach(f => { f.on = f.proyecto ? (projectScoped || !f.especial)
-    : (!projectScoped || state.proyecto === GENERAL ? RATIOS.includes(f.id) : isClassicFormat(f)); state.fmt[f.id] = defaults(); state.crear[f.id] = crearBase(f); });
+  FORMATOS.forEach(f => { f.on = projectScoped ? !!(f.proyecto || f.base) : f.proyecto ? !f.especial : RATIOS.includes(f.id); state.fmt[f.id] = defaults(); state.crear[f.id] = crearBase(f); });
 }
 function syncControls() {
   $('#format-profile').value = state.profile; $('#compat').value = state.compat; $('#modo-global').value = state.modoGlobal;
@@ -159,11 +163,14 @@ function syncControls() {
 function restoreSettings(lists) {
   initialized = false;
   const general = [...createCatalog(EN), ...restoreCustomFormats(readJSON(STORAGE_KEY)?.custom, EN)];
+  // En el Adaptador, vertical, horizontal y Custom (las pantallas del canvas de XpaceOS) están siempre.
+  if (projectScoped) general.splice(2, 0, ...formatosDePlano(CUSTOM, EN).formatos);
   FORMATOS.length = 0; FORMATOS.push(...projectLibrary(general, FICHA, lists, EN));
+  if (projectScoped) baseFormats(state.proyecto, FORMATOS).forEach(f => { f.base = true; });
   resetState();
   try {
     const raw = readJSON(keyFor(state.proyecto)), saved = restore(raw, FORMATOS);
-    if (saved) { Object.assign(state, {profile:saved.profile,compat:saved.compat,modoGlobal:saved.modoGlobal,fmt:saved.fmt}); FORMATOS.forEach(f=>f.on=saved.selected.includes(f.id)); }
+    if (saved) { Object.assign(state, {profile:saved.profile,compat:saved.compat,modoGlobal:saved.modoGlobal,fmt:saved.fmt}); FORMATOS.forEach(f=>f.on=saved.selected.includes(f.id)||(!!f.base&&!(Array.isArray(raw.base)&&raw.base.includes(f.id)))); }
     if (saved && projectScoped && state.proyecto !== GENERAL && state.profile === 'standard' && FORMATOS.some(isProjectFormat)) {
       state.profile = defaultFamily();
     }
@@ -479,6 +486,7 @@ function buildPicker() {
     button.querySelector('.campaign-count').textContent=t(`${formats.length} tamaños`,`${formats.length} sizes`);
     button.setAttribute('aria-label',`${t('Seleccionar','Select')} ${EN?campaign.en:campaign.es}`);
   });
+  window.AdmiraProjectView?.refresh?.();
 }
 // The project's own campaigns (ficha) go first, then the general ones.
 function renderCampaigns() {
@@ -1376,9 +1384,10 @@ function pintarTarjeta(el, f) {
   syncPrevio(el, f, info);
 }
 const wallFigure = $('#studio-wall');
-const wallCanvas = wallFigure.querySelector('canvas');
+const wallCanvas = wallFigure?.querySelector('canvas'); // solo está en /adaptaciones/, no en /creador/
 let wallLayout;
 function updateWall(ficha) {
+  if (!wallCanvas) return;
   wallLayout = ficha?.instalaciones?.find(layout => layout.id === 'macstudio-vhv');
   wallFigure.hidden = !wallLayout;
   if (wallLayout) {
@@ -1995,7 +2004,7 @@ $('#estancos-preparar').onclick = async () => {
   const ids = EST.estancos.filter(e => estSel.has(e.id)).map(e => e.id), formatos = formatsFor(EST, ids);
   // Marca exactamente esos formatos (solo los del proyecto; la biblioteca general no se toca).
   state.profile = 'proyecto'; $('#format-profile').value = 'proyecto'; syncCompat();
-  projectFormatList().forEach(f => { f.on = formatos.includes(f.id); });
+  FORMATOS.filter(f => f.proyecto || f.base).forEach(f => { f.on = formatos.includes(f.id); });
   buildGrid();
   const formats = formatos.map(fmtById).filter(Boolean);
   pkg = {id: ++pkgSeq, ids, formatos, plan: packagePlan(EST, ids, projectFormatList()), fuente: await packageSource(), files: new Map(), items: new Map(), fallos: new Map(), publicar: $('#estancos-stock').checked, stock: new Map(), log: [], running: true, published: false, generado: new Date().toISOString()};
@@ -2265,19 +2274,22 @@ async function loadFicha(entry) {
   fichaCache.set(entry.id, out);
   return out;
 }
-const projectName = id => PROJECTS.find(p => p.id === id)?.nombre || id;
+// El nombre del cliente es el de su ficha («Starbucks»); Yokup puede llamar al proyecto de otra manera.
+const nombreDe = p => p.ficha?.nombre || p.nombre;
+const projectName = id => { const p = PROJECTS.find(p => p.id === id); return p ? nombreDe(p) : id; };
 function renderProjects() {
   const sel = $('#adapter-project'); if (!sel) return;
   const option = (parent, value, text) => { const o = document.createElement('option'); o.value = value; o.textContent = text; parent.appendChild(o); };
   const group = (label, list, text) => { if (!list.length) return; const g = document.createElement('optgroup'); g.label = label; list.forEach(p => option(g, p.id, text(p))); sel.appendChild(g); };
   sel.replaceChildren();
-  option(sel, GENERAL, t('General (sin proyecto)', 'General (no project)'));
+  // Una cuenta con cliente trabaja solo en sus proyectos: General queda para el equipo y para quien no tiene cliente.
+  if (!Array.isArray(CLIENTES) || !PROJECTS.length) option(sel, GENERAL, t('General (sin proyecto)', 'General (no project)'));
   const own = PROJECTS.filter(p => p.propios), rest = PROJECTS.filter(p => !p.propios);
   const count = p => (p.ficha.formatos?.estandar || 0) + (p.ficha.formatos?.especiales || 0) + (p.ficha.instalaciones || 0);
-  group(t('Con formatos propios', 'With own formats'), own, p => `${p.nombre} (${count(p)}) ${t('formatos', 'formats')}`);
+  group(t('Con formatos propios', 'With own formats'), own, p => `${nombreDe(p)} (${count(p)}) ${t('formatos', 'formats')}`);
   group(projectScoped ? t('Proyectos · vertical y horizontal', 'Projects · portrait and landscape') : t('Proyectos de Yokup', 'Yokup projects'), rest, p => p.nombre);
   if (state.proyecto !== GENERAL && !PROJECTS.some(p => p.id === state.proyecto)) option(sel, state.proyecto, state.proyecto);
-  sel.value = state.proyecto;
+  sel.value = state.proyecto; sel.disabled = sel.options.length < 2;
 }
 function renderProjectStatus(extra = '') {
   const box = $('#project-status'); if (!box) return;
@@ -2286,9 +2298,9 @@ function renderProjectStatus(extra = '') {
   const own = FORMATOS.filter(f => f.proyecto && !f.especial).length, walls = FORMATOS.filter(f => f.especial).length, myblu = FORMATOS.filter(f => f.proyecto && f.myblu).length;
   const what = state.proyecto === GENERAL ? t('Biblioteca general, sin ajustes de cliente.', 'General library, no client settings.')
     : FICHA && (own + walls || FICHA.instalaciones?.length) ? `${projectScoped ? '' : t('Biblioteca general + ', 'General library + ')}${own} ${t('formatos propios', 'own formats')}${myblu ? ` (${myblu} MyBlu)` : ''}${walls ? ` + ${walls} ${t('videowalls segmentados', 'segmented video walls')}` : ''}${FICHA.instalaciones?.length?' + '+FICHA.instalaciones.length+' '+t('montajes de Creador','Creator layouts'):''}.`
-    : projectScoped ? t('Vertical 9:16 y horizontal 16:9.', 'Portrait 9:16 and landscape 16:9.')
+    : projectScoped ? t('Vertical 9:16, horizontal 16:9 y Custom.', 'Portrait 9:16, landscape 16:9 and Custom.')
       : t('Sin ficha propia: usa solo la biblioteca general.', 'No project file: uses the general library only.');
-  const src = yokupSource === 'live' ? t('Proyectos de Yokup en vivo.', 'Live Yokup projects.')
+  const src = Array.isArray(CLIENTES) ? '' : yokupSource === 'live' ? t('Proyectos de Yokup en vivo.', 'Live Yokup projects.')
     : yokupSource === 'saved' ? t(`Proyectos de Yokup: copia guardada (${yokupDate}).`, `Yokup projects: saved copy (${yokupDate}).`) : '';
   box.textContent = [extra, what, src].filter(Boolean).join(' ');
 }
@@ -2297,7 +2309,7 @@ function renderProfiles() {
   const sel = $('#format-profile'), fam = FICHA?.familias || {}, name = FICHA?.nombre || '';
   const set = (value, label, on) => { const o = sel.querySelector(`option[value="${value}"]`); if (!o) return; o.textContent = label; o.disabled = !on; o.hidden = !on; };
   const ownFormats = FORMATOS.some(isProjectFormat);
-  if (projectScoped) set('standard', state.proyecto === GENERAL ? t('Biblioteca · redes, digital, display e impresión', 'Library · social, digital, display and print') : t('Vertical y horizontal', 'Portrait and landscape'), !ownFormats);
+  if (projectScoped) set('standard', state.proyecto === GENERAL ? t('Biblioteca · redes, digital, display e impresión', 'Library · social, digital, display and print') : t('Vertical, horizontal y Custom', 'Portrait, landscape and Custom'), !ownFormats);
   set('proyecto', fam.proyecto ? (EN ? fam.proyecto.en : fam.proyecto.es) : `${name} · ${t('formatos propios', 'own formats')}`, (projectScoped ? ownFormats : FORMATOS.some(f => f.proyecto && !f.especial)));
   set('especiales', fam.especiales ? (EN ? fam.especiales.en : fam.especiales.es) : `${name} · ${t('videowalls segmentados', 'segmented video walls')}`, FORMATOS.some(f => f.especial));
   sel.value = state.profile;
@@ -2398,22 +2410,31 @@ async function switchProject(id) {
   renderProfiles(); renderCampaigns(); renderProjects(); renderProjectStatus(note); syncURL();
   buildGrid();
 }
-$('#adapter-project').onchange = (e) => { soltarFormatosURL(); switchProject(e.target.value); };
+$('#adapter-project').onchange = (e) => {
+  soltarFormatosURL(); const id = e.target.value;
+  if (window.AdmiraProjectView) window.AdmiraProjectView.select(id === GENERAL ? 'all' : id).catch(error => announce(error.message)); else switchProject(id);
+};
+// Solo lo que la cuenta puede usar: null = sin restricción; [ids] = sus clientes (identidad central de AdmiraNeXT).
+let CLIENTES = null;
+const proyectosDe = list => projectsForAccount(mergeProjects(list, INDEX), CLIENTES);
 // Yokup en vivo: GET público con CORS *. Si tarda o falla, se queda la copia del repositorio.
 function fetchYokup() {
   const ctl = typeof AbortController === 'function' ? new AbortController() : null;
   const timer = ctl ? setTimeout(() => ctl.abort(), 4000) : 0;
   return fetch(YOKUP_URL, {cache: 'no-store', headers: {Accept: 'application/json'}, ...(ctl ? {signal: ctl.signal} : {})})
     .then(r => r.ok ? r.json() : null)
-    .then(json => { const list = parseYokup(json); if (!list.length) return; yokupSource = 'live'; PROJECTS = mergeProjects(list, INDEX); renderProjects(); renderProjectStatus(); })
+    .then(json => { const list = parseYokup(json); if (!list.length) return; yokupSource = 'live'; PROJECTS = proyectosDe(list); renderProjects(); renderProjectStatus(); })
     .catch(() => {}).finally(() => clearTimeout(timer));
 }
 
-const [indexJSON, yokupJSON] = await Promise.all([getJSON('/' + PROJECTS_DIR + 'index.json').catch(() => null), getJSON('/' + PROJECTS_DIR + 'yokup.json').catch(() => null)]);
-INDEX = Array.isArray(indexJSON?.proyectos) ? indexJSON.proyectos : [];
+let sesionViews = null; try { sesionViews = sessionStorage; } catch (_) {}
+const [cuenta, indexJSON, yokupJSON] = await Promise.all([readAccount(fetch.bind(window), sesionViews), getJSON('/' + PROJECTS_DIR + 'index.json').catch(() => null), getJSON('/' + PROJECTS_DIR + 'yokup.json').catch(() => null)]);
+// Sin sesión comprobada no se enseña ningún proyecto de cliente: queda lo genérico.
+CLIENTES = cuenta === undefined ? [] : cuenta;
+INDEX = indexForAccount(Array.isArray(indexJSON?.proyectos) ? indexJSON.proyectos : [], CLIENTES);
 const savedList = parseYokup(yokupJSON);
 if (savedList.length) { yokupSource = 'saved'; yokupDate = String(yokupJSON.actualizado || ''); }
-PROJECTS = mergeProjects(savedList, INDEX);
+PROJECTS = proyectosDe(savedList);
 // Altadis preferences saved before the fichas move to their project once; nothing is deleted.
 let migratedTo = null; try { migratedTo = migrateStorage(localStorage, STORAGE_KEY); } catch (_) {}
 campaignWorkshop=mountCampaign({t,queue,openTwin:f=>twin?.open(f),previewTwin:(f,draw,stamp)=>twin?.preview(f,{draw,stamp}),clientCatalog:INDEX});
@@ -2439,8 +2460,18 @@ const live = fetchYokup();
 let start = initialProject({query, saved: lastProject, projects: PROJECTS, index: INDEX});
 // An id that is not in the saved copy may be a brand-new Yokup project: wait for the live list.
 if (start.unknown) { await live; start = initialProject({query, saved: lastProject, projects: PROJECTS, index: INDEX}); }
+if (esPaginaAdaptador(location.pathname)) {
+  start.id = accountProject(start.id, PROJECTS, CLIENTES);
+  let almacen = null; try { almacen = localStorage; } catch (_) {}
+  // XpaceOS → «Usar en Adaptador»: el plano llega en el fragmento y sustituye al Custom guardado.
+  const llega = planoDeFragmento(location.hash);
+  CUSTOM = llega ? guardarCustom(almacen, llega) : leerCustom(almacen);
+  if (llega) history.replaceState(history.state, '', location.pathname + location.search);
+}
 await switchProject(start.id);
-if (start.unknown) renderProjectStatus(t(`«${start.unknown}» no es un proyecto de Yokup: se usa ${projectName(start.id) === GENERAL ? 'General' : projectName(start.id)}.`, `«${start.unknown}» is not a Yokup project: using ${projectName(start.id) === GENERAL ? 'General' : projectName(start.id)}.`));
+if (cuenta === undefined) renderProjectStatus(t('No se pudo comprobar tu sesión: solo se muestran los formatos genéricos. Recarga la página.', 'Could not check your session: only generic formats are shown. Reload the page.'));
+else if (start.unknown && Array.isArray(CLIENTES)) renderProjectStatus(t(`Tu cuenta no tiene «${start.unknown}».`, `Your account does not include «${start.unknown}».`));
+else if (start.unknown) renderProjectStatus(t(`«${start.unknown}» no es un proyecto de Yokup: se usa ${projectName(start.id) === GENERAL ? 'General' : projectName(start.id)}.`, `«${start.unknown}» is not a Yokup project: using ${projectName(start.id) === GENERAL ? 'General' : projectName(start.id)}.`));
 aplicarFormatosURL();
 emptySource(); loop();
 const requestedStock=new URLSearchParams(location.search).get('stock');
@@ -2475,7 +2506,7 @@ function endTwinPlayback(){
   twinPlayback=null;
 }
 twin=mountTwin({t,start:startTwinPlayback,end:endTwinPlayback,transport:campaignWorkshop?.twinPlayback,ready:()=>campaignWorkshop?.active()?campaignWorkshop.ready():mediaReady(),destino:f=>f.installation?{ancho:f.installation.width,alto:f.installation.height}:destino(f),formats:()=>campaignWorkshop?.active()?campaignWorkshop.formats():projectScoped
-  ? [...adaptationFormats(state.proyecto, FORMATOS).filter(f=>state.proyecto!==GENERAL||isClassicFormat(f)),...installationPanel.formats()]
+  ? [...adaptationFormats(state.proyecto, FORMATOS).filter(f=>state.proyecto!==GENERAL||isClassicFormat(f)||f.xpaceos),...installationPanel.formats()]
   : FORMATOS.filter(isProjectFormat),background:f=>studio?.background(f),shops:()=>EST?.estancos,shop:()=>studio?.shop(),selectShop:id=>studio?.selectShop(id),draw:(cv,f,bg)=>{
   if(campaignWorkshop?.active()&&campaignWorkshop.draw(cv,f))return;
   if(f.installation){paint(cv,{ancho:f.installation.width,alto:f.installation.height},'blur',defaults());return;}
@@ -2504,12 +2535,41 @@ async function exportAdvertisements(formats,kinds,extra){
  }
 }
 
-// Expert project filter: independent of branding and account permissions.
+// Panel de proyectos: lo que hay siempre (vertical, horizontal y Custom) y los formatos de los proyectos de la cuenta.
 if(esPaginaAdaptador(location.pathname)){
+  const medida=f=>{const d=f.custom||{'9:16':[1080,1920],'16:9':[1920,1080]}[f.id]||[1,1];return{id:f.id,nombre:f.nombre,w:d[0],h:d[1],xpaceos:!!f.xpaceos,pantallas:f.pantallas||0};};
+  // Formatos de un proyecto, esté abierto o no: los de siempre aparte y los suyos por grupos.
+  const describir=async id=>{
+    const entry=INDEX.find(x=>x.id===id),{ficha=null,lists={}}=entry?await loadFicha(entry):{};
+    const todos=projectLibrary([...createCatalog(EN).filter(isClassicFormat),...formatosDePlano(CUSTOM,EN).formatos],ficha,lists,EN);
+    const base=baseFormats(id,todos),propios=todos.filter(f=>f.proyecto&&!base.includes(f));
+    return{base:base.map(medida),layouts:ficha?.instalaciones||[],groups:sizeGroups(propios,'proyecto').map(g=>({id:g.id,label:EN?g.en:g.es,formats:g.members.map(medida)}))};
+  };
+  const almacen=()=>{try{return localStorage;}catch(_){return null;}};
+  const cambiarCustom=async aviso=>{await switchProject(state.proyecto);await window.AdmiraProjectView.update();announce(aviso);};
+  const infoCustom=()=>{
+    if(!CUSTOM)return t('Tu composición de pantallas del canvas de XpaceOS en Win95. Todavía no la has traído a este navegador.','Your screen layout from the XpaceOS canvas in Win95. Not in this browser yet.');
+    const {formatos,omitidas}=formatosDePlano(CUSTOM,EN),fuera=motivo=>omitidas.filter(o=>o.motivo===motivo).map(o=>o.nombre);
+    const partes=[t(`${CUSTOM.pantallas.length} elementos en el plano, ${formatos.length} ${formatos.length===1?'formato':'formatos'}.`,`${CUSTOM.pantallas.length} items in the layout, ${formatos.length} ${formatos.length===1?'format':'formats'}.`)];
+    const nota=(lista,es,en)=>{if(lista.length)partes.push(t(es,en)+': '+lista.join(', ')+'.');};
+    if(fuera('navegador').length)partes.push(t('«Este navegador» no cuenta: es una ventana, no una pantalla.','«This browser» does not count: it is a window, not a screen.'));nota(fuera('sin-resolucion'),'Sin resolución en XpaceOS','No resolution in XpaceOS');
+    nota(fuera('pequena'),'Demasiado pequeña para vídeo','Too small for video');nota(fuera('ya-por-defecto'),'Ya cubierta por vertical u horizontal','Already covered by portrait or landscape');
+    if(CUSTOM.at)partes.push(t('Traído el ','Brought on ')+new Date(CUSTOM.at).toLocaleString(EN?'en-GB':'es-ES',{dateStyle:'short',timeStyle:'short'})+'.');
+    return partes.join(' ');
+  };
   try{
-    const {mountProjectView}=await import('/assets/project-scope.mjs?v=creator-project-20261114');
-    const css=document.createElement('link');css.rel='stylesheet';css.href='/assets/project-scope.css?v=20261114-project-1';document.head.append(css);
-    window.AdmiraProjectView=await mountProjectView({host:document.querySelector('.adapt-main'),onLayout:async id=>{const u=new URL(location.href);u.searchParams.set('instalacion',id);history.replaceState(history.state,'',u.pathname+u.search);installationPanel.update(FICHA);if(mediaReady())goStep(2);else announce(t('Elige un contenido para preparar el montaje seleccionado.','Choose content to prepare the selected layout.'));},onSelect:async id=>{
+    const {mountProjectView}=await import('/assets/project-scope.mjs?v=account-projects-1');
+    const css=document.createElement('link');css.rel='stylesheet';css.href='/assets/project-scope.css?v=account-projects-1';document.head.append(css);
+    window.AdmiraProjectView=await mountProjectView({host:document.querySelector('.adapt-main'),projects:()=>[...INDEX.map(x=>PROJECTS.find(p=>p.id===x.id)).filter(Boolean),...PROJECTS.filter(p=>!p.ficha)].map(p=>({...p,nombre:nombreDe(p)})),restricted:Array.isArray(CLIENTES),current:()=>state.proyecto,describe:describir,
+      isOn:id=>!!fmtById(id)?.on,onToggle:id=>{const f=fmtById(id);if(!f)return;f.on=!f.on;buildGrid();},
+      custom:{url:XPACEOS_URL,info:infoCustom,plan:()=>CUSTOM?{...mapaDePlano(CUSTOM),nombre:CUSTOM.nombre}:null,
+        bring:async()=>{
+          let plano;try{plano=await pedirPlano();}catch(error){window.AdmiraProjectView.say(mensajeCustom(error,EN));return;}
+          CUSTOM=guardarCustom(almacen(),{...plano,at:new Date().toISOString()});
+          await cambiarCustom(t('Custom actualizado con el plano de XpaceOS.','Custom updated with the XpaceOS layout.'));
+        },
+        remove:async()=>{quitarCustom(almacen());CUSTOM=null;await cambiarCustom(t('Custom quitado de este navegador.','Custom removed from this browser.'));}},
+      onLayout:async id=>{const u=new URL(location.href);u.searchParams.set('instalacion',id);history.replaceState(history.state,'',u.pathname+u.search);installationPanel.update(FICHA);if(mediaReady())goStep(2);else announce(t('Elige un contenido para preparar el montaje seleccionado.','Choose content to prepare the selected layout.'));},onSelect:async id=>{
       if(state.proyecto!==id){soltarFormatosURL();await switchProject(id);}
       if(new URLSearchParams(location.search).get('formatos')==='todos'){
         const own=availableFormats();FORMATOS.forEach(f=>f.on=own.includes(f));
@@ -2517,5 +2577,12 @@ if(esPaginaAdaptador(location.pathname)){
       }
       const u=new URL(location.href);u.searchParams.set('expertProject',id===GENERAL?'all':id);history.replaceState(history.state,'',u.pathname+u.search);
     }});
+    // /marca <cliente> en la CLI Experto: el Adaptador pasa al proyecto de ese cliente. Al cargar manda la dirección.
+    let clienteVisto=window.PixeriaCliente?.actual?.()?.id??null;
+    document.addEventListener('pixeria:cliente',e=>{
+      const id=e.detail?.id??null,primero=clienteVisto===null;if(id===clienteVisto)return;clienteVisto=id;
+      if(window.PixeriaCliente?.esDefecto?.()||(primero&&query))return;
+      const p=indexForAccount(INDEX,[id])[0];if(p&&p.id!==state.proyecto)window.AdmiraProjectView.select(p.id).catch(error=>announce(error.message));
+    });
   }catch(error){announce(error.message);}
 }
