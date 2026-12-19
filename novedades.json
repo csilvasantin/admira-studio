@@ -383,5 +383,8 @@
     "Adaptador: los vídeos largos en 1080p ya no se rechazan; se ajusta la calidad para que quepan.",
     "Adaptador: al abrir una pieza desde el Stock, las copias llevan su título real.",
     "Privacidad y términos se pueden leer sin iniciar sesión."
+  ],
+  "v.19.12.2026.r3.21:47": [
+    "Las páginas arrancan antes: sus estilos ya no dependen de otro dominio, que a veces no respondía."
   ]
 }

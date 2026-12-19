@@ -95,9 +95,24 @@
     "Los seis primeros pares de «sustituciones» llevan cada worker/bucket a su dominio",
     "propio (api/bridge/imagen/whitelist/scheduler/stock.admira.store). Quedarán sin",
     "efecto cuando Pixeria haga la misma migración en origen; hasta entonces evitan",
-    "que el siguiente ./sync.sh devuelva admira.studio a workers.dev."
+    "que el siguiente ./sync.sh devuelva admira.studio a workers.dev.",
+    "admira-design (19-dic-2026): las tres primeras «sustituciones» cambian www.carlossilva.info/admira-design/",
+    "por la copia de assets/admira-design/. Ese dominio también deja de responder en algunas redes y cada página",
+    "esperaba unos 20 s a que fallase. Cómo actualizar la copia: assets/admira-design/LEEME.md."
   ],
   "sustituciones": [
+    [
+      "  <link rel=\"preconnect\" href=\"https://www.carlossilva.info\" crossorigin>\n",
+      ""
+    ],
+    [
+      "  <link rel=\"dns-prefetch\" href=\"https://www.carlossilva.info\">\n",
+      ""
+    ],
+    [
+      "https://www.carlossilva.info/admira-design/",
+      "/assets/admira-design/"
+    ],
     [
       "pixer-eleven.csilvasantin.workers.dev",
       "api.admira.store"
@@ -307,7 +322,8 @@
     "privacidad.html",
     "en/privacy.html",
     "docs/exportador-redes.md",
-    "docs/youtube-compartir.md"
+    "docs/youtube-compartir.md",
+    "assets/admira-design/"
   ],
   "_por_que_propios": [
     "Existen solo en admira.studio y no tienen equivalente en Pixeria. El sync no los toca",
@@ -317,7 +333,8 @@
     "assets/studio-workflow/ (22-oct-2026): presentación compacta propia del Creador de Studio; marca.json inyecta sus recursos y declara las acciones de la portada ES/EN. No cambia el motor compartido de campañas.",
     "Exportador a redes (19-dic-2026): publicar/, assets/publicar-redes.*, functions/api/redes/, functions/_redes*.js, functions/_pieza-cliente.js, terminos.html, en/terms.html y docs/exportador-redes.md solo existen aquí. Las cuentas se conectan con la sesión y las direcciones de vuelta de admira.studio.",
     "privacidad.html, en/privacy.html, functions/_stock-proxy.js, functions/stock-upload/ y docs/youtube-compartir.md también existen en Pixeria, pero aquí llevan cambios de los que depende el exportador.",
-    "CUIDADO: el exportador añade además unas líneas a ficheros que siguen siendo compartidos y que ./sync.sh --aplicar pisaría: functions/_middleware.js, functions/_auth.js, stock.html, en/stock.html, adaptaciones/adaptaciones.js, adaptaciones/export-queue.js y extensions/. Hay que portarlos antes de sincronizar."
+    "CUIDADO: el exportador añade además unas líneas a ficheros que siguen siendo compartidos y que ./sync.sh --aplicar pisaría: functions/_middleware.js, functions/_auth.js, stock.html, en/stock.html, adaptaciones/adaptaciones.js, adaptaciones/export-queue.js y extensions/. Hay que portarlos antes de sincronizar.",
+    "assets/admira-design/ (19-dic-2026): copia exacta del sistema de diseño compartido (repositorio admira-design), para no depender de otro dominio. No se edita aquí."
   ],
   "incluidos": [
     "/assets/xpaces/README.md",

@@ -20,7 +20,7 @@
       if(q==='on'||q==='off') on = q;              // escape puntual, solo esta carga
     }catch(e){}
     if(on!=='on') return;                          // sitio normal SOLO con ?gate=off explícito
-    var s=document.createElement('script'); s.src='/auth-gate.js?v=19.12.2026.r2.2117';
+    var s=document.createElement('script'); s.src='/auth-gate.js?v=19.12.2026.r3.2147';
     (document.head||document.documentElement).appendChild(s);
     // Si a los 10s el gate sigue bloqueando y no hay sesión, lo más probable es que el
     // origen aún no esté autorizado en Google → mensaje claro en pantalla.
@@ -38,7 +38,7 @@
   <title>Admira Studio · Referencia en creación de contenidos con IA</title>
   <meta name="description" content="Admira Studio es la referencia para crear contenido con IA y operarlo en producción real: radar de modelos, método, pipelines y Pixer Feed (signage IA para pantallas y directo en eventos).">
   <meta name="theme-color" content="#020602">
-  <meta name="admiranext-version" content="Admira Studio v.19.12.2026.r2.21:17">
+  <meta name="admiranext-version" content="Admira Studio v.19.12.2026.r3.21:47">
   <meta property="og:title" content="Admira Studio · Creación de contenidos con IA">
   <meta property="og:description" content="Radar de modelos, método de producción y Pixer Feed: el sistema que empuja contenido IA generado a pantallas y directo en eventos en vivo.">
   <meta property="og:type" content="website">
@@ -53,14 +53,12 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
   <link rel="apple-touch-icon" href="/assets/favicon-180.png">
   <link rel="preload" as="image" type="image/avif" imagesrcset="assets/hero-pixeria-800.avif 800w, assets/hero-pixeria.avif 1408w" imagesizes="100vw" fetchpriority="high">
-  <link rel="preconnect" href="https://www.carlossilva.info" crossorigin>
-  <link rel="dns-prefetch" href="https://www.carlossilva.info">
-  <link rel="stylesheet" href="https://www.carlossilva.info/admira-design/tokens.css">
-  <link rel="stylesheet" href="https://www.carlossilva.info/admira-design/nav.css">
-  <link rel="preload" as="style" href="https://www.carlossilva.info/admira-design/contact-panel.css" onload="this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://www.carlossilva.info/admira-design/contact-panel.css"></noscript>
-  <script defer src="https://www.carlossilva.info/admira-design/contact-panel.js"></script>
-  <link rel="stylesheet" href="assets/styles.css?v=19.12.2026.r2.2117">
-  <link rel="stylesheet" href="assets/cuadratura.css?v=19.12.2026.r2.2117">
+  <link rel="stylesheet" href="/assets/admira-design/tokens.css">
+  <link rel="stylesheet" href="/assets/admira-design/nav.css">
+  <link rel="preload" as="style" href="/assets/admira-design/contact-panel.css" onload="this.rel='stylesheet'"><noscript><link rel="stylesheet" href="/assets/admira-design/contact-panel.css"></noscript>
+  <script defer src="/assets/admira-design/contact-panel.js"></script>
+  <link rel="stylesheet" href="assets/styles.css?v=19.12.2026.r3.2147">
+  <link rel="stylesheet" href="assets/cuadratura.css?v=19.12.2026.r3.2147">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -92,7 +90,7 @@
     }
   }
   </script>
-  <script defer src="/assets/site-nav.js?v=19.12.2026.r2.2117"></script>
+  <script defer src="/assets/site-nav.js?v=19.12.2026.r3.2147"></script>
 </head>
 <body>
   <!-- Cuadratura: los paneles entran cerrados en cada carga (sin parpadeo) y se superponen al contenido -->
@@ -171,7 +169,7 @@
         <a href="/clearchannel/"><b>Demo Clear Channel</b><small>Pixer Feed en vivo sobre pantallas reales</small></a>
       </nav>
       <div class="rail-options-meta" aria-label="Release de Admira Studio">
-        <span class="rail-ver" data-release-signature>Admira Studio v.19.12.2026.r2.21:17 · DeepAgent Neo · MacStudio · c5ad10b · clean</span>
+        <span class="rail-ver" data-release-signature>Admira Studio v.19.12.2026.r3.21:47 · DeepAgent Neo · MacStudio · f1ee4e2 · clean</span>
       </div>
     </aside>
     <!-- ══ CENTRO · lo importante: hero + radar + formatos ══ -->
@@ -185,7 +183,7 @@
       <div class="hero-shade" aria-hidden="true"></div>
       <div class="hero-content">
         <p class="eyebrow">AI content intelligence</p>
-        <h1>Admira Studio</h1><script defer src="/assets/intro-studio/intro.js?v=19.12.2026.r2.2117"></script>
+        <h1>Admira Studio</h1><script defer src="/assets/intro-studio/intro.js?v=19.12.2026.r3.2147"></script>
         <p class="hero-copy">La referencia para crear, dirigir y publicar contenidos con inteligencia artificial sin perder el control.</p>
         <div class="hero-actions">
           <a class="button primary" href="/creador/">Crear campaña</a>
@@ -597,10 +595,10 @@
       targets.forEach(el => io.observe(el));
     })();
   </script>
-  <script defer src="/assets/radar.js?v=19.12.2026.r2.2117"></script>
-  <script defer src="/assets/matrix-rain.js?v=19.12.2026.r2.2117"></script>
-  <script defer src="/assets/newsletter.js?v=19.12.2026.r2.2117"></script>
-  <script defer src="/assets/cuadratura.js?v=19.12.2026.r2.2117"></script>
+  <script defer src="/assets/radar.js?v=19.12.2026.r3.2147"></script>
+  <script defer src="/assets/matrix-rain.js?v=19.12.2026.r3.2147"></script>
+  <script defer src="/assets/newsletter.js?v=19.12.2026.r3.2147"></script>
+  <script defer src="/assets/cuadratura.js?v=19.12.2026.r3.2147"></script>
   <script src="/assets/admira-version-watch.js" defer></script>
 </body>
 </html>
