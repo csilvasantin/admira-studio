@@ -1,23 +1,20 @@
 {
-  "version": "v.19.12.2026.r2.21:17",
-  "deployedAt": "2026-12-19T20:17:09Z",
+  "version": "v.19.12.2026.r3.21:47",
+  "deployedAt": "2026-12-19T20:47:39Z",
   "author": "DeepAgent Neo",
   "agent": "DeepAgent Neo",
   "deployer": "DeepAgent Neo",
   "machine": "MacStudio",
   "signature": "DeepAgent Neo · MacStudio",
-  "git": "c5ad10b4e5aa58b8134c424dd17d29932f624f30",
-  "gitFull": "c5ad10b4e5aa58b8134c424dd17d29932f624f30",
-  "gitShort": "c5ad10b",
+  "git": "f1ee4e2edc185e3f23e0764d082f369d2ec49b54",
+  "gitFull": "f1ee4e2edc185e3f23e0764d082f369d2ec49b54",
+  "gitShort": "f1ee4e2",
   "dirty": false,
   "novedades": [
-    "Publicar en redes: cada cliente podrá conectar su YouTube o su LinkedIn y publicar sus piezas. Todavía cerrado, pendiente del piloto.",
-    "Adaptador: los vídeos largos en 1080p ya no se rechazan; se ajusta la calidad para que quepan.",
-    "Adaptador: al abrir una pieza desde el Stock, las copias llevan su título real.",
-    "Privacidad y términos se pueden leer sin iniciar sesión."
+    "Las páginas arrancan antes: sus estilos ya no dependen de otro dominio, que a veces no respondía."
   ],
   "rollback": {
-    "git": "2d63e2b7d690eedceb13fdb7e0312049416822b1"
+    "git": "c494b5e22727be1cd776eb20b2e12ced916f13e9"
   },
   "sourcePatches": [
     ".source-patches/altadis-18-formato-url.json",
