@@ -2481,7 +2481,13 @@ aplicarFormatosURL();
 emptySource(); loop();
 const requestedStock=new URLSearchParams(location.search).get('stock');
 if(/^[a-zA-Z0-9_-]{1,160}$/.test(requestedStock||'')){
-  try{await cargarFuente({url:'https://api.admira.store/stock/asset/'+encodeURIComponent(requestedStock),nombre:'Stock '+requestedStock,origin:{id:requestedStock,title:'Stock '+requestedStock},clase:'video',origen:'stock'});}
+  try{
+    // El título real, el mismo que al elegirla en la lista: con él se nombran las copias que se guardan. Si la lista tarda, se sigue sin él.
+    const item=await Promise.race([window.PixeriaStock?.ficha?.(requestedStock),new Promise(done=>setTimeout(done,6000,null))]).catch(()=>null);
+    const title=item?.titulo||'Stock '+requestedStock;
+    await cargarFuente({url:item?.url||item?.mediaUrl||'https://api.admira.store/stock/asset/'+encodeURIComponent(requestedStock),nombre:title,origin:{id:requestedStock,title,composition:compositionFromStock(item)},origen:'stock',
+      clase:!item||item.type==='video'?'video':undefined,mime:item?.mime,ext:window.PixeriaStockFuentes?.extension(item)||item?.ext});
+  }
   catch{announce(t('No se pudo cargar el contenido importado. Puedes elegirlo en Stock.','Could not load imported content. Select it from Stock.'));}
 }
 

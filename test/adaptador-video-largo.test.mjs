@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
 import {exportJob, exportBudget, fitLongVideo} from '../adaptaciones/adapter-core.mjs';
 
 const SRC = {ancho: 1920, alto: 1080}, S = {fx: .5, fy: .5, zoom: 1};
@@ -34,4 +36,20 @@ test('el bitrate de un formato de proyecto es una especificación: no se toca', 
   assert.equal(fitLongVideo(138, [job(18000)], [null]), null);
   const fijo = job(4000), out = fitLongVideo(138, [fijo, job()], [null, 2500]);
   assert.equal(out[0], fijo); assert.ok(out[1].bitrateKbps < 8000);
+});
+
+// Al abrir por ?stock=<id> (el botón Adaptar de la página Stock), la pieza se identifica con su título real.
+test('PixeriaStock.ficha: espera a la lista y devuelve la pieza con su título, o null', async () => {
+  const items = [{id: 'a-1', type: 'video', title: 'Stock · Good design is...', url: 'https://x.test/a.mp4', mime: 'video/mp4'}];
+  const nodo = () => ({set innerHTML(v) { this.value = String(v); }, value: ''});
+  const document = {readyState: 'complete', createElement: nodo, querySelector: () => null, querySelectorAll: () => [], getElementById: () => null, addEventListener() {}, documentElement: {lang: 'es'}};
+  const window = {document, addEventListener() {}, location: {search: '', pathname: '/adaptaciones/'}};
+  const ctx = {window, document, location: window.location, setTimeout, clearTimeout, AbortController, URLSearchParams, URL, Promise, Object, console, localStorage: {getItem: () => null, setItem() {}},
+    fetch: async () => ({ok: true, status: 200, headers: {get: () => 'application/json'}, json: async () => ({items, total: 1})})};
+  ctx.self = ctx.globalThis = window; Object.assign(window, {fetch: ctx.fetch, setTimeout, clearTimeout});
+  vm.createContext(ctx);
+  for (const f of ['stock-fuentes.js', 'stock-select.js']) vm.runInContext(readFileSync(new URL(`../adaptaciones/${f}`, import.meta.url), 'utf8'), ctx);
+  const ficha = await window.PixeriaStock.ficha('a-1');
+  assert.equal(ficha?.titulo, 'Good design is...'); assert.equal(ficha.url, 'https://x.test/a.mp4');
+  assert.equal(await window.PixeriaStock.ficha('no-existe'), null);
 });

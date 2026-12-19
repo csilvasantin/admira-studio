@@ -297,9 +297,12 @@
     pintar();
     setTimeout(function () { esperaAgotada = true; pintar(); }, ESPERA_CLIENTE_MS);
     document.addEventListener('pixeria:cliente', pintar);
-    cargar().then(function (items) { videos = items; pintar(); }, function () { error = true; pintar(); });
+    cargar().then(function (items) { videos = items; pintar(); avisarCarga(items); }, function () { error = true; pintar(); avisarCarga([]); });
   }
+  // Ficha de una pieza por su id, cuando la lista haya llegado (null si no está): la usa el enlace ?stock=<id>.
+  var avisarCarga, carga = new Promise(function (ok) { avisarCarga = ok; });
   window.PixeriaStock = {
+    ficha: function (id) { return carga.then(function (items) { var it = items.filter(function (x) { return String(x.id) === String(id); })[0]; return it ? Object.assign({}, it, {titulo: titulo(it)}) : null; }); },
     total: function () { return videos ? videos.length : null; },
     visibles: function () { return videos ? mostrados.length : null; },
     item: function (url) { return (videos || []).filter(function (it) { return (it.url || it.mediaUrl) === url; })[0] || null; },
