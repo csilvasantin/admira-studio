@@ -1,22 +1,22 @@
 {
-  "version": "v.18.12.2026.r1.22:20",
-  "deployedAt": "2026-12-18T21:20:56Z",
+  "version": "v.19.12.2026.r1.16:07",
+  "deployedAt": "2026-12-19T15:07:41Z",
   "author": "DeepAgent Neo",
   "agent": "DeepAgent Neo",
   "deployer": "DeepAgent Neo",
   "machine": "MacStudio",
   "signature": "DeepAgent Neo · MacStudio",
-  "git": "3a46ef9319535c4a89fc6f32c6eea2d9a725e05b",
-  "gitFull": "3a46ef9319535c4a89fc6f32c6eea2d9a725e05b",
-  "gitShort": "3a46ef9",
+  "git": "c83cdbe71e73136b0a634f6ecf1d09f6713280b7",
+  "gitFull": "c83cdbe71e73136b0a634f6ecf1d09f6713280b7",
+  "gitShort": "c83cdbe",
   "dirty": false,
   "novedades": [
-    "Adaptador: en vídeo el recorte sigue al sujeto plano a plano; caras y objetos se detectan en tu navegador, sin coste.",
-    "Creativo en cada tarjeta: la IA añade lo que falta alrededor del original, que queda intacto. GOOD (≈ 0,04 $) o BEST a 2K (≈ 0,14 $).",
-    "En vídeo, GOOD vídeo inventa los márgenes con movimiento durante todo el vídeo en el Mac Studio, sin coste."
+    "Adaptador: cada cuenta ve solo los formatos de su proyecto (Altadis, Starbucks…); el equipo los ve todos.",
+    "Vertical, horizontal y Custom salen siempre los primeros y marcados, en cualquier proyecto.",
+    "Custom es tu plano de XpaceOS en el Win95 de admira.live: con «Usar en Adaptador» allí o «Traer desde XpaceOS» aquí."
   ],
   "rollback": {
-    "git": "0ce10263b69a2564f45388118526914af34c9d2f"
+    "git": "a62cff8349815714a22a5af65f4a5b96a00d2ba6"
   },
   "sourcePatches": [
     ".source-patches/altadis-18-formato-url.json",
