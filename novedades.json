@@ -377,5 +377,11 @@
     "Adaptador: cada cuenta ve solo los formatos de su proyecto (Altadis, Starbucks…); el equipo los ve todos.",
     "Vertical, horizontal y Custom salen siempre los primeros y marcados, en cualquier proyecto.",
     "Custom es tu plano de XpaceOS en el Win95 de admira.live: con «Usar en Adaptador» allí o «Traer desde XpaceOS» aquí."
+  ],
+  "v.19.12.2026.r2.21:17": [
+    "Publicar en redes: cada cliente podrá conectar su YouTube o su LinkedIn y publicar sus piezas. Todavía cerrado, pendiente del piloto.",
+    "Adaptador: los vídeos largos en 1080p ya no se rechazan; se ajusta la calidad para que quepan.",
+    "Adaptador: al abrir una pieza desde el Stock, las copias llevan su título real.",
+    "Privacidad y términos se pueden leer sin iniciar sesión."
   ]
 }

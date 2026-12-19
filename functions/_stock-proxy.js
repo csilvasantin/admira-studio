@@ -46,3 +46,13 @@ export async function respuesta(r) {
   const text = await r.text();
   return new Response(text, {status: r.status, headers: {'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store'}});
 }
+
+// El trozo sigue siendo un stream, con su longitud garantizada aguas arriba. FixedLengthStream
+// (runtime de Workers) asegura el Content-Length —R2 rechaza un trozo de longitud desconocida— y
+// corta si llegan más o menos bytes de los anunciados. Fuera de Workers (tests) va tal cual.
+export function conLongitud(body, length) {
+  if (typeof FixedLengthStream !== 'function') return body;
+  const fijo = new FixedLengthStream(length);
+  body.pipeTo(fijo.writable).catch(() => {});
+  return fijo.readable;
+}

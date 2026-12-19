@@ -1,22 +1,23 @@
 {
-  "version": "v.19.12.2026.r1.16:07",
-  "deployedAt": "2026-12-19T15:07:41Z",
+  "version": "v.19.12.2026.r2.21:17",
+  "deployedAt": "2026-12-19T20:17:09Z",
   "author": "DeepAgent Neo",
   "agent": "DeepAgent Neo",
   "deployer": "DeepAgent Neo",
   "machine": "MacStudio",
   "signature": "DeepAgent Neo · MacStudio",
-  "git": "c83cdbe71e73136b0a634f6ecf1d09f6713280b7",
-  "gitFull": "c83cdbe71e73136b0a634f6ecf1d09f6713280b7",
-  "gitShort": "c83cdbe",
+  "git": "c5ad10b4e5aa58b8134c424dd17d29932f624f30",
+  "gitFull": "c5ad10b4e5aa58b8134c424dd17d29932f624f30",
+  "gitShort": "c5ad10b",
   "dirty": false,
   "novedades": [
-    "Adaptador: cada cuenta ve solo los formatos de su proyecto (Altadis, Starbucks…); el equipo los ve todos.",
-    "Vertical, horizontal y Custom salen siempre los primeros y marcados, en cualquier proyecto.",
-    "Custom es tu plano de XpaceOS en el Win95 de admira.live: con «Usar en Adaptador» allí o «Traer desde XpaceOS» aquí."
+    "Publicar en redes: cada cliente podrá conectar su YouTube o su LinkedIn y publicar sus piezas. Todavía cerrado, pendiente del piloto.",
+    "Adaptador: los vídeos largos en 1080p ya no se rechazan; se ajusta la calidad para que quepan.",
+    "Adaptador: al abrir una pieza desde el Stock, las copias llevan su título real.",
+    "Privacidad y términos se pueden leer sin iniciar sesión."
   ],
   "rollback": {
-    "git": "a62cff8349815714a22a5af65f4a5b96a00d2ba6"
+    "git": "2d63e2b7d690eedceb13fdb7e0312049416822b1"
   },
   "sourcePatches": [
     ".source-patches/altadis-18-formato-url.json",

@@ -43,6 +43,14 @@ main { position: relative; display: flex; min-height: 100vh; flex-direction: col
 .project-status { margin: 6px 0 0; color: #a4cbb3; font-size: 10px; }
 .project-status:empty { display: none; }
 
+.export-button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; margin: 12px 0 0; padding: 8px 12px; border: 1px solid var(--green); border-radius: 12px; background: #0b291a; color: var(--green-soft); text-decoration: none; }
+.export-button:hover { background: #103823; }
+.export-button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.export-button b, .export-button small { display: block; }
+.export-button b { color: #fff; font-size: 12px; }
+.export-button small { margin-top: 2px; color: #a4cbb3; font-size: 10px; line-height: 1.4; }
+.export-button i { font-style: normal; }
+
 .youtube-search { display: grid; gap: 8px; margin: 12px 0 0; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
 .search-controls { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 7px; }
 .search-controls input { width: 100%; min-width: 0; height: 34px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: #000804; color: #e6ffef; font-size: 12px; }

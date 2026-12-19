@@ -1,5 +1,9 @@
 # AdmiraStudioImporter
 
+La **1.0.19**, preparada el **19 de diciembre de 2026** y pendiente de envío, añade al panel el botón **Exportar a redes**: abre `https://admira.studio/publicar/` en una pestaña nueva, en el idioma del panel. No pide permisos nuevos y la extensión no interviene en la publicación. Se envía después de la 1.0.18 y con la ventana `/publicar/` ya desplegada. Guía del exportador: [docs/exportador-redes.md](../../docs/exportador-redes.md).
+
+Este código fuente ya es el de la 1.0.19. Para generar el ZIP de la 1.0.18, usa el commit `2d63e2b7`, el último con esa versión.
+
 La **1.0.18**, preparada el **11 de diciembre de 2026** y pendiente de envío, reúne la candidata 1.0.17 del 6 de diciembre (ES/ENG, logo oficial y recuperación del panel) con LinkedIn dentro del panel, la adaptación básica (siempre vertical y horizontal) y el botón **Importar** que explica qué falta cuando está bloqueado. Salta a 1.0.18 porque la 1.0.17 ya se envió a la Chrome Web Store. Conserva los permisos y el servicio de Stock de la 1.0.16.
 
 Si no se confirma la carga del formulario, el panel libera el botón y conserva los datos. Comprueba tu sesión y Stock antes de reintentar para evitar duplicados. Si Stock ya confirmó todo el lote, el panel abre Stock aunque no llegue la ficha final; no repite la importación. Las descargas largas que ya están activas continúan con los límites del servicio.
@@ -13,7 +17,7 @@ Junto a la versión, **ENG** cambia la interfaz a inglés y **ES** vuelve al esp
 Para preparar el paquete de esta versión, sin instalarlo ni enviarlo a Google:
 
 ```sh
-python3 scripts/package-importer.py /ruta/de/salida/AdmiraStudioImporter-v1.0.18.zip
+python3 scripts/package-importer.py /ruta/de/salida/AdmiraStudioImporter-v1.0.19.zip
 ```
 
 Extensión Chrome Manifest V3 para importar imágenes, vídeos y audios desde enlaces públicos al Stock. La 1.0.8 añade prioridades 0, 1 y 2 y selección de pantalla en Studio. La 1.0.7 permite pegar un enlace de LinkedIn en el panel y conserva las opciones de YouTube.

@@ -12,6 +12,22 @@ const PUBLIC_EXTENSION_DOCUMENTS = new Set([
   '/extensions/admira-studio-importer/release.json',
 ]);
 
+// Privacidad y términos se leen sin cuenta: Google y LinkedIn lo exigen para verificar la conexión de cuentas.
+const PUBLIC_LEGAL_DOCUMENT = /^\/(?:en\/)?(?:privacidad|privacy|terminos|terms)(?:\.html|\/)?$/;
+
+// La ventana que publica en las cuentas de los clientes no carga nada de fuera: un script ajeno podría publicar o
+// desconectar con la sesión de quien la tiene abierta. Solo se admiten imágenes de las cuentas y medios del Stock.
+const PUBLISH_PAGE_HEADERS = {
+  'content-security-policy':[
+    "default-src 'none'", "script-src 'self'", "style-src 'self'", "connect-src 'self'",
+    "img-src 'self' data: https://stock.admira.store https://yt3.ggpht.com https://yt3.googleusercontent.com https://media.licdn.com",
+    'media-src https://stock.admira.store', "font-src 'self'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",
+  ].join('; '),
+  'referrer-policy':'no-referrer',
+  'x-content-type-options':'nosniff',
+  'cache-control':'no-store',
+};
+
 // El avatar digital se añade a las páginas que ya pasaron la verja (encargo avatar · 4-oct-2026).
 export async function onRequest(context) {
   const url = new URL(context.request.url);
@@ -20,9 +36,11 @@ export async function onRequest(context) {
       url.searchParams.get('importSource') === 'chrome' && (url.searchParams.get('importFormat') === 'auto' || url.searchParams.get('importDelivery') === '1')) {
     return new Response(null, {status:302,headers:{location:'/importar-enlace/'+url.search,'cache-control':'no-store','referrer-policy':'no-referrer'}});
   }
-  if (/^\/demo\/hawkins(?:\/|$)/i.test(decodePath(url.pathname).replace(/\/{2,}/g, '/'))) {
+  const plainPath = decodePath(url.pathname).replace(/\/{2,}/g, '/');
+  if (/^\/demo\/hawkins(?:\/|$)/i.test(plainPath)) {
     return hawkinsDemo(context, url);
   }
+  if (/^\/publicar(?:\/|$)/i.test(plainPath)) return publishPage(context, url);
   // A moved public address redirects before Studio login; the destination keeps its own perimeter.
   const movedAssets = new Map([
     ['/crear','/assets/'],['/crear/','/assets/'],['/crear/index.html','/assets/'],
@@ -35,7 +53,7 @@ export async function onRequest(context) {
     return new Response(null,{status:301,headers:{location:destination.href,'cache-control':'no-store'}});
   }
 
-  if ((context.request.method === 'GET' || context.request.method === 'HEAD') && PUBLIC_EXTENSION_DOCUMENTS.has(url.pathname)) {
+  if ((context.request.method === 'GET' || context.request.method === 'HEAD') && (PUBLIC_EXTENSION_DOCUMENTS.has(url.pathname) || PUBLIC_LEGAL_DOCUMENT.test(url.pathname))) {
     return context.next();
   }
   const response = await guardedRequest(context);
@@ -71,6 +89,18 @@ async function hawkinsDemo(context, url) {
   return response;
 }
 
+/* /publicar/: la misma verja que cualquier página, pero sin avatar, sello ni presencia y con su propia CSP. La sesión y
+ * las direcciones de vuelta de Google y LinkedIn solo valen en admira.studio, así que www lleva allí antes de entrar. */
+async function publishPage(context, url) {
+  if (url.hostname === 'www.admira.studio') {
+    return new Response(null, {status:302, headers:{...PUBLISH_PAGE_HEADERS, location:'https://admira.studio/publicar/' + url.search}});
+  }
+  const page = await guardedRequest(context);
+  const response = new Response(page.body, page);
+  for (const [key, value] of Object.entries(PUBLISH_PAGE_HEADERS)) response.headers.set(key, value);
+  return response;
+}
+
 async function guardedRequest(context) {
   const {request, env} = context;
   const url = new URL(request.url);
@@ -93,6 +123,7 @@ async function guardedRequest(context) {
   if (url.pathname.startsWith('/creator-ai/')) return context.next(); // Each action verifies the existing session.
   if (url.pathname.startsWith('/creativo-import/')) return context.next(); // Each import relay action checks the session and origin.
   if (url.pathname.startsWith('/creativo-music/')) return context.next(); // The music relay verifies session and origin.
+  if (url.pathname.startsWith('/api/redes/')) return context.next(); // Each action verifies session, origin and client.
   if (url.pathname === '/avatar-ask') return context.next();
   if (url.pathname === '/stock-index') return context.next();
 

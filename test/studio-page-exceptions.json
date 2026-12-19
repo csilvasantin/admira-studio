@@ -91,6 +91,10 @@
     "kind": "screen-output",
     "reason": "Existing fullscreen four-screen Starbucks playback canvas with its own panels, matching the seven-screen playback surface."
   },
+  "publicar/index.html": {
+    "kind": "publish-surface",
+    "reason": "Ventana que publica en las cuentas de YouTube y LinkedIn de los clientes. Solo carga ficheros propios (CSP script-src 'self'): la navegación común y los paneles traen scripts de otros dominios y cambiarían el cliente activo de la web."
+  },
   "crear/index.html": {
     "kind": "redirect",
     "target": "https://www.admira.store/assets/"

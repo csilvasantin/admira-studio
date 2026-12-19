@@ -24,7 +24,7 @@
  * Desde el 9-oct-2026 también suben por aquí la caja 2 del Adaptador (importar.js) y el Stock de
  * admira.studio (app.js), así que funciona igual en admira.studio, en admira.studio y en los previews.
  */
-import {MOTORES, STAGED_KEY, tipoMimeOk, stockBase, cabeceras, error, respuesta} from '../_stock-proxy.js';
+import {MOTORES, STAGED_KEY, tipoMimeOk, stockBase, cabeceras, error, respuesta, conLongitud} from '../_stock-proxy.js';
 import {MAX_LOCAL_BYTES} from '../../assets/stock-local-files.mjs';
 
 // Tope de la ruta = el del Worker (STOCK_STAGED_MAX, 2 GB): el Stock de admira.studio ya subía episodios
@@ -130,12 +130,5 @@ async function reenviarJSON(env, path, body) {
   return respuesta(r);
 }
 
-// El trozo sigue siendo un stream, con su longitud garantizada aguas arriba. FixedLengthStream
-// (runtime de Workers) asegura el Content-Length —R2 rechaza un trozo de longitud desconocida— y
-// corta si llegan más o menos bytes de los anunciados. Fuera de Workers (tests) va tal cual.
-export function conLongitud(body, length) {
-  if (typeof FixedLengthStream !== 'function') return body;
-  const fijo = new FixedLengthStream(length);
-  body.pipeTo(fijo.writable).catch(() => {});
-  return fijo.readable;
-}
+// Vive en _stock-proxy.js porque también la usa el exportador a redes; se reexporta para quien la importaba de aquí.
+export {conLongitud};

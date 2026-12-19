@@ -611,8 +611,9 @@ export async function hasSession(request, env) {
 
 // Quién llama (functions que escriben fuera, p. ej. /players-programar): la misma verja que
 // hasSession —cookie firmada, lista y versión de sesión— pero devolviendo el email y si es la
-// sesión de agente. Sin sesión válida, null.
+// sesión de agente. Sin sesión válida, null. `sid` identifica esta sesión concreta: ata a ella la conexión
+// de cuentas en /api/redes/. Es de uso interno: ninguna respuesta debe devolverlo al navegador.
 export async function sessionInfo(request, env) {
   const session = await readSession(request, env);
-  return session ? {email:session.email, agent:Boolean(session.agent)} : null;
+  return session ? {email:session.email, agent:Boolean(session.agent), sid:String(session.payload.sid || '')} : null;
 }

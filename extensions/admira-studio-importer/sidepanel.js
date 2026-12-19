@@ -57,6 +57,9 @@ function renderInterfaceLanguage() {
   languageButton.title = english ? 'Switch interface to Spanish' : 'Cambiar la interfaz a inglés';
   languageButton.setAttribute('aria-label', languageButton.title);
   document.documentElement.lang = english ? 'en' : 'es';
+  // 1.0.19: «Exportar a redes» es un enlace a la web, en el idioma del panel. Publicar ocurre allí, en una pestaña
+  // normal: Google y LinkedIn no se dejan enmarcar, y así la extensión no necesita permisos nuevos.
+  document.getElementById('exportSocial')?.setAttribute('href', `https://admira.studio/publicar/?lang=${english ? 'en' : 'es'}`);
 }
 languageButton?.addEventListener('click', () => {
   if (globalThis.AdmiraI18n) void AdmiraI18n.setLanguage(AdmiraI18n.getLanguage() === 'en' ? 'es' : 'en');

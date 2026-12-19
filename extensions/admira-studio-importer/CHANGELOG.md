@@ -1,5 +1,16 @@
 # Novedades de AdmiraStudioImporter
 
+## 1.0.19 · Exportar a redes
+
+Preparada el 19-dic-2026 · pendiente de envío. Va después de la 1.0.18, que se envía tal cual.
+
+- Botón **Exportar a redes** en el panel, debajo de la cabecera. Abre `https://admira.studio/publicar/` en una pestaña nueva, en el idioma del panel (ES/ENG). Allí eliges una pieza de Stock, conectas el canal de YouTube o el perfil de LinkedIn del cliente y publicas.
+- Sin permisos nuevos. La extensión solo abre la página: no ve las cuentas, los permisos ni lo que publicas.
+- Lo importado de otras redes, y lo adaptado a partir de ello, no se puede publicar. La ventana lo explica.
+- La descripción de la ficha y la privacidad mencionan también la publicación.
+
+Necesita que la ventana `/publicar/` esté desplegada en la web. Publicar requiere una cuenta autorizada para el cliente; mientras dure el piloto, solo está abierto para algunos.
+
 ## 1.0.18 · LinkedIn en el panel y el botón dice qué falta
 
 Incluye todo lo de la 1.0.17 (candidata del 6-dic-2026: ES/ENG, logo oficial y recuperación del panel). Salta a 1.0.18 porque ese número ya se envió a la Chrome Web Store.

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#030804">
+  <title>Publicar en redes · Admira Studio</title>
+  <!-- La CSP de esta página (functions/_middleware.js) solo admite ficheros propios: nada de estilos
+       ni scripts en línea, ni el avatar o la navegación común. Aquí se publica con cuentas de clientes. -->
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/assets/publicar-redes.css">
+  <script type="module" src="/assets/publicar-redes.mjs"></script>
+</head>
+<body>
+  <svg class="simbolos" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="logo-youtube" viewBox="0 0 28 20"><path fill="#ff0033" d="M27.4 3.1A3.5 3.5 0 0 0 25 .6C22.8 0 14 0 14 0S5.2 0 3 .6A3.5 3.5 0 0 0 .6 3.1 36.7 36.7 0 0 0 0 10a36.7 36.7 0 0 0 .6 6.9A3.5 3.5 0 0 0 3 19.4c2.2.6 11 .6 11 .6s8.8 0 11-.6a3.5 3.5 0 0 0 2.4-2.5A36.7 36.7 0 0 0 28 10a36.7 36.7 0 0 0-.6-6.9Z"/><path fill="#fff" d="m11.2 14.3 7.3-4.3-7.3-4.3v8.6Z"/></symbol>
+    <symbol id="logo-linkedin" viewBox="0 0 24 24"><rect width="24" height="24" rx="3" fill="#0a66c2"/><path fill="#fff" d="M5 9.3h3V19H5zM6.5 4.6a1.75 1.75 0 1 1 0 3.5 1.75 1.75 0 0 1 0-3.5zM10 9.3h2.9v1.3h.1c.4-.8 1.4-1.6 2.9-1.6 3 0 3.6 2 3.6 4.6V19h-3v-4.8c0-1.2 0-2.6-1.6-2.6s-1.8 1.2-1.8 2.5V19H10z"/></symbol>
+  </svg>
+
+  <a class="salto" href="#publicar" data-t="saltar">Ir al contenido</a>
+
+  <header class="barra">
+    <a class="marca" href="/" id="marca">Admira Studio</a>
+    <a class="enlace-barra" href="/stock.html" id="enlace-stock">Stock</a>
+    <span class="sesion" id="sesion"></span>
+    <button type="button" class="idioma" id="idioma" lang="en">English</button>
+  </header>
+
+  <main id="publicar" tabindex="-1">
+    <div class="cabeza">
+      <h1 data-t="titulo-pagina">Publicar en redes</h1>
+      <p data-t="intro">Publica una pieza del Stock en las cuentas de tu cliente.</p>
+    </div>
+
+    <nav aria-label="Pasos" data-t-aria="pasos">
+      <ol class="pasos" id="pasos">
+        <li><a href="#paso-pieza"><span class="paso-marca" id="marca-pieza" aria-hidden="true">1</span><span class="paso-nombre" data-t="paso-pieza">Pieza y cliente</span><span class="paso-dato" id="dato-pieza"></span></a></li>
+        <li><a href="#paso-cuentas"><span class="paso-marca" id="marca-cuentas" aria-hidden="true">2</span><span class="paso-nombre" data-t="paso-cuentas">Cuentas</span><span class="paso-dato" id="dato-cuentas"></span></a></li>
+        <li><a href="#paso-texto"><span class="paso-marca" id="marca-texto" aria-hidden="true">3</span><span class="paso-nombre" data-t="paso-texto">Texto y publicar</span><span class="paso-dato" id="dato-texto"></span></a></li>
+      </ol>
+    </nav>
+
+    <div class="nota" id="aviso" role="alert" hidden></div>
+    <noscript><p class="nota nota-error">Esta página necesita JavaScript. · This page needs JavaScript.</p></noscript>
+
+    <div class="rejilla">
+      <section class="tarjeta" id="paso-pieza" aria-labelledby="h-pieza" tabindex="-1">
+        <h2 id="h-pieza"><span class="num" aria-hidden="true">1</span><span data-t="paso-pieza">Pieza y cliente</span></h2>
+        <div class="campo">
+          <label for="cliente" data-t="cliente">Cliente</label>
+          <select id="cliente" aria-describedby="cliente-nota" disabled></select>
+          <p class="ayuda" id="cliente-nota"></p>
+        </div>
+        <div id="pieza"><p class="cargando" data-t="cargando">Cargando…</p></div>
+        <div id="buscador" hidden>
+          <form id="buscar" role="search">
+            <label for="q" data-t="buscar-pieza">Busca una pieza del Stock</label>
+            <div class="buscar-fila">
+              <input id="q" type="search" maxlength="120" autocomplete="off">
+              <button type="submit" class="boton" data-t="buscar">Buscar</button>
+            </div>
+          </form>
+          <p class="ayuda" id="piezas-estado" role="status"></p>
+          <ul class="piezas" id="piezas"></ul>
+        </div>
+      </section>
+
+      <div class="columna">
+        <section class="tarjeta" id="paso-cuentas" aria-labelledby="h-cuentas" tabindex="-1">
+          <h2 id="h-cuentas"><span class="num" aria-hidden="true">2</span><span data-t="paso-cuentas">Cuentas</span></h2>
+          <div id="confirmaciones"></div>
+          <div id="cuentas"></div>
+          <div class="red" id="ajenas" hidden>
+            <h3 data-t="ajenas-titulo">Tus cuentas en otros clientes</h3>
+            <p class="ayuda" data-t="ajenas-ayuda">Las conectaste tú en clientes que ya no gestionas. No puedes publicar en ellas desde aquí, pero sí desconectarlas.</p>
+            <ul class="cuentas" id="ajenas-lista"></ul>
+          </div>
+          <details class="red" id="administrar" hidden>
+            <summary id="administrar-titulo"></summary>
+            <p class="ayuda" data-t="administrar-ayuda">Las ves porque eres superusuario. Solo puedes desconectarlas.</p>
+            <ul class="cuentas" id="administrar-lista"></ul>
+          </details>
+        </section>
+
+        <section class="tarjeta" id="paso-texto" aria-labelledby="h-texto" tabindex="-1">
+          <h2 id="h-texto"><span class="num" aria-hidden="true">3</span><span data-t="paso-texto">Texto y publicar</span></h2>
+          <div class="campo">
+            <label for="titulo" data-t="titulo">Título</label>
+            <input id="titulo" type="text" autocomplete="off" aria-describedby="cuenta-titulo">
+            <p class="contador" id="cuenta-titulo"></p>
+          </div>
+          <div class="campo">
+            <label for="texto" data-t="texto">Texto</label>
+            <textarea id="texto" rows="5" aria-describedby="cuenta-texto"></textarea>
+            <button type="button" class="boton boton-llano" id="usar-descripcion" data-t="usar-descripcion" hidden>Usar la descripción de la ficha</button>
+            <p class="contador" id="cuenta-texto"></p>
+          </div>
+          <div id="opciones"></div>
+          <div class="final">
+            <p class="legal" id="legal-youtube" hidden></p>
+            <label class="casilla" for="certifico"><input type="checkbox" id="certifico"><span data-t="certifico">Certifico que tengo los derechos de este contenido y permiso para publicarlo en las cuentas marcadas.</span></label>
+            <p class="resumen" id="resumen"></p>
+            <button type="button" class="boton boton-principal" id="subir" data-t="subir" aria-describedby="resumen faltan">Subir</button>
+            <div class="faltan" id="faltan"></div>
+          </div>
+        </section>
+
+        <section class="tarjeta" id="actividad" aria-labelledby="h-actividad" tabindex="-1" hidden>
+          <h2 id="h-actividad" data-t="actividad">Subidas</h2>
+          <p class="nota nota-aviso" id="no-cierres" data-t="no-cierres" hidden>No cierres esta pestaña hasta que termine. Si se cierra, podrás continuar después.</p>
+          <ul class="envios" id="envios"></ul>
+          <details id="otras" hidden><summary id="otras-titulo"></summary><ul class="envios" id="envios-otras"></ul></details>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="pie">
+    <a id="pie-privacidad" href="/privacidad.html" target="_blank" rel="noopener" data-t="privacidad-web">Privacidad</a>
+    <a id="pie-terminos" href="/terminos.html" target="_blank" rel="noopener" data-t="terminos-web">Términos</a>
+  </footer>
+
+  <p class="solo-voz" id="anuncio" aria-live="polite"></p>
+
+  <dialog id="dialogo" aria-labelledby="dialogo-titulo" aria-describedby="dialogo-texto">
+    <h2 id="dialogo-titulo"></h2>
+    <p id="dialogo-texto"></p>
+    <div class="botones">
+      <button type="button" class="boton" id="dialogo-no" data-t="cancelar">Cancelar</button>
+      <button type="button" class="boton boton-peligro" id="dialogo-si"></button>
+    </div>
+  </dialog>
+</body>
+</html>

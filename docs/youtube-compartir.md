@@ -1,6 +1,9 @@
 # Compartir ▸ YouTube (Stock)
 
-Botón **📤 Compartir** en el visor (lightbox) de cualquier vídeo del Stock, incluidas las Cápsulas.
+Sube un vídeo del Stock al **canal de Admira**. Para publicar en las cuentas de un cliente está el
+[exportador a redes](exportador-redes.md), con otros secretos y otro proyecto de Google.
+
+Botón **Subir a YouTube** en la tarjeta de los vídeos del Stock (`data-act="compartir"`).
 Abre un modal con título, descripción y privacidad (por defecto *Oculto/unlisted*) y llama a
 `POST /api/youtube/upload` (Pages Function). También ofrece **🔗 Compartir enlace** (Web Share API o copiar al portapapeles).
 
@@ -18,8 +21,9 @@ Abre un modal con título, descripción y privacidad (por defecto *Oculto/unlist
 2. *Pantalla de consentimiento OAuth*: tipo Externo (o Interno si es Workspace), añadir el scope
    `https://www.googleapis.com/auth/youtube.upload`, y añadir tu cuenta como *usuario de prueba*.
    **Importante:** en modo «Testing» el refresh token caduca a los 7 días → publicar la app («In production»).
-   Sin verificación de Google, los vídeos subidos por apps no auditadas quedan **bloqueados como privados**;
-   para poder publicar unlisted/public hay que pedir la auditoría de la API («YouTube API Services audit»).
+   Los vídeos de apps sin auditar **ya no quedan bloqueados en privado**: YouTube retiró esa restricción el
+   2-nov-2026 ([historial de la API](https://developers.google.com/youtube/v3/revision_history)). Se puede subir en
+   oculto o en público sin pedir la auditoría. Hay que enviar siempre `privacyStatus`: si falta, YouTube usa *público*.
 3. *Credenciales* → crear **ID de cliente OAuth** tipo *Aplicación web*, URI de redirección
    `https://developers.google.com/oauthplayground`.
 4. Obtener el refresh token en <https://developers.google.com/oauthplayground>: ⚙ → «Use your own OAuth credentials»
@@ -35,15 +39,20 @@ Abre un modal con título, descripción y privacidad (por defecto *Oculto/unlist
    (Y lo mismo en el proyecto de admira.studio si el espejo debe poder publicar.)
 
 ## Cuota
-`videos.insert` cuesta **1600 unidades**; la cuota por defecto es **10.000 unidades/día** → ~6 subidas/día por proyecto.
-Se reinicia a medianoche hora del Pacífico (09:00 Europe/Madrid). Más cuota: formulario de ampliación de la YouTube API.
-Al agotarse, el endpoint responde `429 youtube-cuota`.
+`videos.insert` tiene un cupo propio: **100 subidas al día por proyecto**, 1 por llamada. Ya no cuesta 1.600 unidades.
+El resto de llamadas comparte 10.000 unidades al día. Las peticiones no válidas también gastan. El cupo se renueva a
+medianoche del Pacífico (09:00 en Madrid). Ampliarlo exige pasar una auditoría de YouTube.
+Fuente: [cuotas de la YouTube Data API](https://developers.google.com/youtube/v3/determine_quota_cost), comprobado el
+19-dic-2026. Al agotarse, el endpoint responde `429 youtube-cuota`.
 
 ## Automatización (diseño, no implementado)
+Solo para el canal propio de Admira. En canales de clientes, YouTube exige el consentimiento expreso de su dueño
+antes de automatizar subidas.
+
 - **Opción A (preferida): hook en la subida.** Cuando el Worker de `api.admira.store` publique un asset `type=capsula`
   (o vídeo con tag `capsula`), encola `{id}` en una Cloudflare Queue; un consumidor llama a la misma lógica
   (`functions/_youtube.js`) y guarda `youtubeId` en el asset (para no subirlo dos veces).
 - **Opción B: cron.** Un Worker con *Cron Trigger* (p. ej. cada hora) lee `stock/index.json`, filtra cápsulas
-  con vídeo y sin `youtubeId`, y sube hasta N por ejecución (N ≤ 5 por la cuota).
+  con vídeo y sin `youtubeId`, y sube hasta N por ejecución, sin pasar de las 100 subidas diarias del proyecto.
 - En ambos casos: privacidad por defecto `unlisted`, idempotencia por `youtubeId`, reintento al día siguiente si `quotaExceeded`,
   y un registro (KV/D1) de lo publicado.
