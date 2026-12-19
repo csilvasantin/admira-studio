@@ -170,7 +170,7 @@ function restoreSettings(lists) {
   resetState();
   try {
     const raw = readJSON(keyFor(state.proyecto)), saved = restore(raw, FORMATOS);
-    if (saved) { Object.assign(state, {profile:saved.profile,compat:saved.compat,modoGlobal:saved.modoGlobal,fmt:saved.fmt}); FORMATOS.forEach(f=>f.on=saved.selected.includes(f.id)||(f.base&&!(Array.isArray(raw.base)&&raw.base.includes(f.id)))); }
+    if (saved) { Object.assign(state, {profile:saved.profile,compat:saved.compat,modoGlobal:saved.modoGlobal,fmt:saved.fmt}); FORMATOS.forEach(f=>f.on=saved.selected.includes(f.id)||(!!f.base&&!(Array.isArray(raw.base)&&raw.base.includes(f.id)))); }
     if (saved && projectScoped && state.proyecto !== GENERAL && state.profile === 'standard' && FORMATOS.some(isProjectFormat)) {
       state.profile = defaultFamily();
     }
@@ -2552,7 +2552,7 @@ if(esPaginaAdaptador(location.pathname)){
     const {formatos,omitidas}=formatosDePlano(CUSTOM,EN),fuera=motivo=>omitidas.filter(o=>o.motivo===motivo).map(o=>o.nombre);
     const partes=[t(`${CUSTOM.pantallas.length} elementos en el plano, ${formatos.length} ${formatos.length===1?'formato':'formatos'}.`,`${CUSTOM.pantallas.length} items in the layout, ${formatos.length} ${formatos.length===1?'format':'formats'}.`)];
     const nota=(lista,es,en)=>{if(lista.length)partes.push(t(es,en)+': '+lista.join(', ')+'.');};
-    nota(fuera('navegador'),'Sin formato, es una ventana','No format, it is a window');nota(fuera('sin-resolucion'),'Sin resolución en XpaceOS','No resolution in XpaceOS');
+    if(fuera('navegador').length)partes.push(t('«Este navegador» no cuenta: es una ventana, no una pantalla.','«This browser» does not count: it is a window, not a screen.'));nota(fuera('sin-resolucion'),'Sin resolución en XpaceOS','No resolution in XpaceOS');
     nota(fuera('pequena'),'Demasiado pequeña para vídeo','Too small for video');nota(fuera('ya-por-defecto'),'Ya cubierta por vertical u horizontal','Already covered by portrait or landscape');
     if(CUSTOM.at)partes.push(t('Traído el ','Brought on ')+new Date(CUSTOM.at).toLocaleString(EN?'en-GB':'es-ES',{dateStyle:'short',timeStyle:'short'})+'.');
     return partes.join(' ');

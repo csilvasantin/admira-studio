@@ -59,8 +59,7 @@ export async function runProjectCommand(arg,win=window){
 //   describe(id)    {base:[formato], groups:[{id,label,formats}], layouts:[instalación]} de un proyecto
 //   onToggle(id)    marca o desmarca un formato del proyecto abierto · isOn(id)
 //   custom          {plan():{w,h,cajas}|null, info(), bring(), remove(), url}
-const BOX=75;
-const box=(w,h)=>{const k=BOX/Math.max(w,h);return [Math.max(8,Math.round(w*k)),Math.max(8,Math.round(h*k))];};
+const box=(w,h,size)=>{const k=size/Math.max(w,h);return [Math.max(6,Math.round(w*k)),Math.max(6,Math.round(h*k))];};
 export async function mountProjectView({host,projects,restricted=false,current,describe,onSelect,onLayout,onToggle,isOn,custom,storage=sessionStorage,doc=document}){
   const en=doc.documentElement.lang.startsWith('en'),L=(es,eng)=>en?eng:es;
   const el=(tag,cls='',text='')=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;};
@@ -77,14 +76,16 @@ export async function mountProjectView({host,projects,restricted=false,current,d
     picker.value=scope;picker.hidden=picker.options.length<2;
     heading.textContent=single()&&list[0]?list[0].nombre+' · '+L('formatos de adaptación','adaptation formats'):L('Proyectos · formatos de adaptación','Projects · adaptation formats');
   }
-  // Un formato: su proporción, su nombre y su medida. Se marca y desmarca solo en el proyecto abierto.
-  function tile(format,live){
-    const node=el(live?'button':'div','studio-format'),[w,h]=box(format.w,format.h),shape=el('span','studio-shape');
-    shape.style.width=w+'px';shape.style.height=h+'px';
-    node.append(shape,el('b','',format.nombre),el('small','',`${format.w} × ${format.h}${format.pantallas>1?' · '+format.pantallas+' '+L('pantallas','screens'):''}`));
-    if(live){node.type='button';node.dataset.format=format.id;node.setAttribute('aria-pressed',String(!!isOn(format.id)));node.onclick=()=>{onToggle(format.id);refresh();};}
+  function shape(format,size){const [w,h]=box(format.w,format.h,size),node=el('span','studio-shape');node.style.width=w+'px';node.style.height=h+'px';return node;}
+  // Un formato del proyecto abierto: su proporción, su nombre y su medida. Se marca y se desmarca con un clic.
+  function tile(format){
+    const node=el('button','studio-format');node.type='button';node.dataset.format=format.id;
+    node.append(shape(format,56),el('b','',format.nombre),el('small','',`${format.w} × ${format.h}${format.pantallas>1?' · '+format.pantallas+' '+L('pantallas','screens'):''}`));
+    node.setAttribute('aria-pressed',String(!!isOn(format.id)));node.onclick=()=>{onToggle(format.id);refresh();};
     return node;
   }
+  // En «Todos los proyectos», solo la silueta de cada formato, como el mapa de los montajes.
+  function outline(format){const node=shape(format,44);node.title=`${format.nombre} · ${format.w} × ${format.h}`;node.setAttribute('role','img');node.setAttribute('aria-label',node.title);return node;}
   function customTile(){
     const plan=custom.plan(),node=el('div','studio-custom'),title=el('b','',plan?'Custom · '+plan.nombre:'Custom');
     if(plan){
@@ -103,7 +104,7 @@ export async function mountProjectView({host,projects,restricted=false,current,d
   async function renderAlways(turn){
     const {base}=await describe(current());if(turn!==sequence)return;
     const title=el('h3','',L('Siempre · vertical, horizontal y Custom','Always · portrait, landscape and Custom')),grid=el('div','studio-formats');
-    grid.append(...base.filter(f=>!f.xpaceos).map(f=>tile(f,true)),customTile(),...base.filter(f=>f.xpaceos).map(f=>tile(f,true)));
+    grid.append(...base.filter(f=>!f.xpaceos).map(tile),customTile(),...base.filter(f=>f.xpaceos).map(tile));
     always.replaceChildren(title,grid);
   }
   async function card(p,live,turn){
@@ -111,7 +112,7 @@ export async function mountProjectView({host,projects,restricted=false,current,d
     try{
       const {groups,layouts}=await describe(p.id);if(turn!==sequence)return null;
       for(const group of groups){
-        const grid=el('div','studio-formats');grid.append(...group.formats.map(f=>tile(f,live)));
+        const grid=el('div',live?'studio-formats':'studio-outlines');grid.append(...group.formats.map(live?tile:outline));
         node.append(el('h4','',`${group.label} · ${group.formats.length}`),grid);
       }
       if(layouts.length)node.append(el('h4','',`${L('Montajes de pantallas','Screen layouts')} · ${layouts.length}`));

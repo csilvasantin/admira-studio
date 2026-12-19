@@ -93,7 +93,8 @@ export function planoDeFragmento(hash) {
 
 // Caja del plano y cada pantalla en porcentaje, para dibujarlo igual que en el canvas.
 export function mapaDePlano(plano) {
-  const cajas = (plano?.pantallas || []).map(p => ({id: p.id, nombre: p.nombre, navegador: !!p.navegador, x: p.x, y: p.y, w: p.pw || p.w || 400, h: p.ph || p.h || 400}));
+  // «Este navegador» no guarda su medida en XpaceOS: si no llega, no se dibuja con un tamaño inventado.
+  const cajas = (plano?.pantallas || []).filter(p => !p.navegador || p.w).map(p => ({id: p.id, nombre: p.nombre, navegador: !!p.navegador, x: p.x, y: p.y, w: p.pw || p.w || 400, h: p.ph || p.h || 400}));
   if (!cajas.length) return {w: 0, h: 0, cajas: []};
   const x0 = Math.min(...cajas.map(c => c.x)), y0 = Math.min(...cajas.map(c => c.y));
   const w = Math.max(...cajas.map(c => c.x + c.w)) - x0, h = Math.max(...cajas.map(c => c.y + c.h)) - y0;
@@ -123,7 +124,7 @@ export function mensajeCustom(error, en = false) {
   const m = {
     popup: ['El navegador ha bloqueado la ventana de XpaceOS. Permite ventanas emergentes en admira.studio y vuelve a pulsar.', 'The browser blocked the XpaceOS window. Allow pop-ups on admira.studio and try again.'],
     vacio: ['XpaceOS no tiene todavía un plano en este navegador. Ábrelo, coloca tus pantallas y vuelve a traerlo.', 'XpaceOS has no layout in this browser yet. Open it, place your screens and bring it again.'],
-    cerrada: ['Has cerrado la ventana de XpaceOS antes de recibir el plano. Custom no ha cambiado.', 'The XpaceOS window closed before the layout arrived. Custom has not changed.'],
+    cerrada: ['El plano no ha llegado: la ventana de XpaceOS se ha cerrado o te ha pedido iniciar sesión. Inicia sesión en admira.live y vuelve a pulsar. Custom no ha cambiado.', 'The layout did not arrive: the XpaceOS window closed or asked you to sign in. Sign in to admira.live and try again. Custom has not changed.'],
     espera: ['XpaceOS no ha respondido. Custom no ha cambiado.', 'XpaceOS did not answer. Custom has not changed.'],
   }[error?.message] || ['No se pudo leer el plano de XpaceOS. Custom no ha cambiado.', 'Could not read the XpaceOS layout. Custom has not changed.'];
   return en ? m[1] : m[0];
