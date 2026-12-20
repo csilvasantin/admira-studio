@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   // ─── Piezas puras (también se prueban en node: test/marca-blanca.test.cjs) ───
-  var COMMANDS = ['proyecto', 'project', 'help', 'adaptar', 'recrear', 'importar', 'import', 'creativo', 'creative', 'crear', 'create', 'creador', 'creator', 'campana', 'campaign', 'demo', 'clear', 'echo', 'date', 'status', 'version', 'history', 'open', 'marca', 'idioma', 'language', 'languague', 'avatar', 'avataron', 'avataroff', 'avatardigital', 'digitalavatar', 'admirito'];
+  var COMMANDS = ['proyecto', 'project', 'help', 'adaptar', 'recrear', 'importar', 'import', 'creativo', 'creative', 'creativito', 'crear', 'create', 'creador', 'creator', 'campana', 'campaign', 'demo', 'clear', 'echo', 'date', 'status', 'version', 'history', 'open', 'marca', 'idioma', 'language', 'languague', 'avatar', 'avataron', 'avataroff', 'avatardigital', 'digitalavatar', 'admirito'];
   var MARCA_VERB = /^\/?(?:marca|brand|marcablanca)$/i;
   // Semilla del catálogo de admiranext.com/marcablanca: vale para el Tab sin red. Con la
   // marca blanca cargada se usa la lista real (AdmiraMarca.conocidas()).
@@ -383,7 +383,7 @@
     return l;
   }
   function executeAction(command) {
-    var name=command.name,arg=command.args;if(['creativo','creative','importar','import','adaptar','recrear'].includes(name)&&command.raw)arg=command.raw.replace(/^\/?\S+\s*/, '');en=document.documentElement.lang.indexOf('en')===0;
+    var name=command.name,arg=command.args;if(['creativo','creative','creativito','importar','import','adaptar','recrear'].includes(name)&&command.raw)arg=command.raw.replace(/^\/?\S+\s*/, '');en=document.documentElement.lang.indexOf('en')===0;
     if (MARCA_VERB.test(name)) {
       if (!marcaCliente(arg)) marca().then(function (M) { return runMarca(arg, M, en, write); });
       return;
@@ -397,11 +397,19 @@
       case 'creativo': case 'creative': case 'importar': case 'import': case 'adaptar': case 'recrear': {
         import('/assets/creativo-launcher.mjs?v=creativo-20261018-16').then(async function(m){if(name==='creativo'||name==='creative'){const h=await import('/assets/creativo-help.mjs?v=creativo-20261018-16');if(h.isCreativeHelp(arg))write(h.creativeHelp(en?'en':'es').commands.map(x=>x.command+' — '+x.description).join('\n'));}write(m.openCreative(name==='importar'||name==='import'?'/importar '+arg:name==='adaptar'||name==='recrear'?'/'+name+' '+arg:arg,en?'en':'es'));}).catch(function(){write(t('No se pudo abrir el Creativo.','Could not open El Creativo.'));});break;
       }
+      // Creativito, el mismo asistente de diseño que en admira.live/windows95 (Carlos, 20-dic-2026).
+      case 'creativito': {
+        var idiomaC = en ? 'en' : 'es';
+        return import('/assets/creativito-ventana.mjs?v=creativito-20261220-1').then(function (m) {
+          write(/^(?:off|cerrar|close)$/i.test(arg.trim()) ? m.cerrarCreativito(idiomaC) : m.abrirCreativito(/^on$/i.test(arg.trim()) ? '' : arg, idiomaC));
+        }).catch(function () { write(t('No se ha podido abrir Creativito. Vuelve a intentarlo.', 'Creativito could not be opened. Please try again.')); });
+      }
       case 'creador': case 'creator': case 'campana': case 'campaign': location.assign((en ? '/en/creador/' : '/creador/') + '?lang=' + (en ? 'en' : 'es')); break;
       case 'demo': if (/^(?:capsula|cápsula|capsule)(?:\s|$)/i.test(arg)) { import('/assets/capsula-good.mjs').then(function(m){return m.runKnowledgeDemo(arg,en?'en':'es');}).then(write).catch(function(e){write(e.message);}); break; } if(/^(?:creador|creator)(?:\s|$)/i.test(arg) || (window.CreatorDemo?.active && /^(?:pausa|pause|reanudar|resume|siguiente|next|estado|status|stop|off)$/.test(arg))){if(window.CreatorDemo)Promise.resolve(window.CreatorDemo.run(arg.replace(/^(?:creador|creator)\s*/i,''))).then(write);else location.assign((en?'/en/creador/':'/creador/')+'?demo=creador&lang='+(en?'en':'es')+(/(?:^|\s)(todo|full)$/.test(arg)?'&mode=full&intent=full':''));break;} if(/^(?:sneakers?|next-step|nextstep)(?:\s|$)/i.test(arg)||(!arg&&/\/creador(?:\/|$)|\/campanas\/next-step/.test(location.pathname))){var demoArgs=arg.replace(/^(?:sneakers?|next-step|nextstep)\s*/i,'');if(window.NextStepDemo)write(window.NextStepDemo.run(demoArgs));else location.assign('/campanas/next-step/?lang='+(en?'en':'es'));break;} import('/assets/taza-demo.mjs?v=1').then(function(m){write(m.runTazaDemo(arg,en?'en':'es'));}).catch(function(){write(t('No se pudo cargar la cámara.','Could not load camera.'));});break;
       case 'help': case 'ayuda':
         write('/proyecto AdmiraNeXT · /project AdmiraNeXT · /proyecto todos · /proyecto default · /project all');
         write(t('/admirito creativo — Admirito Creativo. En su ventana: crear locución "texto" chica esp · crear música "letra" chico eng funk. Atributos en Detalle. /adaptar imagen|video horizontal|vertical · /recrear imagen|video horizontal|vertical.','/admirito creativo — Admirito Creative. In its window: create voice "text" female eng · create music "lyrics" male eng funk. Attributes in Detail.'));
+        write(t('/creativito [encargo] — Creativito, el asistente de diseño de Win95: escribe qué quieres y lo dibuja en su mesa. /creativito cerrar lo cierra.','/creativito [request] — Creativito, the Win95 design assistant: write what you want and it draws it on its table. /creativito close closes it.'));
         write(t('/crear cartela tintaelectronica [brief] — 4 imágenes IA y 4 cartelas verticales 3:4 para Diagonal · Samsung EM13DX · 1200×1600; revisión, Stock y playlist de 5 minutos.','/create poster eink [brief] — 4 AI images and 4 portrait 3:4 Diagonal posters · Samsung EM13DX · 1200×1600; review, Stock and 5-minute playlist.'));
         write(t('/crear contenido [brief] — póster / etiqueta digital PNG + pantalla vertical y horizontal MP4; generación IA explícita, revisión y Stock. Añade anamórfico para solicitar geometría y punto de observación.','/create content [brief] — digital label PNG poster + portrait and landscape MP4 screens; explicit AI generation, review and Stock. Add anamorphic to request geometry and viewing point.'));
         write(t('/creador · /campana — Creador: campaña desde cero; ejemplo Sneakers Store; editar elementos → dirección → instalación → revisar/aprobar → exportar; guía /docs/campanas-instalacion.md.','/creator · /campaign — Creator: campaign from scratch; Sneakers Store example; edit elements → direction → installation → review/approve → export; guide /docs/campanas-instalacion.md.'));
@@ -445,9 +453,9 @@
     }
   }
   function connectCommands(engine) {
-    var actions=['proyecto','project','adaptar','recrear','importar','import','creativo','creative','crear','create','marca','brand','marcablanca','creador','creator','campana','campaign','echo','date','fecha','history','historial','open','abrir'];
+    var actions=['proyecto','project','adaptar','recrear','importar','import','creativo','creative','creativito','crear','create','marca','brand','marcablanca','creador','creator','campana','campaign','echo','date','fecha','history','historial','open','abrir'];
     engine.registerAdapter({id:'studio',onCommand:function(command){history.push(command);if(history.length>100)history.shift();cursor=history.length;draft='';},
-      verbs:actions.map(function(name){return {name:name,desc:name==='creativo'||name==='creative'?['Admirito Creativo: locución, música e importación','Admirito Creative: voice-over, music and import']:[name,name],run:function(args,log,command){return executeAction(command);}};}),
+      verbs:actions.map(function(name){return {name:name,desc:name==='creativo'||name==='creative'?['Admirito Creativo: locución, música e importación','Admirito Creative: voice-over, music and import']:name==='creativito'?['Creativito, el asistente de diseño de Win95','Creativito, the Win95 design assistant']:[name,name],run:function(args,log,command){return executeAction(command);}};}),
       demos:['capsula','capsule','taza','creador','creator','sneakers','sneaker','next-step','nextstep','pausa','pause','reanudar','resume','siguiente','next','estado','status','stop','off',''].map(function(name){return {name:name,when:function(){return name?(!/^(pausa|pause|reanudar|resume|siguiente|next|estado|status|stop|off)$/.test(name)||!!window.CreatorDemo?.active):/\/creador(?:\/|$)|\/campanas\/next-step/.test(location.pathname);},run:function(args){return executeAction({name:'demo',args:(name?name+' ':'')+args.join(' ')});}};})});
     COMMANDS=engine.list().flatMap(function(action){return [action.name].concat(action.alias || []);});
   }
@@ -461,7 +469,51 @@
     try { if (window.AdmiraMarca) return window.AdmiraMarca.conocidas().map(function (b) { return b.id; }); } catch (_) {}
     return BRAND_SEED.slice();
   }
+  // Orden sugerida (Carlos, 20-dic-2026): en Imágenes, la línea vacía propone /creativito en gris. Tabulador o → la
+  // escriben, Intro la lanza y cualquier otra tecla la quita. Va encima del campo porque la piel de la suite repone su
+  // propio placeholder; :placeholder-shown dice si la línea está vacía, también al moverse por el historial.
+  var sugerida = document.body.dataset.page === 'imagenes' ? '/creativito' : '';
+  if (sugerida) {
+    var sugerencia = document.createElement('span');
+    sugerencia.className = 'pf-cli-sugerencia';
+    sugerencia.id = 'pf-cli-sugerencia';
+    sugerencia.append(sugerida);
+    var tecla = document.createElement('kbd');
+    tecla.textContent = 'Tab';
+    tecla.title = t('Escribir ', 'Type ') + sugerida;
+    tecla.addEventListener('click', function () { aceptarSugerida(); input.focus(); });
+    sugerencia.append(tecla);
+    input.after(sugerencia);
+    input.setAttribute('aria-description', t('Orden sugerida: ' + sugerida + '. Tabulador la escribe, Intro la lanza.', 'Suggested command: ' + sugerida + '. Tab types it, Enter runs it.'));
+    var estiloS = document.createElement('style');
+    estiloS.textContent = '.pf-cli .pf-cli-form{position:relative}' +
+      '.pf-cli .pf-cli-sugerencia{display:none;position:absolute;top:0;bottom:0;align-items:center;gap:10px;color:#8b918d;pointer-events:none;white-space:nowrap}' +
+      '.pf-cli #pf-cli-input:placeholder-shown~.pf-cli-sugerencia{display:flex}' +
+      // La piel de la suite pinta su placeholder desde una capa (@layer) con !important, que gana a esta hoja: se le quita el color por su variable.
+      '.pf-cli #pf-cli-input#pf-cli-input{--ax-placeholder:transparent!important}' +
+      '.pf-cli #pf-cli-input#pf-cli-input::placeholder{color:transparent!important;-webkit-text-fill-color:transparent!important}' +
+      '.pf-cli-sugerencia kbd{pointer-events:auto;cursor:pointer;padding:1px 6px;border:1px solid #566059;border-radius:3px;font-family:inherit;font-size:10px;line-height:1.5;color:#a5ada8}';
+    document.head.append(estiloS);
+    var colocar = function () {
+      var c = getComputedStyle(input);
+      sugerencia.style.left = input.offsetLeft + parseFloat(c.paddingLeft) + parseFloat(c.borderLeftWidth) + 'px';
+      sugerencia.style.font = c.font; sugerencia.style.letterSpacing = c.letterSpacing;
+    };
+    var mira = new ResizeObserver(colocar);
+    mira.observe(input); mira.observe(form);
+    colocar();
+  }
+  function hayS() { return !!sugerida && !input.value; }
+  function aceptarSugerida() { input.value = sugerida + ' '; input.setSelectionRange(input.value.length, input.value.length); }
+  // El botón ↵ con la línea vacía también lanza la sugerida. Va en el clic: la suite lee el campo antes que este formulario.
+  run.addEventListener('click', function () { if (hayS()) input.value = sugerida; });
   input.addEventListener('keydown', function (ev) {
+    if (hayS() && !ev.isComposing && !ev.shiftKey && !ev.altKey && !ev.ctrlKey && !ev.metaKey) {
+      if (ev.key === 'Tab' || ev.key === 'ArrowRight') { ev.preventDefault(); aceptarSugerida(); return; }
+      // Intro mantenido tras otra orden no cuenta: la línea acaba de quedarse vacía.
+      if (ev.key === 'Enter' && ev.repeat) { ev.preventDefault(); return; }
+      if (ev.key === 'Enter') input.value = sugerida; // y sigue: el navegador envía el formulario
+    }
     if (ev.key === 'Tab' && !ev.shiftKey && !ev.altKey && !ev.ctrlKey && !ev.metaKey && input.value.trim()) {
       var c = complete(input.value, brandIds(), Object.keys(sections));
       if (!c.options.length) return;

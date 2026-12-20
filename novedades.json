@@ -394,5 +394,10 @@
   "v.20.12.2026.r1.09:27": [
     "Calendario de emisión: la lista pasa de 271 a 5.853 puntos, en 27 circuitos.",
     "Cada punto lleva su localidad, y los nombres repetidos llevan la calle."
+  ],
+  "v.20.12.2026.r2.14:29": [
+    "Imágenes: en el modo Experto, /creativito sale en gris por defecto y abre la mesa de Creativito, la misma que en Windows 95.",
+    "Creativito dibuja al momento los logos de Admira y Nike; lo demás lo encarga el equipo a Walt Disney.",
+    "La ventana de Creativito se mueve, cambia de tamaño, se minimiza y se maximiza, en español e inglés."
   ]
 }

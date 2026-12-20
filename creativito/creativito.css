@@ -1,0 +1,21 @@
+/* El mismo aspecto que la ventana de Creativito en admira.live/windows95 (reglas .btn y #asistf de allí). */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#c0c0c0;color:#000;font:11px "MS Sans Serif",Tahoma,sans-serif}
+#asistf{display:flex;flex-direction:column;height:100%;overflow:hidden}
+#asistf .body{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;padding:6px 8px 4px;overflow:auto}
+.btn{font:inherit;font-size:11px;color:#000;background:#c0c0c0;border:0;border-radius:0;min-width:75px;height:23px;padding:0 8px;cursor:pointer;box-shadow:inset -1px -1px #000,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf}
+.btn:active{padding:2px 7px 0 9px;box-shadow:inset 1px 1px #000,inset -1px -1px #fff,inset 2px 2px #808080,inset -2px -2px #dfdfdf}
+.btn[disabled]{color:#6b6b6b;text-shadow:1px 1px #fff;cursor:default}
+.btn:focus-visible,#asistTaller a:focus-visible{outline:1px dotted #000;outline-offset:-4px}
+#asistTaller label:focus{outline:none} /* punto de partida del Tabulador, no un control */
+#asistGlobo{position:relative;flex:none;height:56px;margin:0 0 12px;padding:6px 8px;overflow:visible;background:#ffffe1;border:1px solid #000;box-shadow:2px 2px 0 #808080;font-size:12px;line-height:14px}
+#asistGlobo:before,#asistGlobo:after{content:"";position:absolute;left:46px;bottom:-9px;border:solid transparent;border-width:9px 7px 0;border-top-color:#000}
+#asistGlobo:after{left:47px;bottom:-7px;border-width:8px 6px 0;border-top-color:#ffffe1}
+.asist-globo-txt{height:100%;overflow-y:auto;overflow-wrap:anywhere}
+.asist-cara{position:relative;flex:none;width:100%;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff;overflow:hidden}
+#asistTaller a{color:#00007a}
+/* Maximizada, como en Win95. */
+#asistf.max .body{padding:10px 14px 8px;background:#bdbdbd}
+#asistf.max #asistGlobo{align-self:center;width:100%;max-width:760px;height:84px;padding:8px 12px;font-size:15px;line-height:19px}
+/* En el móvil, letra de 16 px en el campo: con menos, Safari amplía la página al tocarlo. */
+@media (pointer:coarse){#asistf #asistTaller input{font-size:16px}#asistf .btn{height:32px}}

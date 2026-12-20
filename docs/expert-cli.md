@@ -210,3 +210,7 @@ El Creativo también admite `/adaptar imagen horizontal|vertical`, `/adaptar vid
 ### Ayuda completa y combos
 
 `/admirito creativo help` lista locución, música, importación, las ocho operaciones de adaptar/recrear y los dos combos. Las sugerencias se aceptan con Enter o ↑. `/crear combo imagen locucion 10 segundos` y `/crear combo imagen musica 10 segundos` utilizan el despacho `/crear` existente y abren Detalle dentro del Creativo; no generan al navegar. Imagen y texto/letra se introducen por separado, con voz, idiomas, estilo y formato. Guardado independiente de componentes; música por consejeros/Suno. Guía y contrato MCP: [Combos y MCP](creativo-combos-mcp.md), `/mcp/creativo.json`. Las herramientas `creativo_help` y `creativo_combo_preparar` son de consulta/preparación; Crear combo confirma la generación en la sesión web.
+
+## Creativito en Imágenes
+
+`/creativito` abre sobre la página la ventana de Creativito, la misma que en admira.live/windows95. En `/imagenes` la línea vacía lo propone en gris: Tabulador o → lo escriben, Intro lo lanza y en el móvil se toca «Tab». `/creativito Dibuja…` deja el encargo escrito sin enviarlo y `/creativito cerrar` cierra la ventana. Detalle: [Creativito](creativito.md).

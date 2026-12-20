@@ -102,5 +102,9 @@
   "en/crear/index.html": {
     "kind": "redirect",
     "target": "https://www.admira.store/assets/en/"
+  },
+  "creativito/index.html": {
+    "kind": "assistant-surface",
+    "reason": "Contenido de la ventana de Creativito, que se abre con /creativito desde Experto en la página anfitriona, igual que en admira.live/windows95. Una segunda barra o consola duplicaría el entorno."
   }
 }
