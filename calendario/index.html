@@ -20,7 +20,7 @@
       if(q==='on'||q==='off') on = q;              // escape puntual, solo esta carga
     }catch(e){}
     if(on!=='on') return;                          // sitio normal SOLO con ?gate=off explícito
-    var s=document.createElement('script'); s.src='/auth-gate.js?v=19.12.2026.r4.2245';
+    var s=document.createElement('script'); s.src='/auth-gate.js?v=20.12.2026.r1.0927';
     (document.head||document.documentElement).appendChild(s);
     // Si a los 10s el gate sigue bloqueando y no hay sesión, lo más probable es que el
     // origen aún no esté autorizado en Google → mensaje claro en pantalla.
@@ -35,14 +35,14 @@
 
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="admiranext-version" content="Admira Studio v.19.12.2026.r4.22:45">
+  <meta name="admiranext-version" content="Admira Studio v.20.12.2026.r1.09:27">
   <title>Calendario de emisión · Admira Studio</title>
   <meta name="description" content="Parrilla diaria del circuito de pantallas: qué se emite hoy y qué huecos quedan disponibles para campañas creadas en Admira Studio.">
   <meta name="theme-color" content="#0b1117">
   <link rel="canonical" href="https://www.admira.studio/calendario/">
   <link rel="preload" as="style" href="/assets/admira-design/contact-panel.css" onload="this.rel='stylesheet'"><noscript><link rel="stylesheet" href="/assets/admira-design/contact-panel.css"></noscript>
   <script defer src="/assets/admira-design/contact-panel.js"></script>
-  <link rel="stylesheet" href="../assets/styles.css?v=19.12.2026.r4.2245">
+  <link rel="stylesheet" href="../assets/styles.css?v=20.12.2026.r1.0927">
   <link rel="stylesheet" href="/assets/admira-design/emission-calendar.css">
   <style>
     .calendar-hero {
@@ -183,8 +183,8 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="/assets/cuadratura.css?v=19.12.2026.r4.2245">
-  <script defer src="/assets/site-nav.js?v=19.12.2026.r4.2245"></script>
+  <link rel="stylesheet" href="/assets/cuadratura.css?v=20.12.2026.r1.0927">
+  <script defer src="/assets/site-nav.js?v=20.12.2026.r1.0927"></script>
 </head>
 <body>
   <!-- Cuadratura: los paneles entran cerrados en cada carga (sin parpadeo) y se superponen al contenido -->
@@ -353,6 +353,12 @@
         return Array.from(new Set(values.filter(Boolean))).sort(function (a, b) { return a.localeCompare(b, 'es'); });
       }
 
+      function countBy(stores, keyOf) {
+        var counts = new Map();
+        stores.forEach(function (store) { var key = keyOf(store); counts.set(key, (counts.get(key) || 0) + 1); });
+        return counts;
+      }
+
       function filteredStores() {
         return state.allStores.filter(function (store) {
           return (state.filters.circuit === 'all' || circuitOf(store) === state.filters.circuit)
@@ -373,10 +379,9 @@
       }
 
       function renderCircuitOptions() {
-        var circuits = uniqueSorted(state.allStores.map(circuitOf));
-        var options = [{ value: 'all', label: 'Todos los circuitos' }].concat(circuits.map(function (name) {
-          var count = state.allStores.filter(function (store) { return circuitOf(store) === name; }).length;
-          return { value: name, label: name + ' · ' + count + ' puntos' };
+        var counts = countBy(state.allStores, circuitOf);
+        var options = [{ value: 'all', label: 'Todos los circuitos' }].concat(uniqueSorted(Array.from(counts.keys())).map(function (name) {
+          return { value: name, label: name + ' · ' + counts.get(name) + (counts.get(name) === 1 ? ' punto' : ' puntos') };
         }));
         setOptions($('#circuitSel'), options, state.filters.circuit);
         state.filters.circuit = $('#circuitSel').value || 'all';
@@ -386,10 +391,9 @@
         var base = state.allStores.filter(function (store) {
           return state.filters.circuit === 'all' || circuitOf(store) === state.filters.circuit;
         });
-        var localities = uniqueSorted(base.map(cityOf));
-        var options = [{ value: 'all', label: 'Todas las localidades' }].concat(localities.map(function (name) {
-          var count = base.filter(function (store) { return cityOf(store) === name; }).length;
-          return { value: name, label: name + ' · ' + count + ' puntos' };
+        var counts = countBy(base, cityOf);
+        var options = [{ value: 'all', label: 'Todas las localidades' }].concat(uniqueSorted(Array.from(counts.keys())).map(function (name) {
+          return { value: name, label: name + ' · ' + counts.get(name) + (counts.get(name) === 1 ? ' punto' : ' puntos') };
         }));
         setOptions($('#localitySel'), options, state.filters.locality);
         state.filters.locality = $('#localitySel').value || 'all';
@@ -408,7 +412,7 @@
 
       async function loadCachedLocations() {
         try {
-          var r = await fetch('/calendario/locations-cache.json', { cache: 'no-store' });
+          var r = await fetch('/calendario/locations-cache.json', { cache: 'no-cache' });
           if (!r.ok) return [];
           var data = await r.json();
           return Array.isArray(data) ? data : (data && data.locations) || [];
@@ -487,8 +491,10 @@
         if (!el || !state.store) return;
         var pointCount = state.stores.length;
         var screenCount = state.screens.length;
-        el.innerHTML = '<span><strong>' + state.store.name + '</strong> · ' + cityOf(state.store) + ' · ' + circuitOf(state.store) + '</span>'
-          + '<span>' + pointCount + ' puntos filtrados · ' + screenCount + ' pantallas/superficies en este punto</span>';
+        el.innerHTML = '<span><strong></strong></span><span></span>';
+        el.querySelector('strong').textContent = state.store.name;
+        el.firstChild.append(' · ' + cityOf(state.store) + ' · ' + circuitOf(state.store));
+        el.lastChild.textContent = pointCount + ' puntos filtrados · ' + screenCount + ' pantallas/superficies en este punto';
       }
 
       function campaignUrl() {
@@ -542,7 +548,7 @@
       else document.addEventListener('DOMContentLoaded', init);
     })();
   </script>
-  <script defer src="/assets/matrix-rain.js?v=19.12.2026.r4.2245"></script>
-  <script defer src="/assets/cuadratura.js?v=19.12.2026.r4.2245"></script>
+  <script defer src="/assets/matrix-rain.js?v=20.12.2026.r1.0927"></script>
+  <script defer src="/assets/cuadratura.js?v=20.12.2026.r1.0927"></script>
 </body>
 </html>

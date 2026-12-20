@@ -1,21 +1,21 @@
 {
-  "version": "v.19.12.2026.r4.22:45",
-  "deployedAt": "2026-12-19T21:45:32Z",
+  "version": "v.20.12.2026.r1.09:27",
+  "deployedAt": "2026-12-20T08:27:24Z",
   "author": "DeepAgent Neo",
   "agent": "DeepAgent Neo",
   "deployer": "DeepAgent Neo",
   "machine": "MacStudio",
   "signature": "DeepAgent Neo · MacStudio",
-  "git": "ef82c89234ad1f08ad1ce540a8bbc7e846cc90a8",
-  "gitFull": "ef82c89234ad1f08ad1ce540a8bbc7e846cc90a8",
-  "gitShort": "ef82c89",
+  "git": "6d87d25ea900881ccec43df2300328961f632089",
+  "gitFull": "6d87d25ea900881ccec43df2300328961f632089",
+  "gitShort": "6d87d25",
   "dirty": false,
   "novedades": [
-    "El Calendario de emisión abre al momento, aunque clearchannel.tv no responda.",
-    "Las páginas arrancan antes: sus estilos ya no dependen de otro dominio."
+    "Calendario de emisión: la lista pasa de 271 a 5.853 puntos, en 27 circuitos.",
+    "Cada punto lleva su localidad, y los nombres repetidos llevan la calle."
   ],
   "rollback": {
-    "git": "8043b559e248b8d86f458052b92a9708c3283c5e"
+    "git": "2e5c589862b1899d26ab4bcc7bf20662ace774f2"
   },
   "sourcePatches": [
     ".source-patches/altadis-18-formato-url.json",
