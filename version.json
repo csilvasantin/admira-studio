@@ -1,21 +1,22 @@
 {
-  "version": "v.20.12.2026.r1.09:27",
-  "deployedAt": "2026-12-20T08:27:24Z",
+  "version": "v.20.12.2026.r2.14:29",
+  "deployedAt": "2026-12-20T13:29:03Z",
   "author": "DeepAgent Neo",
   "agent": "DeepAgent Neo",
   "deployer": "DeepAgent Neo",
   "machine": "MacStudio",
   "signature": "DeepAgent Neo · MacStudio",
-  "git": "6d87d25ea900881ccec43df2300328961f632089",
-  "gitFull": "6d87d25ea900881ccec43df2300328961f632089",
-  "gitShort": "6d87d25",
+  "git": "8a14e0330da385cdb64e281c868d72e5e740750b",
+  "gitFull": "8a14e0330da385cdb64e281c868d72e5e740750b",
+  "gitShort": "8a14e03",
   "dirty": false,
   "novedades": [
-    "Calendario de emisión: la lista pasa de 271 a 5.853 puntos, en 27 circuitos.",
-    "Cada punto lleva su localidad, y los nombres repetidos llevan la calle."
+    "Imágenes: en el modo Experto, /creativito sale en gris por defecto y abre la mesa de Creativito, la misma que en Windows 95.",
+    "Creativito dibuja al momento los logos de Admira y Nike; lo demás lo encarga el equipo a Walt Disney.",
+    "La ventana de Creativito se mueve, cambia de tamaño, se minimiza y se maximiza, en español e inglés."
   ],
   "rollback": {
-    "git": "2e5c589862b1899d26ab4bcc7bf20662ace774f2"
+    "git": "bab75795baaacb8b46aecfde4d1fa874871c0023"
   },
   "sourcePatches": [
     ".source-patches/altadis-18-formato-url.json",
