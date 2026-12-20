@@ -13,5 +13,8 @@ html,body{margin:0;height:100%;background:#c0c0c0;color:#000;font:11px "MS Sans 
 .asist-globo-txt{height:100%;overflow-y:auto;overflow-wrap:anywhere}
 .asist-cara{position:relative;flex:none;width:100%;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff;overflow:hidden}
 #asistTaller a{color:#00007a}
+/* Maximizada, como en Win95. */
+#asistf.max .body{padding:10px 14px 8px;background:#bdbdbd}
+#asistf.max #asistGlobo{align-self:center;width:100%;max-width:760px;height:84px;padding:8px 12px;font-size:15px;line-height:19px}
 /* En el móvil, letra de 16 px en el campo: con menos, Safari amplía la página al tocarlo. */
 @media (pointer:coarse){#asistf #asistTaller input{font-size:16px}#asistf .btn{height:32px}}

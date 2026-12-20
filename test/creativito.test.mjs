@@ -34,6 +34,7 @@ test('los textos fijos de la mesa tienen traducción; lo desconocido se deja igu
     assert.notEqual(enIngles(es), es);
   }
   assert.equal(enIngles('Walt Disney · encargo #77 · recibido'), 'Walt Disney · request #77 · received');
+  assert.equal(enIngles('El encargo #77 sigue pendiente en Disney. Pulsa Diseñar para consultar de nuevo sin reenviarlo.'), 'Request #77 is still pending at Disney. Press Design to check again without sending it twice.');
   assert.equal(enIngles('Un título cualquiera'), 'Un título cualquiera');
 });
 
@@ -107,8 +108,9 @@ test('un encargo del equipo llega a admira.live con su vale y sin nada más de l
 });
 
 test('solo encarga el equipo: ni clientes, ni invitados, ni cuentas caducadas o desconocidas', async t => {
-  const si = {'equipo@x.es': {}, 'admin@x.es': {role: 'admin', account_kind: 'client'}, 'antigua@x.es': {account_kind: ''}};
-  const no = {'cliente@x.es': {account_kind: 'client'}, 'invitada@x.es': {account_kind: 'guest'}, 'antigua-cliente@x.es': {account_kind: '', proyectos: ['commercial:starbucks']},
+  const si = {'equipo@x.es': {}, 'admin@x.es': {role: 'admin', proyectos: ['commercial:starbucks']}, 'todo@x.es': {proyectos: ['*', 'commercial:starbucks']}, 'comercial@x.es': {proyectos: ['commercial-projects']}};
+  // Las cuentas de cliente son también de tipo «team»: las distingue el cliente asignado.
+  const no = {'cliente@x.es': {proyectos: ['commercial:starbucks']}, 'invitada@x.es': {account_kind: 'guest'}, 'partner@x.es': {account_kind: 'partner'},
     'caducada@x.es': {expires_at: 1}, 'baja@x.es': {status: 'suspended'}};
   conLista(t, [...Object.keys(si), ...Object.keys(no)]);
   const {pedir} = await sitio([...Object.entries(si), ...Object.entries(no)]);
@@ -138,6 +140,9 @@ test('los fallos de admira.live se cuentan como son, y solo un rechazo claro dej
   assert.deepEqual(await con(503, '{"ok":false,"error":"Sin servicio."}'), {status: 503, ok: false, error: 'Sin servicio.'});
   assert.equal((await con(502, '{"ok":false,"error":"x"}')).status, 502);
   assert.equal((await con(503, '{"ok":false}', 'GET')).status, 503);
+  // Al consultar, el encargo ya puede estar en Disney: ni «no se ha enviado» ni «repite».
+  for (const s of [401, 403]) { const r = await con(s, '{"ok":false}', 'GET'); assert.equal(r.status, 502); assert.match(r.error, /Se conserva/); }
+  assert.match((await pedir(null, {metodo: 'GET'})).error, /sigue en Disney/);
   assert.deepEqual(await con(429, '{"ok":false,"error":"Espera unos segundos."}'), {status: 429, ok: false, error: 'Espera unos segundos.'});
   for (const roto of ['<html>', 'null', '[]']) assert.equal((await con(200, roto)).status, 502);
   const caido = await pedir(JEFE, {fetchImpl: async () => { throw new Error('red'); }});

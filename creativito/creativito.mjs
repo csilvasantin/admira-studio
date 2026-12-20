@@ -13,13 +13,14 @@ if (en) { document.documentElement.lang = 'en'; traducir($('#asistf')); }
 await mostrarTaller('creativo');
 
 /* Con un encargo desde la consola (/creativito dibuja…), se deja escrito pero no se envía: eso lo decide la persona.
- * La mesa guarda lo que se escribe, así que al volver a montarla lo encuentra y no dibuja el logo de ejemplo. */
+ * El campo no recibe el foco, porque un segundo Intro lo enviaría. La mesa guarda lo que se escribe: si está libre o
+ * con el logo de ejemplo, se vuelve a montar y sale en blanco; si hay un dibujo o un encargo en marcha, se respeta. */
 async function preparar(encargo) {
-  const campo = $('#asistEncargo');
+  const campo = $('#asistEncargo'), ejemplo = campo.value === 'Dibuja el logo de Admira';
+  const libre = ejemplo || $('.asist-taller-escena').dataset.estado === 'listo';
   campo.value = encargo.slice(0, 800);
   campo.dispatchEvent(new Event('input', {bubbles: true}));
-  await mostrarTaller('creativo');
-  $('#asistEncargo').focus();
+  if (libre) await mostrarTaller('creativo');
 }
 
 addEventListener('message', evento => {

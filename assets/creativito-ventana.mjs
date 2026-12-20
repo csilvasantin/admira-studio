@@ -53,13 +53,23 @@ function montar(en) {
     const libre = {w: innerWidth - 2 * MARGEN, h: innerHeight - consola() - 2 * MARGEN};
     if (!caja) { const w = Math.min(ANCHO, libre.w), h = limita(ALTO, Math.min(MIN_ALTO, libre.h), libre.h); caja = {w, h, x: (innerWidth - w) / 2, y: MARGEN + (libre.h - h) / 2}; }
     const r = max ? {x: MARGEN, y: MARGEN, ...libre} : {
-      w: limita(caja.w, Math.min(MIN_ANCHO, innerWidth - 2 * MARGEN), innerWidth - 2 * MARGEN), h: limita(caja.h, Math.min(MIN_ALTO, innerHeight - 2 * MARGEN), innerHeight - 2 * MARGEN), x: caja.x, y: caja.y};
+      w: limita(caja.w, Math.min(MIN_ANCHO, libre.w), libre.w), h: limita(caja.h, Math.min(MIN_ALTO, libre.h), innerHeight - 2 * MARGEN), x: caja.x, y: caja.y};
     if (!max) { r.x = limita(r.x, 100 - r.w, innerWidth - 100); r.y = limita(r.y, 0, innerHeight - 40); }
     Object.assign(win.style, {left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: Math.max(120, r.h) + 'px'});
     tarea.style.bottom = consola() + 12 + 'px';
     win.classList.toggle('max', max);
     maxi.textContent = max ? '❐' : '□';
     maxi.setAttribute('aria-label', max ? t('Restaurar tamaño', 'Restore size') : t('Maximizar', 'Maximise'));
+  }
+  // Si la pantalla gira, se estrecha o la consola crece, la ventana vuelve entera a la vista. Arrastrada, puede asomar.
+  function recolocar() {
+    if (win.hidden && tarea.hidden) return;
+    if (caja) {
+      const alto = innerHeight - consola();
+      caja.w = Math.min(caja.w, innerWidth - 2 * MARGEN); caja.h = Math.min(caja.h, Math.max(120, alto - 2 * MARGEN));
+      caja.x = limita(caja.x, MARGEN, innerWidth - MARGEN - caja.w); caja.y = limita(caja.y, MARGEN, alto - MARGEN - caja.h);
+    }
+    pintar();
   }
   const decir = datos => marco.contentWindow.postMessage(datos, location.origin);
   function maximizar() { max = !max; pintar(); decir({tipo: 'creativito:maximizada', si: max}); }
@@ -85,7 +95,8 @@ function montar(en) {
   $('.min').onclick = () => { mostrar(false); tarea.hidden = false; pintar(); tarea.focus(); };
   tarea.onclick = () => { mostrar(true); marco.focus(); };
   $('.cerrar').onclick = cerrar;
-  addEventListener('resize', () => { if (!win.hidden || !tarea.hidden) pintar(); });
+  addEventListener('resize', recolocar);
+  addEventListener('admira:expert-resize', recolocar); // la suite avisa al agrandar o encoger la consola
 
   let lista = false, pendiente = null;
   addEventListener('message', e => {
@@ -94,14 +105,16 @@ function montar(en) {
     if (max) decir({tipo: 'creativito:maximizada', si: true});
     if (pendiente) { decir({tipo: 'creativito:encargo', encargo: pendiente}); pendiente = null; }
   });
-  marco.src = '/creativito/?embed=1&lang=' + (en ? 'en' : 'es');
   document.body.append(anfitrion);
   return {
     abrir(encargo) {
       if (win.hidden) antes = document.activeElement;
       mostrar(true);
       if (encargo) { if (lista) decir({tipo: 'creativito:encargo', encargo}); else pendiente = encargo; }
+      // Hasta que la mesa avise, cada /creativito la vuelve a pedir: pudo fallar la red o caducar la sesión.
+      if (!lista) marco.src = '/creativito/?embed=1&lang=' + (en ? 'en' : 'es');
       marco.focus();
+      return lista;
     },
     cerrar,
   };
@@ -110,7 +123,8 @@ function montar(en) {
 export function abrirCreativito(encargo = '', idioma = 'es') {
   const en = idioma === 'en', texto = String(encargo).trim();
   v ||= montar(en);
-  v.abrir(texto);
+  const lista = v.abrir(texto);
+  if (texto && !lista) return en ? 'Opening Creativito with your request written down. Press Design to send it.' : 'Abriendo Creativito con tu encargo escrito. Pulsa Diseñar para enviarlo.';
   if (texto) return en ? 'Creativito has your request written down. Press Design to send it.' : 'Creativito tiene tu encargo escrito. Pulsa Diseñar para enviarlo.';
   return en ? 'Creativito is open: write what you want to design.' : 'Creativito está abierto: escribe qué quieres diseñar.';
 }

@@ -510,6 +510,8 @@
   input.addEventListener('keydown', function (ev) {
     if (hayS() && !ev.isComposing && !ev.shiftKey && !ev.altKey && !ev.ctrlKey && !ev.metaKey) {
       if (ev.key === 'Tab' || ev.key === 'ArrowRight') { ev.preventDefault(); aceptarSugerida(); return; }
+      // Intro mantenido tras otra orden no cuenta: la línea acaba de quedarse vacía.
+      if (ev.key === 'Enter' && ev.repeat) { ev.preventDefault(); return; }
       if (ev.key === 'Enter') input.value = sugerida; // y sigue: el navegador envía el formulario
     }
     if (ev.key === 'Tab' && !ev.shiftKey && !ev.altKey && !ev.ctrlKey && !ev.metaKey && input.value.trim()) {

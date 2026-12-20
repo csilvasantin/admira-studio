@@ -13,9 +13,12 @@ const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const CAMPOS = ['ok', 'id', 'encargo', 'estado', 'consejero', 'generacion', 'canal', 'runtime_confirmado', 'error', 'content'];
 const json = (datos, status = 200) => Response.json(datos, {status, headers: {'cache-control': 'no-store', 'x-content-type-options': 'nosniff'}});
 const fallo = (status, error) => json({ok: false, error}, status);
+// Al consultar, el encargo ya puede estar en manos de Disney: nunca se dice que no se envió ni que se repita.
+const SIN_CONSULTA = 'No se ha podido consultar el encargo. Se conserva: pulsa Diseñar para volver a mirarlo.';
 
-/* Encargar pone a trabajar a un consejero con un texto libre: solo el equipo de AdmiraNeXT, como en Win95. Las cuentas de
- * cliente, los invitados y la sesión de agente no encargan. Sin caché, y si el directorio no se puede leer, lanza. */
+/* Encargar pone a trabajar a un consejero con un texto libre: solo el equipo de AdmiraNeXT. No encargan la sesión de
+ * agente, los invitados y partners ni las cuentas encerradas en un cliente (la regla de clientesPermitidos en _auth.js:
+ * llevan commercial:<cliente> y su tipo es también «team»). Sin caché, y si el directorio no se puede leer, lanza. */
 async function puedeEncargar(sesion, env) {
   if (sesion.agent) return false;
   const email = String(sesion.email || '').trim().toLowerCase();
@@ -24,11 +27,11 @@ async function puedeEncargar(sesion, env) {
   if (!u || u.status !== 'active') return false;
   const caduca = Number(u.expires_at || 0);
   if (!Number.isFinite(caduca) || (caduca && caduca <= Date.now())) return false;
-  if (u.role === 'admin' || u.account_kind === 'team') return true;
-  if (u.account_kind) return false;
-  // Cuentas antiguas sin tipo: son del equipo salvo que tengan un cliente asignado (la misma regla que _auth.js).
-  const cliente = await env.AUTH_DB.prepare("SELECT 1 AS hay FROM admiranext_user_projects WHERE lower(user_email)=? AND project_key LIKE 'commercial:%' LIMIT 1").bind(email).first();
-  return !cliente;
+  if (u.role === 'admin') return true;
+  if (u.account_kind && u.account_kind !== 'team') return false;
+  const {results} = await env.AUTH_DB.prepare('SELECT project_key FROM admiranext_user_projects WHERE lower(user_email)=?').bind(email).all();
+  const claves = results.map(fila => String(fila.project_key || ''));
+  return claves.includes('*') || claves.includes('commercial-projects') || !claves.some(clave => clave.startsWith('commercial:'));
 }
 
 export async function onRequest({request, env, fetchImpl = fetch}) {
@@ -37,10 +40,12 @@ export async function onRequest({request, env, fetchImpl = fetch}) {
   const url = new URL(request.url), origen = request.headers.get('Origin');
   if (origen && origen !== url.origin) return fallo(403, 'Usa Creativito desde admira.studio.');
   const sesion = await sessionInfo(request, env);
-  if (!sesion) return fallo(401, 'Tu sesión de admira.studio ha caducado. Vuelve a entrar y repite el encargo.');
+  if (!sesion) return fallo(401, metodo === 'GET'
+    ? 'Tu sesión de admira.studio ha caducado. El encargo sigue en Disney: entra de nuevo en otra pestaña y pulsa Diseñar aquí, sin recargar.'
+    : 'Tu sesión de admira.studio ha caducado. Vuelve a entrar y repite el encargo.');
   try {
     if (!await puedeEncargar(sesion, env)) return fallo(403, 'Tu cuenta no puede encargar diseños a Walt Disney. Los dibujos de ejemplo, como «Dibuja el logo de Nike», sí funcionan.');
-  } catch { return fallo(403, 'No se ha podido comprobar tu cuenta. No se ha enviado nada: vuelve a intentarlo.'); }
+  } catch { return metodo === 'GET' ? fallo(502, SIN_CONSULTA) : fallo(403, 'No se ha podido comprobar tu cuenta. No se ha enviado nada: vuelve a intentarlo.'); }
 
   let destino = DESTINO, cuerpo;
   if (metodo === 'POST') {
@@ -64,7 +69,7 @@ export async function onRequest({request, env, fetchImpl = fetch}) {
       ...(cuerpo ? {body: cuerpo} : {}),
     });
     // Rechazo claro: no se ha entregado nada. Con 403 la mesa olvida el recibo y se puede repetir.
-    if (r.status === 401 || r.status === 403) return fallo(403, 'admira.live no ha aceptado encargos desde admira.studio. No se ha enviado nada.');
+    if (r.status === 401 || r.status === 403) return metodo === 'GET' ? fallo(502, SIN_CONSULTA) : fallo(403, 'admira.live no ha aceptado encargos desde admira.studio. No se ha enviado nada.');
     const texto = await r.text();
     const d = texto.length <= 250_000 && JSON.parse(texto);
     if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('respuesta no válida');
@@ -76,6 +81,6 @@ export async function onRequest({request, env, fetchImpl = fetch}) {
   } catch {
     return fallo(502, metodo === 'POST'
       ? 'No se ha podido confirmar la entrega a Disney. No se reenviará solo, para no duplicar el encargo.'
-      : 'No se ha podido consultar el encargo. Se conserva: pulsa Diseñar para volver a mirarlo.');
+      : SIN_CONSULTA);
   }
 }

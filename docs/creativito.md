@@ -18,7 +18,7 @@ Los dibujos de Admira y Nike son demos que se dibujan en el navegador. Todo lo d
 ## Cómo viaja un encargo
 
 1. La mesa llama a `/api/council/diseno`, la misma ruta que en admira.live.
-2. Aquí se comprueba la sesión y que la cuenta sea del equipo de AdmiraNeXT. Clientes, invitados y sesiones de agente reciben un aviso claro y no se envía nada.
+2. Aquí se comprueba la sesión y que la cuenta sea del equipo de AdmiraNeXT. Las cuentas asignadas a un cliente, los invitados, los partners y las sesiones de agente reciben un aviso claro y no se envía nada.
 3. Se reenvía a admira.live con un vale firmado que dura un minuto y solo lleva una huella de la persona, nunca su correo.
 4. admira.live pregunta a `/api/council/vale` si el vale es nuestro, entrega el encargo a Disney y guarda el recibo a nombre de esa huella.
 
@@ -26,4 +26,6 @@ No hay clave compartida entre los dos sitios. **admira.live se publica antes**: 
 
 ## Qué no está
 
-La fila Demo, «Estilo», «Interactuar», «Música», el micrófono y el altavoz del globo pertenecen al escritorio de Win95 y no a la mesa.
+La fila Demo, «Estilo», «Interactuar», «Música», el micrófono, el altavoz del globo y su doble clic para pedir otro consejo pertenecen al escritorio de Win95 y no a la mesa.
+
+`/creativito` con la ventana ya abierta conserva lo que haya en la mesa; en Win95 vuelve a dibujar el logo.
