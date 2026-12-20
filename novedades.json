@@ -390,5 +390,9 @@
   "v.19.12.2026.r4.22:45": [
     "El Calendario de emisión abre al momento, aunque clearchannel.tv no responda.",
     "Las páginas arrancan antes: sus estilos ya no dependen de otro dominio."
+  ],
+  "v.20.12.2026.r1.09:27": [
+    "Calendario de emisión: la lista pasa de 271 a 5.853 puntos, en 27 circuitos.",
+    "Cada punto lleva su localidad, y los nombres repetidos llevan la calle."
   ]
 }
