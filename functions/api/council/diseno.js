@@ -68,8 +68,10 @@ export async function onRequest({request, env, fetchImpl = fetch}) {
     const texto = await r.text();
     const d = texto.length <= 250_000 && JSON.parse(texto);
     if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('respuesta no válida');
-    // admira.live contesta 503 antes de enviar nada. La mesa solo deja repetir un encargo si el rechazo es claro (403).
-    const estado = metodo === 'POST' && r.status === 503 ? 403 : r.status;
+    // Solo un rechazo EXPLÍCITO de admira.live antes del envío (code «sin_entrega») se convierte en 403
+    // para que la mesa olvide el recibo y deje repetir. Un 502/503 sin ese código puede ser de
+    // infraestructura y ambiguo: se conserva el estado y nunca se reenvía (revisión Trinity #8322).
+    const estado = metodo === 'POST' && r.status >= 500 && d.code === 'sin_entrega' ? 403 : r.status;
     return json(Object.fromEntries(CAMPOS.filter(campo => Object.hasOwn(d, campo)).map(campo => [campo, d[campo]])), estado);
   } catch {
     return fallo(502, metodo === 'POST'

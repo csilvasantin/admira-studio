@@ -133,7 +133,10 @@ test('los fallos de admira.live se cuentan como son, y solo un rechazo claro dej
   const {pedir} = await sitio();
   const con = (status, cuerpo, metodo) => pedir(JEFE, {metodo, fetchImpl: async () => new Response(cuerpo, {status})});
   for (const s of [401, 403]) { const r = await con(s, '{"ok":false}'); assert.equal(r.status, 403); assert.match(r.error, /No se ha enviado nada/); }
-  assert.deepEqual(await con(503, '{"ok":false,"error":"No se ha enviado nada."}'), {status: 403, ok: false, error: 'No se ha enviado nada.'});
+  // Revisión #8322: solo el rechazo explícito previo al envío deja repetir; un 503 sin código se conserva.
+  assert.deepEqual(await con(503, '{"ok":false,"error":"No se ha enviado nada.","code":"sin_entrega"}'), {status: 403, ok: false, error: 'No se ha enviado nada.'});
+  assert.deepEqual(await con(503, '{"ok":false,"error":"Sin servicio."}'), {status: 503, ok: false, error: 'Sin servicio.'});
+  assert.equal((await con(502, '{"ok":false,"error":"x"}')).status, 502);
   assert.equal((await con(503, '{"ok":false}', 'GET')).status, 503);
   assert.deepEqual(await con(429, '{"ok":false,"error":"Espera unos segundos."}'), {status: 429, ok: false, error: 'Espera unos segundos.'});
   for (const roto of ['<html>', 'null', '[]']) assert.equal((await con(200, roto)).status, 502);
