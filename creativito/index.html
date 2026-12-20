@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- GATE-INICIO -->
+  <meta name="robots" content="noindex, nofollow">
+  <script>
+  (function(){
+    var GATE_DEFAULT = 'on';                       // verja activa — sitio cerrado
+    var on = GATE_DEFAULT;
+    try{
+      var q = new URLSearchParams(location.search).get('gate');
+      if(q==='on'||q==='off') on = q;              // escape puntual, solo esta carga
+    }catch(e){}
+    if(on!=='on') return;                          // sitio normal SOLO con ?gate=off explícito
+    var s=document.createElement('script'); s.src='/auth-gate.js?v=20.12.2026.r1.0927';
+    (document.head||document.documentElement).appendChild(s);
+    // Si a los 10s el gate sigue bloqueando y no hay sesión, lo más probable es que el
+    // origen aún no esté autorizado en Google → mensaje claro en pantalla.
+    setTimeout(function(){
+      if(!document.documentElement.classList.contains('gate-locked')) return;
+      var el=document.getElementById('admira-err');
+      if(el && !el.textContent) el.textContent='\u2716 SI EL LOGIN NO ABRE: ORIGEN www.admira.studio PENDIENTE DE AUTORIZAR EN GOOGLE CLOUD';
+    }, 10000);
+  })();
+  </script>
+  <!-- GATE-FIN -->
+  <meta name="admiranext-version" content="Admira Studio v.20.12.2026.r1.09:27">
+  <link rel="canonical" href="https://www.admira.studio/creativito/">
+  <title>Creativito · Admira Studio</title>
+  <meta name="description" content="Creativito, el asistente de diseño de Admira: escribe qué quieres diseñar y lo dibuja en su mesa.">
+  <!-- Contenido de la ventana de Creativito. El marco, el título y los botones los pone assets/creativito-ventana.mjs.
+       La mesa (win95-asistente-*.mjs) es la misma que en admira.live/windows95 y no se edita aquí. -->
+  <link rel="stylesheet" href="creativito.css?v=20.12.2026.r1.0927">
+  <script type="module" src="creativito.mjs"></script>
+</head>
+<body>
+  <main id="asistf" class="win dlg">
+    <div class="body">
+      <div class="asist-globo" id="asistGlobo" role="status" aria-live="polite"><div class="asist-globo-txt" id="asistGloboTxt"></div></div>
+      <div class="asist-cara" id="asistCara"></div>
+    </div>
+  </main>
+</body>
+</html>

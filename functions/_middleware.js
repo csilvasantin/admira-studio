@@ -124,6 +124,7 @@ async function guardedRequest(context) {
   if (url.pathname.startsWith('/creativo-import/')) return context.next(); // Each import relay action checks the session and origin.
   if (url.pathname.startsWith('/creativo-music/')) return context.next(); // The music relay verifies session and origin.
   if (url.pathname.startsWith('/api/redes/')) return context.next(); // Each action verifies session, origin and client.
+  if (url.pathname.startsWith('/api/council/')) return context.next(); // Creativito: diseno checks the session; vale only answers whoever holds one.
   if (url.pathname === '/avatar-ask') return context.next();
   if (url.pathname === '/stock-index') return context.next();
 
