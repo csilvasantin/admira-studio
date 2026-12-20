@@ -26,6 +26,7 @@ const FRASES = {
   'admira.live no ha aceptado encargos desde admira.studio. No se ha enviado nada.': 'admira.live did not accept requests from admira.studio. Nothing was sent.',
   'No se ha podido confirmar la entrega a Disney. No se reenviará solo, para no duplicar el encargo.': 'Delivery to Disney could not be confirmed. It will not be sent again automatically, to avoid a duplicate request.',
   'No se ha podido consultar el encargo. Se conserva: pulsa Diseñar para volver a mirarlo.': 'The request could not be checked. It is kept: press Design to look again.',
+  'No se ha podido guardar el encargo. No se ha enviado nada: vuelve a intentarlo.': 'The request could not be saved. Nothing was sent: please try again.',
   'Espera unos segundos antes de enviar otro encargo.': 'Wait a few seconds before sending another request.',
   'Nike · demo local, sin encargo al consejero; no es un archivo oficial. Puedes ajustar el encargo.': 'Nike · local demo, nothing sent to the adviser; not an official file. You can adjust the request.',
 };

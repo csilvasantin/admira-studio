@@ -48,7 +48,7 @@ function montar(en) {
 
   // Alto de la consola ⌘ abierta: la ventana nace por encima de ella y maximizada no la tapa.
   const consola = () => { const c = document.querySelector('.pf-cli'), r = c && c.getBoundingClientRect(); return r && r.height && r.bottom > innerHeight - 4 ? Math.max(0, innerHeight - r.top) : 0; };
-  let caja = null, max = false;
+  let caja = null, max = false, quiere = {w: ANCHO, h: ALTO}; // el tamaño elegido; caja es el que cabe ahora
   function pintar() {
     const libre = {w: innerWidth - 2 * MARGEN, h: innerHeight - consola() - 2 * MARGEN};
     if (!caja) { const w = Math.min(ANCHO, libre.w), h = limita(ALTO, Math.min(MIN_ALTO, libre.h), libre.h); caja = {w, h, x: (innerWidth - w) / 2, y: MARGEN + (libre.h - h) / 2}; }
@@ -61,17 +61,22 @@ function montar(en) {
     maxi.textContent = max ? '❐' : '□';
     maxi.setAttribute('aria-label', max ? t('Restaurar tamaño', 'Restore size') : t('Maximizar', 'Maximise'));
   }
-  // Si la pantalla gira, se estrecha o la consola crece, la ventana vuelve entera a la vista. Arrastrada, puede asomar.
+  // Si la pantalla gira, se estrecha o la consola crece, la ventana vuelve entera a la vista, y recupera su tamaño en
+  // cuanto cabe. Arrastrada por la persona, puede asomar.
   function recolocar() {
-    if (win.hidden && tarea.hidden) return;
     if (caja) {
       const alto = innerHeight - consola();
-      caja.w = Math.min(caja.w, innerWidth - 2 * MARGEN); caja.h = Math.min(caja.h, Math.max(120, alto - 2 * MARGEN));
+      caja.w = Math.min(quiere.w, innerWidth - 2 * MARGEN); caja.h = Math.min(quiere.h, Math.max(120, alto - 2 * MARGEN));
       caja.x = limita(caja.x, MARGEN, innerWidth - MARGEN - caja.w); caja.y = limita(caja.y, MARGEN, alto - MARGEN - caja.h);
     }
     pintar();
   }
   const decir = datos => marco.contentWindow.postMessage(datos, location.origin);
+  // El encargo y el foco van a la mesa; el foco, solo si la persona sigue en la ventana.
+  function entregar(encargo) {
+    const foco = raiz.activeElement === marco;
+    if (encargo) decir({tipo: 'creativito:encargo', encargo, foco}); else if (foco) decir({tipo: 'creativito:foco'});
+  }
   function maximizar() { max = !max; pintar(); decir({tipo: 'creativito:maximizada', si: max}); }
   function mostrar(si) { win.hidden = !si; if (si) { tarea.hidden = true; pintar(); } }
   let antes = null;
@@ -89,7 +94,7 @@ function montar(en) {
     for (const fin of ['pointerup', 'pointercancel', 'lostpointercapture']) asa.addEventListener(fin, () => { inicio = null; win.classList.remove('moviendo'); });
   }
   arrastrar($('.tb'), (i, dx, dy) => { caja.x = i.x + dx; caja.y = i.y + dy; });
-  arrastrar($('.asa'), (i, dx, dy) => { caja.w = Math.max(MIN_ANCHO, i.w + dx); caja.h = Math.max(MIN_ALTO, i.h + dy); });
+  arrastrar($('.asa'), (i, dx, dy) => { caja.w = Math.max(MIN_ANCHO, i.w + dx); caja.h = Math.max(MIN_ALTO, i.h + dy); quiere = {w: caja.w, h: caja.h}; });
   $('.tb').addEventListener('dblclick', e => { if (!e.target.closest('button')) maximizar(); });
   maxi.onclick = maximizar;
   $('.min').onclick = () => { mostrar(false); tarea.hidden = false; pintar(); tarea.focus(); };
@@ -103,17 +108,18 @@ function montar(en) {
     if (e.origin !== location.origin || e.source !== marco.contentWindow || e.data?.tipo !== 'creativito:lista') return;
     lista = true;
     if (max) decir({tipo: 'creativito:maximizada', si: true});
-    if (pendiente) { decir({tipo: 'creativito:encargo', encargo: pendiente}); pendiente = null; }
+    entregar(pendiente);
+    pendiente = null;
   });
   document.body.append(anfitrion);
   return {
     abrir(encargo) {
       if (win.hidden) antes = document.activeElement;
       mostrar(true);
-      if (encargo) { if (lista) decir({tipo: 'creativito:encargo', encargo}); else pendiente = encargo; }
       // Hasta que la mesa avise, cada /creativito la vuelve a pedir: pudo fallar la red o caducar la sesión.
       if (!lista) marco.src = '/creativito/?embed=1&lang=' + (en ? 'en' : 'es');
       marco.focus();
+      if (lista) entregar(encargo); else if (encargo) pendiente = encargo;
       return lista;
     },
     cerrar,

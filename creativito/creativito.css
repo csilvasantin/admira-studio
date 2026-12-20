@@ -7,6 +7,7 @@ html,body{margin:0;height:100%;background:#c0c0c0;color:#000;font:11px "MS Sans 
 .btn:active{padding:2px 7px 0 9px;box-shadow:inset 1px 1px #000,inset -1px -1px #fff,inset 2px 2px #808080,inset -2px -2px #dfdfdf}
 .btn[disabled]{color:#6b6b6b;text-shadow:1px 1px #fff;cursor:default}
 .btn:focus-visible,#asistTaller a:focus-visible{outline:1px dotted #000;outline-offset:-4px}
+#asistTaller label:focus{outline:none} /* punto de partida del Tabulador, no un control */
 #asistGlobo{position:relative;flex:none;height:56px;margin:0 0 12px;padding:6px 8px;overflow:visible;background:#ffffe1;border:1px solid #000;box-shadow:2px 2px 0 #808080;font-size:12px;line-height:14px}
 #asistGlobo:before,#asistGlobo:after{content:"";position:absolute;left:46px;bottom:-9px;border:solid transparent;border-width:9px 7px 0;border-top-color:#000}
 #asistGlobo:after{left:47px;bottom:-7px;border-width:8px 6px 0;border-top-color:#ffffe1}
