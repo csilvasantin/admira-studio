@@ -8,6 +8,15 @@ test('traducir y sus alias son funcionales (negrita) sin tildes ni #', () => {
   assert.equal(tagChip('traducir').cls, 'stock-tag-fn');
   assert.match(tagChip('traducir').title, /subtítulos ES/);
 });
+test('los dos destinos de Callao explican su efecto en la vista previa de etiquetas',()=>{
+  for(const t of ['#palacioPrensaCallao','FNACCALLAO']){
+    assert.equal(functionalTag(t)?.kind,'destino');
+    assert.equal(tagChip(t).cls,'stock-tag-fn');
+  }
+  assert.match(tagChip('palacioPrensaCallao').title,/cinco superficies/);
+  assert.match(tagChip('FnacCallao').title,/stretch/);
+  assert.equal(functionalTag('FnacCallao2'),null);
+});
 test('cápsula + pilares + clasificadores; etiquetas normales no', () => {
   for (const t of ['cápsula', 'capsule', 'negocio', 'creativity', 'tecnología', 'mobiliario', 'tiktok', 'catalogo']) assert.ok(isFunctionalTag(t), t);
   for (const t of ['alsea', 'verano', 'traductor']) assert.ok(!isFunctionalTag(t), t);
