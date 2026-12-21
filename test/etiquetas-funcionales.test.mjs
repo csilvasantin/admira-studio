@@ -13,7 +13,7 @@ test('los dos destinos de Callao explican su efecto en la vista previa de etique
     assert.equal(functionalTag(t)?.kind,'destino');
     assert.equal(tagChip(t).cls,'stock-tag-fn');
   }
-  assert.match(tagChip('palacioPrensaCallao').title,/cinco superficies/);
+  assert.match(tagChip('palacioPrensaCallao').title,/Contenido común/);
   assert.match(tagChip('FnacCallao').title,/stretch/);
   assert.equal(functionalTag('FnacCallao2'),null);
 });
@@ -31,4 +31,15 @@ test('el Stock pinta la clase en tarjetas, editor y filtro, y el import tiene vi
   assert.match(s, /\.stock-tag-fn[^{]*\{font-weight:700\}/);
   assert.equal((s.match(/tagFx\(t\)/g) || []).length >= 4, true);
   assert.match(readFileSync(new URL('../app.js', import.meta.url), 'utf8'), /imp-tags-preview/);
+});
+
+test('01–05 son destinos exactos; 01 identifica la principal y no admite sufijos ajenos',()=>{
+ const posiciones=['abajo izquierda, pantalla principal','abajo derecha','arriba, lateral izquierdo','arriba, central','arriba, lateral derecho'];
+ for(let n=1;n<=5;n++){
+  const t='palacioPrensaCallao0'+n;
+  assert.equal(functionalTag('#'+t.toUpperCase())?.kind,'destino');
+  assert.equal(tagChip(t).cls,'stock-tag-fn');
+  assert.ok(tagChip(t).title.includes(posiciones[n-1]));
+ }
+ for(const t of ['palacioPrensaCallao00','palacioPrensaCallao06','palacioPrensaCallao010','palacioPrensaCallao01Otro'])assert.equal(functionalTag(t),null);
 });

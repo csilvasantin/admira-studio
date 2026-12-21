@@ -56,3 +56,17 @@ test('etiquetasImport: campo con más de 10 etiquetas y el destino al final, com
   campos['import-comment'] = '';
   assert.deepEqual(etiquetasImport('video', 'Clip #AdmiraMediaPlayer'), ['AdmiraMediaPlayer', 'cliente']);
 });
+
+test('cada segmento sobrevive en campo, título y comentario sin extender su destino al grupo',()=>{
+ const muchas=Array.from({length:26},(_,i)=>'t'+i);
+ for(let n=1;n<=5;n++){
+  const t='palacioPrensaCallao0'+n;
+  assert.deepEqual(destinoImportTags(['cliente',t.toUpperCase()]),[t,'cliente']);
+  for(const textos of [['#'+t],['','#'+t]])assert.deepEqual(destinoImportTags(['cliente'],...textos),[t,'cliente']);
+  assert.equal(destinoImportTags(muchas,'#'+t)[0],t);
+  campos['import-tags']='cliente';campos['import-comment']='Para #'+t;
+  assert.deepEqual(etiquetasImport('video','Pieza'),[t,'cliente']);
+ }
+ assert.deepEqual(destinoImportTags(['cliente'],'#palacioPrensaCallao06 #palacioPrensaCallao010'),['cliente']);
+ assert.deepEqual(destinoImportTags(['palacioPrensaCallao01','FnacCallao']),['palacioPrensaCallao01','FnacCallao']);
+});

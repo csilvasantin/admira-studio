@@ -257,15 +257,15 @@
     ],
     [
       "    admira_media_player: 'AdmiraMediaPlayer', admirador: 'AdmiraMediaPlayer', windowsmediaplayer: 'WindowsMediaPlayer', win95: 'win95' };",
-      "    admira_media_player: 'AdmiraMediaPlayer', admirador: 'AdmiraMediaPlayer', windowsmediaplayer: 'WindowsMediaPlayer', win95: 'win95',\n    palacioprensacallao: 'palacioPrensaCallao', fnaccallao: 'FnacCallao' };"
+      "    admira_media_player: 'AdmiraMediaPlayer', admirador: 'AdmiraMediaPlayer', windowsmediaplayer: 'WindowsMediaPlayer', win95: 'win95',\n    palacioprensacallao: 'palacioPrensaCallao', fnaccallao: 'FnacCallao',\n    palacioprensacallao01: 'palacioPrensaCallao01',\n    palacioprensacallao02: 'palacioPrensaCallao02',\n    palacioprensacallao03: 'palacioPrensaCallao03',\n    palacioprensacallao04: 'palacioPrensaCallao04',\n    palacioprensacallao05: 'palacioPrensaCallao05' };"
     ],
     [
       "/assets/etiquetas-funcionales.mjs?v=20261024-1",
-      "/assets/etiquetas-funcionales.mjs?v=20261221-callao-tags"
+      "/assets/etiquetas-funcionales.mjs?v=20261221-palacio-01-05"
     ],
     [
       "add([FORMAT_TAGS.both], 'formato', 'Prepara vertical 9:16 y horizontal 16:9; reutiliza el original si ya tiene uno de esos formatos');\n\nexport const FUNCTIONAL_TAGS",
-      "add([FORMAT_TAGS.both], 'formato', 'Prepara vertical 9:16 y horizontal 16:9; reutiliza el original si ya tiene uno de esos formatos');\nadd(['palacioPrensaCallao'], 'destino', 'Emite imágenes y vídeos en las cinco superficies de PalacioPrensa4D');\nadd(['FnacCallao'], 'destino', 'Emite imágenes y vídeos en la pantalla stretch de Fnac Callao');\n\nexport const FUNCTIONAL_TAGS"
+      "add([FORMAT_TAGS.both], 'formato', 'Prepara vertical 9:16 y horizontal 16:9; reutiliza el original si ya tiene uno de esos formatos');\nadd(['palacioPrensaCallao'], 'destino', 'Contenido común de PalacioPrensa4D para las pantallas sin contenido específico 01–05');\nadd(['palacioPrensaCallao01'], 'destino', 'Emite imágenes y vídeos en PalacioPrensa4D · 01: abajo izquierda, pantalla principal');\nadd(['palacioPrensaCallao02'], 'destino', 'Emite imágenes y vídeos en PalacioPrensa4D · 02: abajo derecha');\nadd(['palacioPrensaCallao03'], 'destino', 'Emite imágenes y vídeos en PalacioPrensa4D · 03: arriba, lateral izquierdo');\nadd(['palacioPrensaCallao04'], 'destino', 'Emite imágenes y vídeos en PalacioPrensa4D · 04: arriba, central');\nadd(['palacioPrensaCallao05'], 'destino', 'Emite imágenes y vídeos en PalacioPrensa4D · 05: arriba, lateral derecho');\nadd(['FnacCallao'], 'destino', 'Emite imágenes y vídeos en la pantalla stretch de Fnac Callao');\n\nexport const FUNCTIONAL_TAGS"
     ]
   ],
   "_no_se_sustituye": [
