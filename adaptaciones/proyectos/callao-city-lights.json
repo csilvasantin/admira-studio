@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "id": "callao-city-lights",
+  "nombre": "Callao City Lights",
+  "cliente": "callaocitylights",
+  "alias": [
+    "callaocitylights",
+    "circuito-gran-via"
+  ],
+  "hereda": "general",
+  "fuente": {
+    "titulo": "Callao City Lights · Especificaciones técnicas del Circuito Gran Vía (PDF oficial enlazado desde callaocitylights.es; creado el 12-jul-2022, modificado el 12-sep-2023)",
+    "documentacion": "docs/callao-city-lights-formatos.md",
+    "nota": "Alta pedida por Carlos el 21-dic-2026; proyecto Yokup nº 210. 15 pantallas LED exteriores en 4 sedes, entregadas en 7 archivos: cada marquesina o hall de 3 pantallas es un archivo único que respeta los cortes. Las pantallas del Lope de Vega y del Ocaso Coliseum se cambiaron por LG en noviembre de 2026 y nadie ha publicado aún su resolución nueva: sus 4 formatos son provisionales."
+  },
+  "formatos": {
+    "estandar": [
+      {
+        "id": "callao-city-lights-cines-callao-plaza",
+        "nombre": "Cines Callao · Plaza del Callao",
+        "custom": [1696, 1664],
+        "uso": "Fachada LED hacia la plaza · 10,20 × 9,90 m · 6 mm",
+        "useEn": "LED façade facing the square · 10.20 × 9.90 m · 6 mm"
+      },
+      {
+        "id": "callao-city-lights-cines-callao-gran-via",
+        "nombre": "Cines Callao · Gran Vía",
+        "custom": [2144, 1664],
+        "uso": "Fachada LED lateral hacia Gran Vía · 12,90 × 9,90 m · 6 mm",
+        "useEn": "Side LED façade facing Gran Vía · 12.90 × 9.90 m · 6 mm"
+      },
+      {
+        "id": "callao-city-lights-rialto-marquesina",
+        "nombre": "Teatro Rialto · Marquesina",
+        "custom": [2256, 432],
+        "tramos": [480, 1392, 384],
+        "uso": "Marquesina de 3 pantallas, archivo único · Gran Vía 54 · 15,04 × 2,88 m",
+        "useEn": "3-screen marquee, single file · Gran Vía 54 · 15.04 × 2.88 m"
+      },
+      {
+        "id": "callao-city-lights-lope-de-vega-marquesina",
+        "nombre": "Teatro Lope de Vega · Marquesina",
+        "custom": [3552, 432],
+        "tramos": [672, 2208, 672],
+        "uso": "Marquesina de 3 pantallas, archivo único · Gran Vía 57 · 23,68 × 2,88 m",
+        "useEn": "3-screen marquee, single file · Gran Vía 57 · 23.68 × 2.88 m",
+        "aviso": {
+          "es": "Provisional: pantallas renovadas en noviembre de 2026; confirma la resolución nueva con el operador antes de entregar.",
+          "en": "Provisional: screens replaced in November 2026; confirm the new resolution with the operator before delivery."
+        }
+      },
+      {
+        "id": "callao-city-lights-lope-de-vega-hall",
+        "nombre": "Teatro Lope de Vega · Hall",
+        "custom": [3816, 792],
+        "tramos": [1224, 1368, 1224],
+        "uso": "Hall de acceso, 3 pantallas en U, archivo único · Gran Vía 57 · 16,96 × 3,52 m",
+        "useEn": "Entrance hall, 3 screens in a U, single file · Gran Vía 57 · 16.96 × 3.52 m",
+        "aviso": {
+          "es": "Provisional: pantallas renovadas en noviembre de 2026; confirma la resolución nueva con el operador antes de entregar.",
+          "en": "Provisional: screens replaced in November 2026; confirm the new resolution with the operator before delivery."
+        }
+      },
+      {
+        "id": "callao-city-lights-coliseum-marquesina",
+        "nombre": "Teatro Ocaso Coliseum · Marquesina",
+        "custom": [2592, 336],
+        "tramos": [576, 1440, 576],
+        "uso": "Marquesina de 3 pantallas, archivo único · Gran Vía 78 · 17,33 × 2,30 m",
+        "useEn": "3-screen marquee, single file · Gran Vía 78 · 17.33 × 2.30 m",
+        "aviso": {
+          "es": "Provisional: pantallas renovadas en noviembre de 2026; confirma la resolución nueva con el operador antes de entregar.",
+          "en": "Provisional: screens replaced in November 2026; confirm the new resolution with the operator before delivery."
+        }
+      },
+      {
+        "id": "callao-city-lights-coliseum-hall",
+        "nombre": "Teatro Ocaso Coliseum · Hall",
+        "custom": [1800, 432],
+        "uso": "Pantalla sobre la entrada · Gran Vía 78 · 8,10 × 1,91 m",
+        "useEn": "Screen above the entrance · Gran Vía 78 · 8.10 × 1.91 m",
+        "aviso": {
+          "es": "Provisional: pantalla renovada en noviembre de 2026; confirma la resolución nueva con el operador antes de entregar.",
+          "en": "Provisional: screen replaced in November 2026; confirm the new resolution with the operator before delivery."
+        }
+      }
+    ],
+    "especiales": []
+  },
+  "ajustes": {
+    "metodo": "auto",
+    "compatibilidad": "uhd",
+    "fps": 25,
+    "codec": "h264",
+    "familia": "proyecto",
+    "maxKbps": 8000
+  },
+  "familias": {
+    "proyecto": {
+      "es": "Callao City Lights · Circuito Gran Vía",
+      "en": "Callao City Lights · Gran Vía circuit"
+    }
+  },
+  "campanas": [
+    {
+      "id": "callao-city-lights-circuito",
+      "es": "Circuito Gran Vía completo",
+      "en": "Full Gran Vía circuit",
+      "descripcionEs": "Los 7 archivos de las 4 sedes · MP4 H.264 · menos de 10 Mb/s",
+      "descripcionEn": "The 7 files for the 4 venues · MP4 H.264 · under 10 Mb/s",
+      "incluye": "todos"
+    },
+    {
+      "id": "callao-city-lights-cines-callao",
+      "es": "Cines Callao · las dos fachadas",
+      "en": "Cines Callao · both façades",
+      "descripcionEs": "Plaza del Callao y Gran Vía, un archivo por fachada",
+      "descripcionEn": "Plaza del Callao and Gran Vía, one file per façade",
+      "incluye": [
+        "callao-city-lights-cines-callao-plaza",
+        "callao-city-lights-cines-callao-gran-via"
+      ]
+    },
+    {
+      "id": "callao-city-lights-teatros",
+      "es": "Teatros de Gran Vía · marquesinas y halls",
+      "en": "Gran Vía theatres · marquees and halls",
+      "descripcionEs": "Rialto, Lope de Vega y Ocaso Coliseum: 5 archivos",
+      "descripcionEn": "Rialto, Lope de Vega and Ocaso Coliseum: 5 files",
+      "incluye": [
+        "callao-city-lights-rialto-marquesina",
+        "callao-city-lights-lope-de-vega-marquesina",
+        "callao-city-lights-lope-de-vega-hall",
+        "callao-city-lights-coliseum-marquesina",
+        "callao-city-lights-coliseum-hall"
+      ]
+    }
+  ],
+  "notas": {
+    "es": "Callao City Lights: resolución exacta, MP4 H.264 a menos de 10 Mb/s (el Adaptador lo limita a 8000 kbps con búfer de 1 s), sin sonido: subtitula los diálogos. Spot de 10 s con el producto al menos 3 s y el logo del anunciante. En las marquesinas y halls, un archivo único que respete los cortes entre pantallas (las líneas de la vista previa). Material al operador 72 h antes de emitir.",
+    "en": "Callao City Lights: exact resolution, MP4 H.264 under 10 Mb/s (the Adapter caps it at 8000 kbps with a 1 s buffer), no sound: subtitle any dialogue. 10 s spot with the product on screen for at least 3 s and the advertiser logo. Marquees and halls take a single file that respects the cuts between screens (the lines in the preview). Send material to the operator 72 h before airing."
+  }
+}

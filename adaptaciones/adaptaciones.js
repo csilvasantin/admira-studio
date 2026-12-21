@@ -18,20 +18,20 @@ let studio = null, twin = null, advertisement = null;
 // Render en vivo en canvas; las reglas son las del motor de signage de Admira Studio.
 // Reutiliza el motor de reglas real de Admira Studio: assets/signage-perfiles.js
 import { perfilDeSalida, planificar } from '/assets/signage-perfiles.js';
-import { STORAGE_KEY, defaults, restore, snapshot, rect, cropWindow, exportBudget, fitLongVideo, exportJob, STILL, stillSeconds, stillJob, animJob, animPreviewJob } from './adapter-core.mjs?v=adapter-detail-1';
+import { STORAGE_KEY, defaults, restore, snapshot, rect, cropWindow, exportBudget, fitLongVideo, exportJob, STILL, stillSeconds, stillJob, animJob, animPreviewJob } from './adapter-core.mjs?v=callao-vbv-1';
 import { createEngine, MAX_SOURCE_BYTES } from './adapter-export.js?v=installation-20261009';
 import { createExportQueue, linajeImportado, antecesorDe, urlDeOrigen, webAjena } from './export-queue.js?v=redes-2';
 import { publishAdaptation, shortFormat, adaptationTitle, MAX_STOCK_BYTES } from './stock-publish.mjs';
 import { createCatalog, CATEGORIES, CAMPAIGNS, matchingFormats, customFormat, restoreCustomFormats, formatFamily, isProjectFormat, isLibrarySize, applyCampaign, setGroupSelected, groupSelection, selectAllSizes } from './format-catalog.mjs';
-import { GENERAL, YOKUP_URL, PROJECT_KEY, projectStorageKey, formatRef, resolveRef, projectLibrary, projectCampaigns, parseYokup, mergeProjects, migrateStorage, initialProject, adaptationFormats, baseFormats, indexForAccount, projectsForAccount, accountProject } from './proyectos-core.mjs?v=account-projects-1';
+import { GENERAL, YOKUP_URL, PROJECT_KEY, projectStorageKey, formatRef, resolveRef, projectLibrary, projectCampaigns, parseYokup, mergeProjects, migrateStorage, initialProject, adaptationFormats, baseFormats, indexForAccount, projectsForAccount, accountProject, capProfileKbps } from './proyectos-core.mjs?v=callao-city-lights-1';
 import { XPACEOS_URL, leerCustom, guardarCustom, quitarCustom, formatosDePlano, mapaDePlano, planoDeFragmento, pedirPlano, mensajeCustom } from './custom-xpaceos.mjs?v=custom-1';
 import { readAccount } from '../assets/project-scope.mjs?v=account-projects-1';
-import { geometry, segmentsJob, atlasJob, atlasFilename, segmentFilename, segmentKbps } from './especiales-core.mjs?v=adapter-detail-1';
+import { geometry, segmentsJob, atlasJob, atlasFilename, segmentFilename, segmentKbps } from './especiales-core.mjs?v=callao-vbv-1';
 import { inFamily, sizeGroups, selectionState, toggleSelection, selectionAction } from './format-catalog.mjs';
 import { pngDensity } from './png-density.mjs';
 import { validateEstancos, formatsFor, packagePlan, groupByEstanco, manifest as packageManifest, zipEntries, buildZip, zipName, sourceKey, publishPlan, publishPieces, FFLATE, PROGRAMAR_URL, PROGRAMAR_MAX, programPieces, loteKey } from './estancos-core.mjs?v=altadis-ia-20261007';
 import { gifPlayer, hasImageDecoder, decodeHEIC, LIBHEIF, rasterSVG, svgCache } from './fuentes-especiales.mjs';
-import { UMBRAL_CREAR, RECETAS, TIRA, ROTULO, crearDefaults, defaultsFicha, crearSettings, desproporcion, accionAuto, accionEfectiva, tiraN, tiraGeometria, tiraMomentos, tiraTramos, tiraRecortes, cascada, alphaCelda, barridoPlan, barridoVentana, rotuloLayout, rotuloVelocidad, rotuloDesplazamiento, crearJob, crearPared, duracionReceta, tiempoRepresentativo, ROTULO_PNG, motivoAccion, relojPrevio, relojT, relojPlay, relojPausa, relojSeek, relojDuracion, relojEnMarcha, previoN, previoFotograma, etiquetaTiempo } from './crear-core.mjs?v=adapter-detail-1';
+import { UMBRAL_CREAR, RECETAS, TIRA, ROTULO, crearDefaults, defaultsFicha, crearSettings, desproporcion, accionAuto, accionEfectiva, tiraN, tiraGeometria, tiraMomentos, tiraTramos, tiraRecortes, cascada, alphaCelda, barridoPlan, barridoVentana, rotuloLayout, rotuloVelocidad, rotuloDesplazamiento, crearJob, crearPared, duracionReceta, tiempoRepresentativo, ROTULO_PNG, motivoAccion, relojPrevio, relojT, relojPlay, relojPausa, relojSeek, relojDuracion, relojEnMarcha, previoN, previoFotograma, etiquetaTiempo } from './crear-core.mjs?v=callao-vbv-1';
 
 const EN = document.documentElement.lang === 'en';
 const t = (es, en) => EN ? en : es;
@@ -382,13 +382,15 @@ window.addEventListener('pagehide',event=>{if(event.persisted)return;queue.cance
 // ── Perfil + plan (motor Admira Studio) ───────────────────────────────────────────
 function perfil(f) {
   if(f.output==='png')return {ancho:f.custom[0],alto:f.custom[1],orientacion:f.custom[0]>f.custom[1]?'apaisada':f.custom[0]<f.custom[1]?'vertical':'custom',fps:25,techoKbps:8000,sueloKbps:2500,h264:'high@4.0'};
-  return f.custom
+  const out = f.custom
     ? perfilDeSalida({ formato: 'custom', ancho: f.custom[0], alto: f.custom[1], compatibilidad: f.proyecto ? (FICHA?.ajustes?.compatibilidad || 'uhd') : f.native ? (Math.max(...f.custom)>1920||f.custom[0]*f.custom[1]>1920*1080?'uhd':'fhd') : state.compat })
     : perfilDeSalida({ formato: f.id, compatibilidad: state.compat });
+  // Tope de bitrate de la ficha (ajustes.maxKbps, Callao City Lights < 10 Mb/s): solo en los formatos del proyecto.
+  return f.proyecto ? capProfileKbps(out, FICHA?.ajustes?.maxKbps) : out;
 }
 function plan(f) {
   if (!state.src.ancho) return null;
-  try { const output = planificar(state.src, perfil(f)); if (f.proyecto) output.fps = f.especial ? 25 : (FICHA?.ajustes?.fps || 25); return output; } catch (e) { return { error: e.message }; }
+  try { const pf = perfil(f), output = planificar(state.src, pf); if (f.proyecto) output.fps = f.especial ? 25 : (FICHA?.ajustes?.fps || 25); if (pf.topeKbps) { output.vbvSegundos = pf.vbvSegundos; output.vbvInicio = pf.vbvInicio; output.bitrateMotivo = output.bitrateKbps >= pf.topeKbps ? t(`tope de la ficha del proyecto: ${pf.topeKbps} kbps, búfer de 1 s`, `project sheet cap: ${pf.topeKbps} kbps, 1 s buffer`) : `${output.bitrateMotivo} · ${t(`búfer de 1 s por el tope de la ficha (${pf.topeKbps} kbps)`, `1 s buffer for the project sheet cap (${pf.topeKbps} kbps)`)}`; } return output; } catch (e) { return { error: e.message }; }
 }
 // Special layouts reframe the physical wall (every screen side by side), not the
 // packed delivery file: that is the picture people actually see across screens.
@@ -402,7 +404,7 @@ function wallPlan(f) {
 function especialTech(f) {
   const p = plan(f) || {}, cell = perfilDeSalida({ formato: 'custom', ancho: f.layout.celda[0], alto: f.layout.celda[1], compatibilidad: 'fhd' });
   const [segmentPerfil, segmentNivel] = cell.h264.split('@');
-  return { bitrateKbps: p.bitrateKbps || perfil(f).techoKbps, h264Perfil: p.h264Perfil || 'high', h264Nivel: p.h264Nivel || '5.1', segmentPerfil, segmentNivel };
+  return { bitrateKbps: p.bitrateKbps || perfil(f).techoKbps, h264Perfil: p.h264Perfil || 'high', h264Nivel: p.h264Nivel || '5.1', segmentPerfil, segmentNivel, vbvSegundos: p.vbvSegundos || perfil(f).vbvSegundos, vbvInicio: p.vbvInicio || perfil(f).vbvInicio };
 }
 const salidaDe = f => f.especial ? wallOutput(f) : perfil(f);
 function rutaDe(f) {
@@ -552,7 +554,7 @@ function buildGrid() {
     const p = perfil(f), extreme = Math.max(p.ancho / p.alto, p.alto / p.ancho) >= 4, base = extreme && p.ancho > p.alto ? 1152 : 384;
     const cw = p.ancho >= p.alto ? base : Math.round(384 * p.ancho / p.alto); const ch = Math.max(1, Math.round(cw * p.alto / p.ancho));
     const el = document.createElement('div'); el.className = `fmt${extreme ? ' fmt-extremo' : ''}`; el.dataset.f = f.id;
-    el.innerHTML = `<div class="fmt-title"><h3>${f.nombre} <span class="accion-tag" hidden></span></h3><button class="remove-format" type="button" aria-label="${t('Quitar','Remove')} ${f.nombre}">×</button></div><div class="dims">${p.ancho}×${p.alto}</div>
+    el.innerHTML = `<div class="fmt-title"><h3>${f.nombre} <span class="accion-tag" hidden></span></h3><button class="remove-format" type="button" aria-label="${t('Quitar','Remove')} ${f.nombre}">×</button></div><div class="dims">${p.ancho}×${p.alto}${f.tramos ? ` · ${f.tramos.length} ${t('pantallas, archivo único','screens, single file')}: ${escHTML(f.tramos.join(' | '))}` : ''}</div>${f.aviso ? `<div class="fmt-aviso" role="note">${escHTML(t(f.aviso.es, f.aviso.en))}</div>` : ''}
       <div class="stage"><canvas width="${cw}" height="${ch}"></canvas></div>
       <button class="pill accent export-one" type="button"></button>`;
     el.querySelector('.stage').after(crearControls(f));
@@ -1404,9 +1406,20 @@ function observarTarjetas(g) {
   io = io || new IntersectionObserver(entries => { for (const e of entries) { const id = e.target.dataset.f; if (e.isIntersecting) visibles.add(id); else visibles.delete(id); } }, {rootMargin: '120px 0px'});
   io.disconnect(); g.querySelectorAll('.fmt[data-f]').forEach(el => io.observe(el));
 }
+// Cortes entre pantallas de una marquesina (f.tramos, de izquierda a derecha): solo en la tarjeta, nunca en lo que
+// se exporta (el PNG y el MP4 no pasan por aquí). Línea discontinua sobre el borde de cada pantalla.
+function drawCortes(cv, tramos) {
+  if (!Array.isArray(tramos) || tramos.length < 2) return;
+  const total = tramos.reduce((s, n) => s + n, 0), ctx = cv.getContext('2d');
+  if (!total || !ctx) return;
+  ctx.save(); ctx.strokeStyle = '#71f4dc'; ctx.lineWidth = Math.max(1, Math.round(cv.width / 640)); ctx.setLineDash([Math.max(4, cv.height / 12), Math.max(3, cv.height / 18)]);
+  let x = 0;
+  for (const n of tramos.slice(0, -1)) { x += n; const px = Math.round(x / total * cv.width) + .5; ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, cv.height); ctx.stroke(); }
+  ctx.restore();
+}
 function pintarTarjeta(el, f) {
   let info = null;
-  if (f.especial) info = drawEspecial(el, f); else { const c = el.querySelector('canvas'); if (c) info = drawInto(c, f); }
+  if (f.especial) info = drawEspecial(el, f); else { const c = el.querySelector('canvas'); if (c) { info = drawInto(c, f); drawCortes(c, f.tramos); } }
   syncPrevio(el, f, info);
 }
 const wallFigure = $('#studio-wall');

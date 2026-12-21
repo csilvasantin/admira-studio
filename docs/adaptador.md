@@ -106,9 +106,9 @@ Un proyecto sin ficha usa solo la biblioteca general. El estado bajo el selector
 | `id`, `nombre`, `alias` | id de Yokup; nombre corto; slugs extra aceptados en `?proyecto=` |
 | `hereda` | siempre `"general"`: la ficha suma, nunca sustituye, la biblioteca general |
 | `fuente` | `titulo` (obligatorio), `archivo`, `sha256`, `documentacion`, `nota` |
-| `formatos.estandar` | lista de `{id, nombre, custom:[ancho, alto], uso, useEn, fps?, myblu?}`, o `{archivo, clave}` hacia un JSON de transcripción dentro de `adaptaciones/` |
+| `formatos.estandar` | lista de `{id, nombre, custom:[ancho, alto], uso, useEn, fps?, myblu?, tramos?, aviso?}`, o `{archivo, clave}` hacia un JSON de transcripción dentro de `adaptaciones/`. `tramos` = ancho de cada pantalla de una marquesina, de izquierda a derecha, que suman el ancho; `aviso` = `{es, en}`, se ve en la tarjeta |
 | `formatos.especiales` | videowalls segmentados (forma de `perfil-cliente-especiales.json`): lista o `{archivo, clave}` |
-| `ajustes` | `metodo` (auto/cover/contain/blur), `compatibilidad` (universal/fhd/uhd) de sus formatos, `fps`, `codec` (`h264`), `familia` con la que se abre |
+| `ajustes` | `metodo` (auto/cover/contain/blur), `compatibilidad` (universal/fhd/uhd) de sus formatos, `fps`, `codec` (`h264`), `familia` con la que se abre y, opcional, `maxKbps` (500–50000): tope de bitrate de sus formatos |
 | `familias` | etiquetas ES/EN de «Perfil de formatos» para la familia propia y los videowalls |
 | `campanas` | `{id, es, en, descripcionEs, descripcionEn, incluye}`; `incluye` = `todos`, `estandar`, `especiales`, `myblu` o lista de ids propios |
 | `notas` | requisitos de entrega ES/EN para ▤ |
@@ -153,6 +153,26 @@ Verificación: `test/adapter-proyectos.test.mjs` cubre:
 
 Además, guarda capturas a 1440 y 390 px.
 
+
+## Callao City Lights: cortes, avisos y tope de bitrate (21-dic-2026)
+
+Encargo de Carlos, 21-dic-2026: proyecto y formatos de Callao City Lights, el Circuito Gran Vía de Madrid. Son 15 pantallas LED en 4 sedes y 7 archivos de entrega. Detalle, fuentes y medidas: [callao-city-lights-formatos.md](callao-city-lights-formatos.md). La ficha trajo tres campos nuevos, que valen para cualquier proyecto:
+
+- **`tramos`**: la marquesina de un teatro son 3 pantallas que el operador quiere en un archivo único, sin que el texto caiga en un corte. `"tramos": [672, 2208, 672]` da el ancho de cada pantalla, de izquierda a derecha. Tiene que sumar el ancho del formato, y `validateFicha` lo comprueba.
+  - La tarjeta lo dice («3 pantallas, archivo único: 672 | 2208 | 672») y dibuja una línea discontinua en cada corte.
+  - La línea solo se pinta en la tarjeta (`drawCortes` desde `pintarTarjeta`), nunca en lo exportado: el PNG pasa por `drawInto` y el MP4 por FFmpeg.
+  - No es un videowall segmentado: las pantallas no miden igual y se entrega un solo archivo.
+- **`aviso`**: `{es, en}` bajo las medidas de la tarjeta, en el color de aviso. Callao lo usa en los 4 formatos de las pantallas renovadas en noviembre de 2026, cuya resolución nueva no se ha publicado.
+- **`ajustes.maxKbps`**: tope de bitrate de los formatos del proyecto.
+  - `capProfileKbps` (`proyectos-core.mjs`) baja el techo y el suelo del perfil, y nunca los sube.
+  - Con un tope válido, marca siempre el perfil con `vbvSegundos: 1` y `vbvInicio: 0.5`, aunque el techo ya cupiera.
+  - `vbvArgs` (`adapter-core.mjs`) lo traduce a `-bufsize` de 1 s y `-rc_init_occupancy` a medio búfer, en `exportJob`, `crearJob` y los videowalls.
+  - Sin tope, todo sigue como antes: búfer de 2 s y el arranque de x264 por defecto, lleno al 90 %.
+  - El plan técnico lo explica: «tope de la ficha del proyecto: 8000 kbps, búfer de 1 s».
+  - Los de siempre (9:16, 16:9) y la biblioteca no cambian.
+  - Las dos cosas salen de medir. Con 9000 kbps y búfer de 2 s, x264 dio 11,9 Mb/s en un clip ruidoso de 2 s, y Callao pide menos de 10. Con 8000 kbps y 1 s lleno al 90 %, un clip de 1 s seguía llegando a 11,2. Con el búfer a medias, el peor caso de 1 a 10 s fue 8,3 Mb/s, con sonido. Tabla completa en el documento de Callao.
+
+Tests: `test/callao-city-lights.test.mjs` y, en navegador, `test/callao-city-lights.e2e.test.mjs`.
 
 ## Formatos por cuenta, los de siempre y Custom (19-dic-2026)
 

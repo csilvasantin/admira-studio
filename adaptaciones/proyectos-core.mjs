@@ -2,8 +2,8 @@
 // generales (la biblioteca de 42 tamaños, sin cliente) más los suyos propios, que viven en
 // una ficha JSON versionada: adaptaciones/proyectos/<id-yokup>.json. Sin ficha, el proyecto
 // usa solo la biblioteca general. Módulo puro: lo usan el navegador, los tests y el generador.
-import {settings} from './adapter-core.mjs?v=adapter-detail-1';
-import {RECETAS} from './crear-core.mjs?v=adapter-detail-1';
+import {settings} from './adapter-core.mjs?v=callao-vbv-1';
+import {RECETAS} from './crear-core.mjs?v=callao-vbv-1';
 import {isClassicFormat} from './classic-step.mjs';
 
 // Siempre por defecto (Carlos, 19-dic-2026): vertical, horizontal y Custom (el canvas de XpaceOS). Si el proyecto ya
@@ -40,6 +40,16 @@ const INCLUDES = ['todos', 'estandar', 'especiales', 'myblu'];
 const isText = v => typeof v === 'string' && v.trim().length > 0;
 const isSize = v => Array.isArray(v) && v.length === 2 && v.every(n => Number.isInteger(n) && n > 0 && n <= 16384);
 const posInt = v => Number.isInteger(v) && v > 0;
+const MAX_KBPS = [500, 50000];
+
+// Tope de bitrate del proyecto (ajustes.maxKbps; Callao City Lights pide menos de 10 Mb/s). Baja el techo y el
+// suelo del perfil de salida de un formato del proyecto; nunca los sube. Sin tope, el perfil queda igual.
+// Con tope, el búfer VBV pasa a 1 s (vbvSegundos) y arranca a medias (vbvInicio), también si el techo ya cabía:
+// con el búfer de siempre (2 s, lleno al 90 %), x264 se pasa del objetivo en clips cortos y ruidosos.
+export function capProfileKbps(profile, maxKbps) {
+  if (!profile || !Number.isInteger(maxKbps) || maxKbps < MAX_KBPS[0] || maxKbps > MAX_KBPS[1]) return profile;
+  return {...profile, techoKbps: Math.min(profile.techoKbps, maxKbps), sueloKbps: Math.min(profile.sueloKbps, maxKbps), topeKbps: maxKbps, vbvSegundos: 1, vbvInicio: 0.5};
+}
 
 // Una ficha puede llevar sus formatos dentro (lista) o apuntar a un JSON de transcripción
 // ({archivo, clave}), relativo a la propia ficha y siempre dentro de adaptaciones/.
@@ -75,6 +85,7 @@ export function validateFicha(ficha, {lists = {}, yokupIds = null, generalIds = 
   if (!Number.isInteger(a.fps) || a.fps < 1 || a.fps > 60) e('ajustes.fps debe ser un entero 1–60');
   if (a.codec !== 'h264') e('ajustes.codec: el Adaptador solo exporta h264');
   if (!FAMILIES.includes(a.familia)) e(`ajustes.familia debe ser ${FAMILIES.join('|')}`);
+  if (a.maxKbps != null && !(Number.isInteger(a.maxKbps) && a.maxKbps >= MAX_KBPS[0] && a.maxKbps <= MAX_KBPS[1])) e(`ajustes.maxKbps debe ser un entero entre ${MAX_KBPS[0]} y ${MAX_KBPS[1]} (kbps)`);
   const f = ficha.formatos || {};
   if (!ficha.formatos || typeof ficha.formatos !== 'object') e('formatos obligatorio (puede tener listas vacías)');
   for (const k of Object.keys(f)) if (!['estandar', 'especiales'].includes(k)) e(`formatos.${k} no se reconoce`);
@@ -98,6 +109,11 @@ export function validateFicha(ficha, {lists = {}, yokupIds = null, generalIds = 
     if (!isSize(x?.custom)) e(`${w}: custom debe ser [ancho, alto] en píxeles`);
     if (!isText(x?.uso) || !isText(x?.useEn)) e(`${w}: uso y useEn obligatorios (ES/EN)`);
     if (x?.fps != null && x.fps !== a.fps) e(`${w}: fps distinto del de la ficha`);
+    // Callao City Lights (21-dic-2026): una marquesina de varias pantallas se entrega en un archivo único que
+    // respeta los cortes. `tramos` son los anchos de cada pantalla, de izquierda a derecha, y suman el ancho.
+    if (x?.tramos != null && !(Array.isArray(x.tramos) && x.tramos.length >= 2 && x.tramos.length <= 32 && x.tramos.every(posInt)
+      && isSize(x.custom) && x.tramos.reduce((s, n) => s + n, 0) === x.custom[0])) e(`${w}: tramos debe listar el ancho de cada pantalla, de izquierda a derecha, y sumar el ancho del formato`);
+    if (x?.aviso != null && (!isText(x.aviso?.es) || !isText(x.aviso?.en))) e(`${w}: aviso necesita es y en`);
   });
   especiales.forEach((l, i) => {
     const w = `especiales[${i}]`; uniq(l?.id, w);

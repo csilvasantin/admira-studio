@@ -3,7 +3,7 @@
 // to right and top to bottom, where each row continues the next. The continuous
 // picture is the physical wall: every screen side by side. We compose that wall
 // once and cut every cell from the same master, so the image flows across screens.
-import {composeFilter, EXPORT_PRESET} from './adapter-core.mjs?v=adapter-detail-1';
+import {composeFilter, EXPORT_PRESET, vbvArgs} from './adapter-core.mjs?v=callao-vbv-1';
 
 export const FPS = 25;
 // Mosaics loop each tile on its own player: a short forced GOP avoids the visible
@@ -44,9 +44,9 @@ export function segmentKbps(layout, atlasKbps) {
   return Math.max(500, Math.round(atlasKbps * w * h / (W * H)));
 }
 
-const encode = (rate, perfil, nivel) => ['-c:v', 'libx264', '-preset', EXPORT_PRESET, '-threads', '1',
+const encode = (rate, perfil, nivel, tech = {}) => ['-c:v', 'libx264', '-preset', EXPORT_PRESET, '-threads', '1',
   '-profile:v', perfil, '-level:v', nivel, '-pix_fmt', 'yuv420p', '-r', String(FPS),
-  '-b:v', `${rate}k`, '-maxrate', `${rate}k`, '-bufsize', `${rate * 2}k`, '-g', String(FPS * GOP_SECONDS)];
+  '-b:v', `${rate}k`, '-maxrate', `${rate}k`, ...vbvArgs(tech, rate), '-g', String(FPS * GOP_SECONDS)];
 const crop = r => `crop=${r.w}:${r.h}:${r.x}:${r.y},setsar=1`;
 // Resample once, before composing: every screen then has exactly the same frames
 // (an output-only -r can append duplicated frames at the end).
@@ -66,7 +66,7 @@ export function segmentsJob(source, layout, mode, s, tech, receta = null) {
   const args = [...(receta ? receta.inputs : ['-i', 'input']), '-filter_complex', filter];
   const outputs = g.segments.map(seg => {
     const file = `seg${seg.n}.mp4`;
-    const enc = encode(rate, tech.segmentPerfil, tech.segmentNivel), at = enc.indexOf('yuv420p') + 1;
+    const enc = encode(rate, tech.segmentPerfil, tech.segmentNivel, tech), at = enc.indexOf('yuv420p') + 1;
     enc.splice(at, 0, ...range(receta));
     args.push('-map', `[s${seg.n}]`, '-an', ...enc,
       '-movflags', '+faststart', '-fs', String(128 * 1048576), file);
@@ -84,7 +84,7 @@ export function atlasJob(source, layout, mode, s, tech, receta = null) {
     `[c1]pad=${W}:${H}:${g.segments[0].atlas.x}:${g.segments[0].atlas.y}:color=black[t1]`,
     ...g.segments.slice(1).map(seg => `[t${seg.n - 1}][c${seg.n}]overlay=x=${seg.atlas.x}:y=${seg.atlas.y}:format=auto${seg.n === N ? ',setsar=1[out]' : `[t${seg.n}]`}`)];
   const rate = tech.bitrateKbps, audio = !receta || receta.audio;
-  const enc = encode(rate, tech.h264Perfil, tech.h264Nivel);
+  const enc = encode(rate, tech.h264Perfil, tech.h264Nivel, tech);
   enc.splice(enc.indexOf('yuv420p') + 1, 0, ...range(receta));
   return {kind: 'atlas', filename: atlasFilename(layout), W, H, bitrateKbps: rate,
     args: [...(receta ? receta.inputs : ['-i', 'input']), '-filter_complex', parts.join(';'), '-map', '[out]', ...(audio ? ['-map', '0:a?'] : ['-an']),

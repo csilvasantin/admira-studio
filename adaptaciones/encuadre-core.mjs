@@ -3,7 +3,7 @@
 // en píxeles de la fuente) al foco fx/fy de cada formato y, en vídeo, a una ruta de foco plano a plano que
 // FFmpeg sigue con un recorte de posición variable. El detector (MediaPipe en el navegador) está en
 // encuadre-detector.mjs; aquí solo se decide.
-import {cropWindow} from './adapter-core.mjs?v=adapter-detail-1';
+import {cropWindow} from './adapter-core.mjs?v=callao-vbv-1';
 
 export const ENCUADRE = {
   version: 1,

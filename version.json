@@ -1,22 +1,22 @@
 {
-  "version": "v.20.12.2026.r2.14:29",
-  "deployedAt": "2026-12-20T13:29:03Z",
+  "version": "v.21.12.2026.r1.19:35",
+  "deployedAt": "2026-12-21T18:35:59Z",
   "author": "DeepAgent Neo",
   "agent": "DeepAgent Neo",
   "deployer": "DeepAgent Neo",
   "machine": "MacStudio",
   "signature": "DeepAgent Neo · MacStudio",
-  "git": "8a14e0330da385cdb64e281c868d72e5e740750b",
-  "gitFull": "8a14e0330da385cdb64e281c868d72e5e740750b",
-  "gitShort": "8a14e03",
+  "git": "0115d15df55bf6c2b43df3ea7fbe776e1ed11b21",
+  "gitFull": "0115d15df55bf6c2b43df3ea7fbe776e1ed11b21",
+  "gitShort": "0115d15",
   "dirty": false,
   "novedades": [
-    "Imágenes: en el modo Experto, /creativito sale en gris por defecto y abre la mesa de Creativito, la misma que en Windows 95.",
-    "Creativito dibuja al momento los logos de Admira y Nike; lo demás lo encarga el equipo a Walt Disney.",
-    "La ventana de Creativito se mueve, cambia de tamaño, se minimiza y se maximiza, en español e inglés."
+    "Adaptador: nuevo proyecto Callao City Lights con los 7 formatos del Circuito Gran Vía (Cines Callao, Rialto, Lope de Vega y Coliseum).",
+    "Las marquesinas muestran dónde se juntan sus pantallas, y los formatos aún sin confirmar llevan aviso.",
+    "Los vídeos de Callao salen por debajo de los 10 Mb/s que pide el operador."
   ],
   "rollback": {
-    "git": "bab75795baaacb8b46aecfde4d1fa874871c0023"
+    "git": "47c5cac4"
   },
   "sourcePatches": [
     ".source-patches/altadis-18-formato-url.json",
