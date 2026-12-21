@@ -90,6 +90,14 @@ export function composeFilter(source,W,H,mode,s,label='out',input='0:v') {
     : `scale=${W}:${H}:flags=${SCALE_FLAGS},drawbox=c=black:t=fill`;
   return `[${input}]split[a][b];[a]${background},setsar=1[bg];[b]scale=${r.w}:${r.h}:flags=${SCALE_FLAGS},setsar=1[fg];[bg][fg]overlay=x=${r.x}:y=${r.y}:format=auto,setsar=1[${label}]`;
 }
+// Búfer VBV en segundos de bitrate: 2 por defecto; 1 cuando la ficha del proyecto pone un tope (ajustes.maxKbps).
+// Con tope, además, el búfer arranca a medias (vbvInicio 0,5 → -rc_init_occupancy) en vez del 90 % de x264: así un
+// clip corto no se pasa (medido con ruido: 8000 kbps con búfer de 1 s lleno al 90 % dan 11,2 Mb/s en 1 s; a medias, 8,3).
+export const vbvSeconds = technical => [1, 2].includes(technical?.vbvSegundos) ? technical.vbvSegundos : 2;
+export function vbvArgs(technical, rate) {
+  const buffer = Math.round(rate * vbvSeconds(technical)), init = technical?.vbvInicio;
+  return ['-bufsize', `${buffer}k`, ...(typeof init === 'number' && init > 0 && init < 1 ? ['-rc_init_occupancy', String(Math.round(buffer * 1000 * init))] : [])];
+}
 export function exportJob(source,profile,technical,mode,s,name,id) {
   const W=profile.ancho,H=profile.alto,filter=composeFilter(source,W,H,mode,s);
   const fps=technical.fps||25,rate=technical.bitrateKbps||profile.techoKbps;
@@ -97,7 +105,7 @@ export function exportJob(source,profile,technical,mode,s,name,id) {
   return {filename,W,H,bitrateKbps:rate,args:['-i','input','-filter_complex',filter,'-map','[out]','-map','0:a?',
     '-c:v','libx264','-preset',EXPORT_PRESET,'-threads','1','-profile:v',technical.h264Perfil||profile.h264.split('@')[0],
     '-level:v',technical.h264Nivel||profile.h264.split('@')[1],'-pix_fmt','yuv420p','-r',String(fps),
-    '-b:v',`${rate}k`,'-maxrate',`${rate}k`,'-bufsize',`${rate*2}k`,'-g',String(Math.round(fps*(technical.gopSegundos||2))),
+    '-b:v',`${rate}k`,'-maxrate',`${rate}k`,...vbvArgs(technical,rate),'-g',String(Math.round(fps*(technical.gopSegundos||2))),
     '-c:a','aac','-b:a','128k','-movflags','+faststart','-fs',String(128*1048576),'output.mp4']};
 }
 // Still images (Carlos, 5-oct-2026): an image becomes an MP4 of a fixed, configurable length.

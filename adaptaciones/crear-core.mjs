@@ -9,7 +9,7 @@
 // Módulo puro (sin DOM): lo usan la vista previa en canvas, el plan FFmpeg (WASM y nativo) y los tests.
 // La vista previa y el MP4 salen de las MISMAS funciones: geometría, trayectoria y desplazamiento
 // se calculan aquí y el filtro FFmpeg repite las mismas operaciones con los mismos números.
-import {cropWindow, STILL, STILL_PREP, animPrep, EXPORT_PRESET, SCALE_FLAGS} from './adapter-core.mjs?v=adapter-detail-1';
+import {cropWindow, STILL, STILL_PREP, animPrep, EXPORT_PRESET, SCALE_FLAGS, vbvArgs} from './adapter-core.mjs?v=callao-vbv-1';
 
 // Umbral de desproporción: r = max(a_src/a_dst, a_dst/a_src), a = ancho/alto. Con r ≥ UMBRAL_CREAR la
 // tarjeta pasa a «Crear» (salvo que el usuario o la ficha del proyecto fuercen «Adaptar»).
@@ -343,7 +343,7 @@ export function crearJob({src, profile, technical = {}, kind, s, cfg, seconds, n
   const args = [...g.inputs, '-filter_complex', g.graph, '-map', '[out]', ...(g.audio ? ['-map', '0:a?'] : ['-an']),
     '-c:v', 'libx264', '-preset', EXPORT_PRESET, '-threads', '1', '-profile:v', technical.h264Perfil || profile.h264.split('@')[0],
     '-level:v', technical.h264Nivel || profile.h264.split('@')[1], '-pix_fmt', 'yuv420p', ...(g.picture ? ['-color_range', 'tv'] : []), '-r', String(FPS),
-    '-b:v', `${rate}k`, '-maxrate', `${rate}k`, '-bufsize', `${rate * 2}k`, '-g', String(Math.round(FPS * (technical.gopSegundos || 2))),
+    '-b:v', `${rate}k`, '-maxrate', `${rate}k`, ...vbvArgs(technical, rate), '-g', String(Math.round(FPS * (technical.gopSegundos || 2))),
     ...(g.audio ? ['-c:a', 'aac', '-b:a', '128k'] : []), '-movflags', '+faststart', '-fs', String(128 * 1048576), 'output.mp4'];
   return {filename, W, H, bitrateKbps: rate, args, input: kind === 'video' ? undefined : input, extras: g.extras, duration: g.duracion, crear: cfg.receta, grafo: g};
 }

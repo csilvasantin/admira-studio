@@ -105,7 +105,7 @@ test('el Adaptador filtra por la cuenta y ofrece siempre vertical, horizontal y 
     await t.test('equipo: ve todos, y «ver como» lo deja igual que la cuenta del cliente', async () => {
       const carlos = {ok: true, superusuario: true, clientes: null};
       let page = await abrir(carlos), v = await leer(page);
-      assert.deepEqual(v.tarjetas, ['Altadis', 'Starbucks', 'AdmiraNeXT']); assert.equal(v.filtro[0], 'all'); assert.equal(v.proyecto, 'general');
+      assert.deepEqual(v.tarjetas, ['Altadis', 'Starbucks', 'AdmiraNeXT', 'Callao City Lights']); assert.equal(v.filtro[0], 'all'); assert.equal(v.proyecto, 'general');
       await page.context().close();
       page = await abrir(carlos, '/adaptaciones/', () => sessionStorage.setItem('pixeria:cliente-ver-como', '["altadis"]')); v = await leer(page);
       assert.deepEqual(v.tarjetas, ['Altadis']); assert.equal(v.filtro, null);

@@ -1,5 +1,5 @@
 import {validateInstallation} from './campaign-core.mjs?v=six-verticals-1';
-import {geometry} from './especiales-core.mjs?v=adapter-detail-1';
+import {geometry} from './especiales-core.mjs?v=callao-vbv-1';
 
 // Preview geometry is the PHYSICAL wall, never the delivery atlas. Standard
 // names are demo grid hints, not installed-hardware metadata. 2X3 H has an

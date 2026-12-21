@@ -61,6 +61,26 @@
       "instalaciones": 2,
       "creador": true,
       "campanas": []
+    },
+    {
+      "id": "callao-city-lights",
+      "nombre": "Callao City Lights",
+      "cliente": "callaocitylights",
+      "alias": [
+        "callaocitylights",
+        "circuito-gran-via"
+      ],
+      "archivo": "callao-city-lights.json",
+      "formatos": {
+        "estandar": 7,
+        "especiales": 0,
+        "myblu": 0
+      },
+      "campanas": [
+        "callao-city-lights-circuito",
+        "callao-city-lights-cines-callao",
+        "callao-city-lights-teatros"
+      ]
     }
   ]
 }

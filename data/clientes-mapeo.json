@@ -196,6 +196,15 @@
         "palacio"
       ],
       "patrones": []
+    },
+    "callaocitylights": {
+      "tags": [
+        "callaocitylights",
+        "callao-city-lights"
+      ],
+      "patrones": [
+        "\\bcallao[\\s_-]+city[\\s_-]+lights\\b"
+      ]
     }
   }
 }

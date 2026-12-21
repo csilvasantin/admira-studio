@@ -19,6 +19,7 @@
 .adapt-main .fmt .ctl{display:grid;grid-template-columns:70px 1fr;gap:4px 8px;font-size:12px;align-items:center}
 .adapt-main .fmt .ctl select,.adapt-main .fmt .ctl input{width:100%}
 .adapt-main .fmt .aviso{font-size:11px;color:var(--warn);margin-top:6px;min-height:14px}
+.adapt-main .fmt .fmt-aviso{font-size:11px;line-height:1.35;color:var(--warn);margin:4px 0 0}
 .adapt-main .renders{margin-top:12px;display:flex;flex-wrap:wrap;gap:12px;font-size:13px}
 .adapt-main .lista{margin:0;padding:0;list-style:none;max-height:640px;overflow:auto}
 .adapt-main .lista li{padding:8px 10px;border:1px solid var(--ln);border-radius:8px;margin-bottom:6px;cursor:pointer;background:var(--field)}
