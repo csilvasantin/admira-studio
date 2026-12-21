@@ -403,9 +403,10 @@ function wallPlan(f) {
   try { return planificar(state.src, wallOutput(f)); } catch (e) { return { error: e.message }; }
 }
 function especialTech(f) {
-  const z = f.layout.zonas, [cw, ch] = f.layout.celda || (z ? z.map(x => x.entrega.slice(2)).reduce((a, b) => a[0] * a[1] >= b[0] * b[1] ? a : b) : [1920, 1080]);
-  const p = plan(f) || {}, cell = perfilDeSalida({ formato: 'custom', ancho: cw, alto: ch, compatibilidad: 'fhd' });
-  const [segmentPerfil, segmentNivel] = cell.h264.split('@');
+  // Zonas: cada pantalla parte de High@4.0 y segmentLevel la sube a 5.1 si no cabe. No pasan por el perfil fhd, que
+  // rechaza las tiras muy alargadas (4096 × 128) y tumbaría la página al cargar el proyecto.
+  const p = plan(f) || {}, L = f.layout;
+  const [segmentPerfil, segmentNivel] = L.zonas ? ['high', '4.0'] : perfilDeSalida({ formato: 'custom', ancho: L.celda[0], alto: L.celda[1], compatibilidad: 'fhd' }).h264.split('@');
   return { bitrateKbps: p.bitrateKbps || perfil(f).techoKbps, h264Perfil: p.h264Perfil || 'high', h264Nivel: p.h264Nivel || '5.1', segmentPerfil, segmentNivel, vbvSegundos: p.vbvSegundos || perfil(f).vbvSegundos, vbvInicio: p.vbvInicio || perfil(f).vbvInicio };
 }
 const salidaDe = f => f.especial ? wallOutput(f) : perfil(f);
@@ -803,7 +804,7 @@ function buildCardSettings() {
   if(advertisement?.enabled()){box.textContent=`${f.nombre} · ${advertisement.description(f)}`;return;}
   const L = f.layout, size = f.especial ? `${L.entrega[0]}×${L.entrega[1]}` : `${perfil(f).ancho}×${perfil(f).alto}`;
   box.innerHTML = `<div class="card-sel-hd">${t('Tarjeta seleccionada','Selected card')}: <b>${f.nombre}</b> · ${size}</div>${creativoHTML(f)}${crearHTML()}${controlsHTML()}<div class="aviso"></div>`
-    + (f.especial && L.ambiguedades.length ? `<ul class="esp-warn">${L.ambiguedades.map(a => `<li>${t('Ambigüedad en el PDF','PDF ambiguity')}: ${a}</li>`).join('')}</ul>` : '');
+    + (f.especial && L.ambiguedades.length ? `<ul class="esp-warn">${L.ambiguedades.map(a => `<li>${L.zonas ? t('Supuesto del modelo','Model assumption') : t('Ambigüedad en el PDF','PDF ambiguity')}: ${escHTML(typeof a === 'string' ? a : t(a.es, a.en))}</li>`).join('')}</ul>` : '');
   bindControls(box, f); bindCrear(box, f); bindCreativo(box, f); syncCrearSettings();
 }
 function bindControls(el, f) {
@@ -861,7 +862,7 @@ function especialInfo(f) {
     g.zonas ? `${t('Por pantalla','Per screen')}: H.264 ${tech.segmentPerfil} · ${t('su parte del bitrate según sus píxeles','its share of the bitrate by pixels')} · ${t('sin audio','no audio')} · GOP 1 s${stillNote}`
       : `${t('Por pantalla','Per screen')}: H.264 ${tech.segmentPerfil}@${tech.segmentNivel} · ${rate} kbps · ${t('sin audio','no audio')} · GOP 1 s${stillNote}`,
     ...g.segments.map((seg, i) => g.zonas
-      ? `  ${seg.n}/${seg.N} · ${seg.nombre} ${seg.wall.w}×${seg.wall.h} · ${t('lienzo','canvas')} (${seg.atlas.x},${seg.atlas.y}) · ${t('fachada','façade')} (${seg.wall.x},${seg.wall.y}) · @${segmentLevel(seg, tech.segmentNivel)} · ${rates[i]} kbps · ${segmentFilename(L, seg.n)}`
+      ? `  ${seg.n}/${seg.N} · ${t(seg.nombre, seg.nameEn || seg.nombre)} ${seg.wall.w}×${seg.wall.h} · ${t('lienzo','canvas')} (${seg.atlas.x},${seg.atlas.y}) · ${t('fachada','façade')} (${seg.wall.x},${seg.wall.y}) · @${segmentLevel(seg, tech.segmentNivel)} · ${rates[i]} kbps · ${segmentFilename(L, seg.n)}`
       : `  ${seg.n}/${seg.N} · ${t('celda','cell')} ${seg.cell} (${seg.atlas.x},${seg.atlas.y}) · ${t('pared','wall')} x=${seg.wall.x} · ${segmentFilename(L, seg.n)}`),
     ...(g.zonas ? [t('Lo que no es zona sale en negro en la entrega.','Anything outside the zones is black in the delivery.')] : []),
     ...(g.unused.length ? [`${t('Celdas sin uso (negro)','Unused cells (black)')}: ${g.unused.map(c => c.index).join(', ')}`] : []),

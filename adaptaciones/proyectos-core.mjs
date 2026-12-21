@@ -187,12 +187,13 @@ function validateZonas(l, w, e) {
   if (!isSize(l.entrega)) { e(`${w}: entrega debe ser [ancho, alto]`); return; }
   const [W, H] = l.entrega, P = l.pared || {};
   if (!posInt(P.ancho) || !posInt(P.alto)) { e(`${w}: pared debe ser {ancho, alto} en píxeles`); return; }
-  if (!Array.isArray(l.zonas) || !l.zonas.length || l.zonas.length > 32) { e(`${w}: zonas debe listar de 1 a 32 pantallas`); return; }
+  // Dos o más: con una sola zona no hay lienzo que componer (atlasJob encadena la primera con las siguientes).
+  if (!Array.isArray(l.zonas) || l.zonas.length < 2 || l.zonas.length > 32) { e(`${w}: zonas debe listar de 2 a 32 pantallas`); return; }
   const atlas = [], wall = [], zids = new Set();
   l.zonas.forEach((z, j) => {
     const zw = `${w}.zonas[${j}]`;
     if (!/^[a-z0-9-]+$/.test(z?.id || '') || zids.has(z.id)) e(`${zw}: id no válido o repetido`); else zids.add(z.id);
-    if (!isText(z?.nombre)) e(`${zw}: nombre obligatorio`);
+    if (!isText(z?.nombre) || (z.nameEn != null && !isText(z.nameEn))) e(`${zw}: nombre obligatorio (nameEn, si lo hay, también texto)`);
     const r = z?.entrega, q = z?.pared;
     if (!(Array.isArray(r) && r.length === 4 && r.every(even)) || !(Array.isArray(q) && q.length === 2 && q.every(even))) { e(`${zw}: entrega [x, y, ancho, alto] y pared [x, y] en píxeles pares`); return; }
     const [x, y, zwid, zh] = r;
@@ -206,7 +207,7 @@ function validateZonas(l, w, e) {
   });
   if (l.pantallas !== l.zonas.length) e(`${w}: pantallas debe ser el número de zonas`);
   if (!isText(l.uso) || !isText(l.useEn)) e(`${w}: uso y useEn obligatorios (ES/EN)`);
-  if (!Array.isArray(l.ambiguedades)) e(`${w}: ambiguedades debe ser una lista (vacía si no hay)`);
+  if (!Array.isArray(l.ambiguedades) || !l.ambiguedades.every(a => isText(a) || (isText(a?.es) && isText(a?.en)))) e(`${w}: ambiguedades debe ser una lista de textos o de {es, en} (vacía si no hay)`);
 }
 
 // Formatos propios con la misma forma que el Adaptador usaba para Altadis antes de las fichas.

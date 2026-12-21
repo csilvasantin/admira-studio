@@ -23,7 +23,7 @@ export function mountStudio(h) {
     const g=f.layout?h.geometry(f.layout):null;
     if(g){const ctx=cv.getContext('2d');ctx.strokeStyle='#71f4dc';ctx.lineWidth=1;for(const seg of g.segments){ctx.strokeRect(seg.wall.x*k,seg.wall.y*k,seg.wall.w*k,seg.wall.h*k);}}
     $('#studio-shop-name').textContent=`${shop.selectedOptions[0]?.textContent||''} · ${t('Vista virtual','Virtual view')}${appliedName===`${shop.value}:${f.id}`?t(' · guardada',' · saved'):''}`;
-    $('#studio-size').textContent=`${f.nombre} · ${t('pared','wall')} ${d.ancho}×${d.alto}${g?` · ${g.segments.length} ${t('pantallas','screens')} · ${t('entrega','delivery')} ${f.layout.entrega.join('×')}`:''} · ${t('Demo, instalación pendiente de confirmar','Demo, installation pending confirmation')}${f.layout?.ambiguedades?.length?` · ${t('Geometría pendiente de confirmar: ','Geometry requires confirmation: ')}${f.layout.ambiguedades.join(' ')}`:''}`;
+    $('#studio-size').textContent=`${f.nombre} · ${t('pared','wall')} ${d.ancho}×${d.alto}${g?` · ${g.segments.length} ${t('pantallas','screens')} · ${t('entrega','delivery')} ${f.layout.entrega.join('×')}`:''} · ${t('Demo, instalación pendiente de confirmar','Demo, installation pending confirmation')}${f.layout?.ambiguedades?.length?` · ${t('Geometría pendiente de confirmar: ','Geometry requires confirmation: ')}${f.layout.ambiguedades.map(a=>typeof a==='string'?a:t(a.es,a.en)).join(' ')}`:''}`;
   };
   function sync(){
     const formats=h.formats(),doc=h.doc(),sig=JSON.stringify([formats.map(f=>f.id),doc?.proyecto]);

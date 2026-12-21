@@ -7,7 +7,7 @@ import {validateFicha, projectFormats, resolveProject, mergeProjects, indexForAc
 import {createCatalog} from '../adaptaciones/format-catalog.mjs';
 import {perfilDeSalida} from '../assets/signage-perfiles.js';
 import {geometry, segmentsJob, atlasJob, segmentKbps, segmentLevel, segmentFilename} from '../adaptaciones/especiales-core.mjs';
-import {twinGeometry} from '../adaptaciones/gemelo-core.mjs';
+import {twinGeometry, localizedTwinWarnings} from '../adaptaciones/gemelo-core.mjs';
 import {displayPlacementForReference, recommendedReferenceId} from '../adaptaciones/gemelo-catalog.mjs';
 
 const read = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
@@ -57,7 +57,7 @@ test('Palacio de la Prensa: el lienzo reproduce el mapa de píxeles del operador
 
 test('por pantalla: su parte del bitrate según sus píxeles, nivel 4.0 y el nombre con la zona', () => {
   const g = geometry(LIENZO), rates = g.segments.map(s => segmentKbps(LIENZO, 9000, s));
-  assert.ok(rates.reduce((a, r) => a + r, 0) <= 9000 + g.segments.length);
+  assert.deepEqual(rates, [4000, 1000, 1000, 1500, 1500], 'los 9000 kbps repartidos por los píxeles activos');
   assert.ok(Math.abs(rates[0] / rates[1] - 4) < 0.01, 'el frontal tiene 4 veces los píxeles de un lateral');
   for (const s of g.segments) assert.equal(segmentLevel(s, '4.0'), '4.0', s.zona);
   assert.equal(segmentLevel({wall: {w: 4112, h: 512}}, '4.0'), '5.1', 'pasa de 8192 macrobloques');
@@ -77,6 +77,8 @@ test('la entrega en lienzo: 4096 × 2160 a High@5.1, cada pantalla en su zona y 
   assert.match(fc, /\[c1\]pad=4096:2160:0:0:color=black/, 'el frontal (0,0) abre el lienzo en negro');
   for (const [x, y] of Object.values(MAPA).slice(1)) assert.ok(fc.includes(`overlay=x=${x}:y=${y}:`), `${x},${y}`);
   assert.equal(job.args[job.args.indexOf('-level:v') + 1], '5.1');
+  // Y cada pantalla sale de su sitio en la fachada de 6144 × 1280.
+  for (const c of ['crop=4096:512:1024:0', 'crop=1024:512:0:0', 'crop=1024:512:5120:0', 'crop=1024:768:1024:512', 'crop=1024:768:4096:512']) assert.ok(fc.includes(c), c);
 });
 
 test('resolución nativa: Palacio y Fnac salen a su tamaño exacto; sin ella, el 4K los reduciría', () => {
@@ -107,6 +109,16 @@ test('tope por formato: Palacio a 9000 kbps y Fnac a 18 000, con búfer de 1 s a
   assert.equal(lienzo.nativo, true); assert.equal(lienzo.maxKbps, 9000);
 });
 
+test('el lienzo trae sus supuestos y los nombres de zona en español e inglés', () => {
+  for (const a of LIENZO.ambiguedades) assert.ok(a.es && a.en, JSON.stringify(a));
+  for (const z of LIENZO.zonas) assert.ok(z.nameEn && z.nameEn !== z.nombre, z.id);
+  const g = twinGeometry(projectFormats(PF, PF.formatos).find(x => x.especial));
+  const en = localizedTwinWarnings(g, (es, en) => en), es = localizedTwinWarnings(g, es => es);
+  assert.match(en[0], /^The façade is modelled flat/); assert.match(es[0], /^La fachada se modela plana/);
+  // Los avisos de Altadis, en texto, siguen traduciéndose como antes.
+  assert.equal(localizedTwinWarnings({warnings: ['VIDEOWALL 2X3 H: nombre y proporción del PDF pendientes de confirmar / PDF name and aspect require confirmation.']}, (es, en) => en)[0], 'VIDEOWALL 2X3 H: PDF name and aspect ratio require confirmation.');
+});
+
 test('Fnac: la publicidad y la torre completa llevan aviso; los marcos de la propuesta también', () => {
   assert.deepEqual(byId['prensa-fnac-callao5-publicidad'].custom, [1008, 4156]);
   assert.deepEqual(byId['prensa-fnac-callao5-torre'].custom, [1008, 4156 + 1780]);
@@ -134,6 +146,11 @@ test('validateFicha rechaza zonas que se solapan, impares, fuera del lienzo o ma
   assert.match(err((l, f) => { f.formatos.estandar[0].custom = [8192, 4320]; }), /nativo pide compatibilidad uhd y caber/);
   assert.match(err((l, f) => { f.formatos.estandar[0].nativo = false; }), /nativo solo puede ser true/);
   assert.match(err((l, f) => { f.formatos.estandar[0].maxKbps = 100; }), /maxKbps/);
+  assert.match(err(l => { l.zonas = l.zonas.slice(0, 1); l.pantallas = 1; }), /de 2 a 32 pantallas/);
+  assert.match(err(l => { l.ambiguedades = [{es: 'solo en español'}]; }), /ambiguedades debe ser una lista de textos o de \{es, en\}/);
+  assert.match(err(l => { l.zonas[0].nameEn = 7; }), /nameEn/);
+  // Una tira muy alargada es válida: el Adaptador no la pasa por el perfil fhd (ver la prueba en navegador).
+  assert.equal(err(l => { l.zonas[0].entrega = [0, 0, 4096, 128]; l.zonas[0].pared = [1024, 0]; }), '');
 });
 
 test('los videowalls de Altadis no cambian: rejilla, nivel 4.0 y un mismo bitrate por pantalla', () => {

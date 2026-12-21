@@ -87,6 +87,8 @@ test('Proyecto Callao: Palacio con sus zonas, Fnac a resolución nativa y El Cor
       // Tamaño exacto, también por encima de 3840 px.
       assert.match(v.tallas['prensa-fnac-palacio-frontal'], /^4096 × 512$/);
       assert.match(v.tallas['prensa-fnac-callao5-torre'], /^1008 × 5936$/);
+      // Las medidas de la tarjeta salen del perfil de salida: sin «nativo» serían 3840 × 480 y 652 × 3840.
+      assert.match(v.dims['prensa-fnac-palacio-frontal'], /^4096×512/); assert.match(v.dims['prensa-fnac-callao5-torre'], /^1008×5936/);
       assert.match(v.tallas[LIENZO], /^4096 × 2160$/);
       assert.match(v.dims[LIENZO], /^4096×2160 · 5 pantallas · lienzo ocupado al 53 %, el resto en negro$/);
       assert.deepEqual(v.avisos.sort(), ['prensa-fnac-callao5-ayuntamiento', 'prensa-fnac-callao5-programatica', 'prensa-fnac-callao5-publicidad', 'prensa-fnac-callao5-torre']);
@@ -162,6 +164,34 @@ test('Proyecto Callao: Palacio con sus zonas, Fnac a resolución nativa y El Cor
         assert.equal(v.proyecto, id, q);
         await page.context().close();
       }
+    });
+    await t.test('una zona muy alargada (una tira de 4096 × 128) no impide cargar el proyecto', async () => {
+      estado.sesion = {ok: true, superusuario: false, clientes: ['prensafnac']};
+      const context = await browser.newContext({viewport: {width: 1400, height: 1100}});
+      await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => route.abort());
+      const ficha = JSON.parse(JSON.stringify(FICHA)), L = ficha.formatos.especiales[0];
+      // La tira es la zona más grande: así la habría elegido el código anterior para leer el nivel.
+      L.zonas[0].entrega = [0, 0, 4096, 128]; for (const z of L.zonas.slice(1)) z.entrega = [z.entrega[0], z.entrega[1], 512, 256];
+      let servida = 0;
+      await context.route(/\/adaptaciones\/proyectos\/prensa-fnac\.json(\?|$)/, route => (servida++,  route.fulfill({contentType: 'application/json', body: JSON.stringify(ficha)})));
+      const page = await context.newPage(), propios = []; page.on('pageerror', e => propios.push(e.message));
+      await page.goto(base + '/adaptaciones/');
+      await page.waitForFunction(() => !!window.AdmiraProjectView && !!document.querySelector('.studio-always'), null, {timeout: 30000});
+      assert.ok(servida > 0, 'se sirvió la ficha modificada');
+      assert.deepEqual(propios, []);
+      assert.ok(await page.locator(`#grid .fmt[data-f="${LIENZO}"]`).count(), 'la tarjeta del lienzo está');
+      await context.close();
+    });
+    await t.test('en inglés, con un vídeo: los supuestos del lienzo y los nombres de zona', {skip: !video && 'sin FFmpeg nativo'}, async () => {
+      const page = await abrir({ok: true, superusuario: false, clientes: ['prensafnac']}, '/en/adaptaciones/');
+      await page.setInputFiles('#src-file', video); await adaptar(page);
+      await page.click(`#grid .fmt[data-f="${LIENZO}"] h3`);
+      const ajustes = await page.locator('#card-settings').textContent();
+      assert.match(ajustes, /Model assumption: The façade is modelled flat/);
+      assert.doesNotMatch(ajustes, /PDF ambiguity|se modela/);
+      const plan = await page.locator(`#plan-tecnico [data-plan="${LIENZO}"]`).textContent();
+      assert.match(plan, /1\/5 · 1 front 4096×512/); assert.match(plan, /5\/5 · 5 lower right 1024×768/);
+      await page.context().close();
     });
     await t.test('en inglés, el lienzo y los avisos salen traducidos', async () => {
       const page = await abrir({ok: true, superusuario: false, clientes: ['prensafnac']}, '/en/adaptaciones/'), v = await leer(page);

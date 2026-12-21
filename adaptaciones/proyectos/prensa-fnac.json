@@ -151,6 +151,7 @@
           {
             "id": "frontal",
             "nombre": "1 frontal",
+            "nameEn": "1 front",
             "entrega": [
               0,
               0,
@@ -165,6 +166,7 @@
           {
             "id": "left-up",
             "nombre": "2 lateral izquierdo",
+            "nameEn": "2 left side",
             "entrega": [
               0,
               1280,
@@ -179,6 +181,7 @@
           {
             "id": "right-up",
             "nombre": "3 lateral derecho",
+            "nameEn": "3 right side",
             "entrega": [
               3072,
               1280,
@@ -193,6 +196,7 @@
           {
             "id": "left-down",
             "nombre": "4 baja izquierda",
+            "nameEn": "4 lower left",
             "entrega": [
               0,
               512,
@@ -207,6 +211,7 @@
           {
             "id": "right-down",
             "nombre": "5 baja derecha",
+            "nameEn": "5 lower right",
             "entrega": [
               3072,
               512,
@@ -225,9 +230,18 @@
         "uso": "Un solo máster sobre la fachada: la caja (laterales y frontal seguidos) y las dos pantallas bajas · entrega en el lienzo de composición de 4096 × 2160 o por pantalla",
         "useEn": "One master across the façade: the box (sides and front in a row) and the two lower screens · delivered on the 4096 × 2160 composition canvas or per screen",
         "ambiguedades": [
-          "La fachada se modela plana: los laterales 2 y 3 son las caras de la caja, que en la realidad doblan la esquina; el vídeo sigue de 2 a 1 y de 1 a 3.",
-          "Las pantallas bajas 4 y 5 se colocan bajo los extremos del frontal, pegadas a la caja. La separación vertical real y el retranqueo no constan.",
-          "En el lienzo, las bajas (4 y 5) van en y = 512 y los laterales (2 y 3) en y = 1280, como en el mapa de píxeles del operador."
+          {
+            "es": "La fachada se modela plana: los laterales 2 y 3 son las caras de la caja, que en la realidad doblan la esquina; el vídeo sigue de 2 a 1 y de 1 a 3.",
+            "en": "The façade is modelled flat: side screens 2 and 3 are the faces of the box, which actually turn the corner; the video runs from 2 to 1 and from 1 to 3."
+          },
+          {
+            "es": "Las pantallas bajas 4 y 5 se colocan bajo los extremos del frontal, pegadas a la caja. La separación vertical real y el retranqueo no constan.",
+            "en": "Lower screens 4 and 5 sit under the ends of the front screen, right against the box. The real vertical gap and setback are not documented."
+          },
+          {
+            "es": "En el lienzo, las bajas (4 y 5) van en y = 512 y los laterales (2 y 3) en y = 1280, como en el mapa de píxeles del operador.",
+            "en": "On the canvas, the lower screens (4 and 5) start at y = 512 and the side screens (2 and 3) at y = 1280, as in the operator's pixel map."
+          }
         ]
       }
     ]

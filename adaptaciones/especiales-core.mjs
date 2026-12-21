@@ -19,7 +19,7 @@ function zoneGeometry(layout) {
   const N = layout.zonas.length;
   const segments = layout.zonas.map((z, i) => {
     const [x, y, w, h] = z.entrega, [px, py] = z.pared;
-    return {n: i + 1, N, zona: z.id, nombre: z.nombre, atlas: {x, y, w, h}, wall: {x: px, y: py, w, h}};
+    return {n: i + 1, N, zona: z.id, nombre: z.nombre, nameEn: z.nameEn || z.nombre, atlas: {x, y, w, h}, wall: {x: px, y: py, w, h}};
   });
   return {
     entrega: {ancho: layout.entrega[0], alto: layout.entrega[1]},

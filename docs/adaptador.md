@@ -186,7 +186,8 @@ Encargo de Carlos, 21-dic-2026: las pantallas del Palacio de la Prensa y de Fnac
 - **Especial con `zonas`** en vez de `celda` y `rejilla`: pantallas de tamaños distintos sobre un lienzo, cada una con su rectángulo en la entrega y su sitio en la pared.
   - `geometry` (`especiales-core.mjs`) devuelve `zonas: true`, y `atlasJob` ya componía rectángulos cualesquiera.
   - `segmentKbps(layout, kbps, seg)` reparte el bitrate por los píxeles activos, y `segmentsJob` codifica cada pantalla con el suyo.
-  - `segmentLevel` sube a 5.1 la pantalla que pasa de 8192 macrobloques.
+  - `segmentLevel` sube a 5.1 la pantalla que pasa de 8192 macrobloques. Cada zona parte de High@4.0 sin pasar por el perfil fhd, que rechaza las tiras muy alargadas (4096 × 128) y tumbaría la carga del proyecto.
+  - De 2 a 32 zonas. `nameEn` da el nombre de la zona en inglés, y `ambiguedades` admite `{es, en}`; la tarjeta los rotula «Supuesto del modelo».
   - El nombre de archivo lleva la zona: `palacio-prensa-1de5-frontal-4096x512.mp4`.
   - La tarjeta sombrea lo que no es pantalla y dice qué parte del lienzo se usa. El gemelo 3D acepta los huecos: `allowGaps` vale también con `zonas`.
   - Las rejillas de Altadis no cambian.

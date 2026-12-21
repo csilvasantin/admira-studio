@@ -29,5 +29,6 @@ export function localizedTwinWarnings(g,t){
     ['El PDF no indica el número de pantallas ni su disposición física. 15 son las 16 celdas de la página 5 menos la marcada con x. La fila única se deduce de la regla de la página 5 y del ejemplo, donde el texto pasa de una fila a la siguiente. Hay que confirmar antes de emitir.','The PDF does not state the physical screen count or layout. The 15-screen row is inferred from 16 cells with one crossed out and the page 5 reading order. Confirm before broadcasting.'],
     ['VIDEOWALL 2X3 H: nombre y proporción del PDF pendientes de confirmar / PDF name and aspect require confirmation.','VIDEOWALL 2X3 H: PDF name and aspect ratio require confirmation.']
   ]);
-  return g.warnings.map(w=>t(w,translations.get(w)||w));
+  // Una ficha puede traer el aviso ya en los dos idiomas ({es, en}, Proyecto Callao).
+  return g.warnings.map(w=>typeof w==='string'?t(w,translations.get(w)||w):t(w.es,w.en));
 }

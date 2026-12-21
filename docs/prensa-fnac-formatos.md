@@ -73,15 +73,19 @@ Valen para cualquier proyecto:
 
   ```json
   {"entrega": [4096, 2160], "pared": {"ancho": 6144, "alto": 1280},
-   "zonas": [{"id": "frontal", "nombre": "1 frontal", "entrega": [0, 0, 4096, 512], "pared": [1024, 0]}, …],
+   "zonas": [{"id": "frontal", "nombre": "1 frontal", "nameEn": "1 front", "entrega": [0, 0, 4096, 512], "pared": [1024, 0]}, …],
    "pantallas": 5}
   ```
 
   `validateFicha` comprueba:
+  - de 2 a 32 zonas: con una sola no hay lienzo que componer;
   - píxeles pares y lados de 64 px o más;
   - que cada zona quepa en la entrega y en la pared;
   - que no se solapen en ninguna de las dos;
-  - y que haya una zona por pantalla.
+  - que haya una zona por pantalla;
+  - y que `nameEn`, si está, sea texto. Sale en el plan técnico en inglés.
+
+  Los supuestos del modelo (`ambiguedades`) pueden ir como texto, como los de Altadis, o como `{es, en}`. Los del Palacio van en los dos idiomas. En la tarjeta salen como «Supuesto del modelo», porque no vienen de un PDF del cliente.
 
   Cada pantalla se lleva su parte del bitrate según sus píxeles: en el Palacio, 4000 kbps el frontal, 1000 cada lateral y 1500 cada pantalla baja. Cada una sale a H.264 nivel 4.0 mientras quepa (8192 macrobloques; el frontal entra justo), y a 5.1 si no. La fachada puede tener huecos, también en el gemelo 3D.
 
