@@ -27,6 +27,8 @@ add([FORMAT_TAGS.original], 'formato', 'Conserva el formato original sin generar
 add([FORMAT_TAGS.vertical], 'formato', 'Crea una copia vertical 9:16 sin recortar la imagen y conservando la voz');
 add([FORMAT_TAGS.horizontal], 'formato', 'Crea una copia horizontal 16:9 sin recortar la imagen y conservando la voz');
 add([FORMAT_TAGS.both], 'formato', 'Prepara vertical 9:16 y horizontal 16:9; reutiliza el original si ya tiene uno de esos formatos');
+add(['palacioPrensaCallao'], 'destino', 'Emite imágenes y vídeos en las cinco superficies de PalacioPrensa4D');
+add(['FnacCallao'], 'destino', 'Emite imágenes y vídeos en la pantalla stretch de Fnac Callao');
 
 export const FUNCTIONAL_TAGS = Object.freeze(Object.fromEntries(FUNCIONES));
 export function functionalTag(t) { return FUNCIONES.get(norm(t)) || null; }
