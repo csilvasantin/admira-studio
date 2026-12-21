@@ -3109,7 +3109,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
       const vista = document.createElement('div');
       vista.className = 'imp-tags-preview'; vista.style.cssText = 'margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;font-size:12px';
       campo.insertAdjacentElement('afterend', vista);
-      const pinta = () => import('/assets/etiquetas-funcionales.mjs?v=20261221-callao-tags').then(m => {
+      const pinta = () => import('/assets/etiquetas-funcionales.mjs?v=20261221-palacio-01-05').then(m => {
         vista.innerHTML = parseEtiquetas(campo.value).map(t => { const c = m.tagChip(t);
           return `<span class="stock-tag${c.cls ? ' ' + c.cls : ''}"${c.title ? ` title="${escAttr(c.title)}"` : ''} style="${c.cls === 'stock-tag-fn' ? 'font-weight:700' : ''}">#${escAttr(t)}</span>`; }).join('');
       }).catch(() => {});
@@ -3133,7 +3133,12 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
   // comentario o en el título, y va delante para que no lo recorte el tope de etiquetas del Stock (12).
   const DESTINO_TAG = { winamp: 'winamp', admiramediaplayer: 'AdmiraMediaPlayer', 'admira-media-player': 'AdmiraMediaPlayer',
     admira_media_player: 'AdmiraMediaPlayer', admirador: 'AdmiraMediaPlayer', windowsmediaplayer: 'WindowsMediaPlayer', win95: 'win95',
-    palacioprensacallao: 'palacioPrensaCallao', fnaccallao: 'FnacCallao' };
+    palacioprensacallao: 'palacioPrensaCallao', fnaccallao: 'FnacCallao',
+    palacioprensacallao01: 'palacioPrensaCallao01',
+    palacioprensacallao02: 'palacioPrensaCallao02',
+    palacioprensacallao03: 'palacioPrensaCallao03',
+    palacioprensacallao04: 'palacioPrensaCallao04',
+    palacioprensacallao05: 'palacioPrensaCallao05' };
   const TOPE_TAGS_STOCK = 22; // 12 → 22 (Carlos, 14-dic-2026)
   function destinoImportTags(tags, ...textos) {
     const key = t => String(t || '').trim().replace(/^#+/, '').toLowerCase();

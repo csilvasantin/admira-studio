@@ -27,7 +27,12 @@ add([FORMAT_TAGS.original], 'formato', 'Conserva el formato original sin generar
 add([FORMAT_TAGS.vertical], 'formato', 'Crea una copia vertical 9:16 sin recortar la imagen y conservando la voz');
 add([FORMAT_TAGS.horizontal], 'formato', 'Crea una copia horizontal 16:9 sin recortar la imagen y conservando la voz');
 add([FORMAT_TAGS.both], 'formato', 'Prepara vertical 9:16 y horizontal 16:9; reutiliza el original si ya tiene uno de esos formatos');
-add(['palacioPrensaCallao'], 'destino', 'Emite imágenes y vídeos en las cinco superficies de PalacioPrensa4D');
+add(['palacioPrensaCallao'], 'destino', 'Contenido común de PalacioPrensa4D para las pantallas sin contenido específico 01–05');
+add(['palacioPrensaCallao01'], 'destino', 'Emite imágenes y vídeos en PalacioPrensa4D · 01: abajo izquierda, pantalla principal');
+add(['palacioPrensaCallao02'], 'destino', 'Emite imágenes y vídeos en PalacioPrensa4D · 02: abajo derecha');
+add(['palacioPrensaCallao03'], 'destino', 'Emite imágenes y vídeos en PalacioPrensa4D · 03: arriba, lateral izquierdo');
+add(['palacioPrensaCallao04'], 'destino', 'Emite imágenes y vídeos en PalacioPrensa4D · 04: arriba, central');
+add(['palacioPrensaCallao05'], 'destino', 'Emite imágenes y vídeos en PalacioPrensa4D · 05: arriba, lateral derecho');
 add(['FnacCallao'], 'destino', 'Emite imágenes y vídeos en la pantalla stretch de Fnac Callao');
 
 export const FUNCTIONAL_TAGS = Object.freeze(Object.fromEntries(FUNCIONES));
