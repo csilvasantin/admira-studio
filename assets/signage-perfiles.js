@@ -157,10 +157,13 @@ function dimensionCustom(valor, nombre) {
   return numero;
 }
 
-function limitarResolucion(ancho, alto, compatibilidad) {
+// `nativo` (Proyecto Callao, 21-dic-2026): pantallas LED que piden su resolución exacta aunque pase de 3840 px
+// por lado (lienzo de 4096×2160, frontal de 4096×512, torre de 1008×4156). Se salta el tope de lado y de
+// píxeles del perfil, que es una regla del parque, no del códec, y conserva el de macrobloques del nivel.
+function limitarResolucion(ancho, alto, compatibilidad, nativo = false) {
   const w = enteroPar(ancho);
   const h = enteroPar(alto);
-  const escala = Math.min(
+  const escala = nativo ? 1 : Math.min(
     1,
     compatibilidad.maxLado / Math.max(w, h),
     Math.sqrt(compatibilidad.maxPixeles / (w * h))
@@ -179,7 +182,7 @@ function limitarResolucion(ancho, alto, compatibilidad) {
   return {ancho: salidaAncho, alto: salidaAlto, reducida: escala < 0.999 || salidaAncho !== w || salidaAlto !== h};
 }
 
-export function perfilDeSalida({formato = '16:9', ancho = 1920, alto = 1080, compatibilidad = 'universal'} = {}) {
+export function perfilDeSalida({formato = '16:9', ancho = 1920, alto = 1080, compatibilidad = 'universal', nativo = false} = {}) {
   const tecnica = COMPATIBILIDADES_POR_ID.get(compatibilidad);
   if (!tecnica) throw new Error(`compatibilidad desconocida: ${compatibilidad}`);
 
@@ -193,7 +196,7 @@ export function perfilDeSalida({formato = '16:9', ancho = 1920, alto = 1080, com
       : {ancho: base, alto: redondearPar(base * ratioAlto / ratioAncho)};
   } else throw new Error(`formato desconocido: ${formato}`);
 
-  const limitada = limitarResolucion(solicitada.ancho, solicitada.alto, tecnica);
+  const limitada = limitarResolucion(solicitada.ancho, solicitada.alto, tecnica, nativo === true && formato === 'custom');
   const orientacion = limitada.ancho > limitada.alto ? 'apaisada' : limitada.alto > limitada.ancho ? 'vertical' : 'custom';
   return {
     id: `salida-${formato.replaceAll(':', 'x')}-${tecnica.id}`,

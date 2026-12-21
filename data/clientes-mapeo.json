@@ -205,6 +205,13 @@
       "patrones": [
         "\\bcallao[\\s_-]+city[\\s_-]+lights\\b"
       ]
+    },
+    "prensafnac": {
+      "tags": [
+        "prensafnac",
+        "prensa-fnac"
+      ],
+      "patrones": []
     }
   }
 }

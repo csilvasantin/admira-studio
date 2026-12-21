@@ -1,5 +1,5 @@
 import {validateInstallation} from './campaign-core.mjs?v=six-verticals-1';
-import {geometry} from './especiales-core.mjs?v=callao-vbv-1';
+import {geometry} from './especiales-core.mjs?v=proyecto-callao-1';
 
 // Preview geometry is the PHYSICAL wall, never the delivery atlas. Standard
 // names are demo grid hints, not installed-hardware metadata. 2X3 H has an
@@ -7,7 +7,8 @@ import {geometry} from './especiales-core.mjs?v=callao-vbv-1';
 export function twinGeometry(f, size) {
   if(f.syncCreative&&f.syncGeometry)return f.syncGeometry;
   if(f.installation){const i=f.installation;if(validateInstallation(i).length)throw Error('invalid-installation');return{pared:{ancho:i.width,alto:i.height},segments:i.screens.map((s,n)=>({n:n+1,N:i.screens.length,wall:{x:s.x,y:s.y,w:s.w,h:s.h}})),source:'installation_layout',allowGaps:true,warnings:['Installation trial / Ensayo de instalación: geometría aproximada, no medidas verificadas.']};}
-  if(f.layout){const g=geometry(f.layout);return {...g,source:'physical_wall',warnings:f.layout.ambiguedades||[]};}
+  // Lienzo con zonas (Palacio de la Prensa): la fachada tiene huecos sin pantalla, como una instalación.
+  if(f.layout){const g=geometry(f.layout);return {...g,source:'physical_wall',...(g.zonas?{allowGaps:true}:{}),warnings:f.layout.ambiguedades||[]};}
   const {ancho,alto}=size;
   if(!Number.isFinite(ancho)||!Number.isFinite(alto)||ancho<=0||alto<=0)throw new Error('invalid-size');
   const match=String(f.nombre||'').match(/(?:VIDEOWALL|SINCRO VW)\s+(\d+)X(\d+)/i);

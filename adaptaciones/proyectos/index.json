@@ -81,6 +81,42 @@
         "callao-city-lights-cines-callao",
         "callao-city-lights-teatros"
       ]
+    },
+    {
+      "id": "callao",
+      "nombre": "El Corte Inglés · Callao",
+      "cliente": "elcorteingles",
+      "alias": [
+        "eci-callao",
+        "callaoeci"
+      ],
+      "archivo": "callao.json",
+      "formatos": {
+        "estandar": 1,
+        "especiales": 0,
+        "myblu": 0
+      },
+      "campanas": []
+    },
+    {
+      "id": "prensa-fnac",
+      "nombre": "Palacio de la Prensa y Fnac · Callao",
+      "cliente": "prensafnac",
+      "alias": [
+        "prensafnac",
+        "palacio-prensa-fnac"
+      ],
+      "archivo": "prensa-fnac.json",
+      "formatos": {
+        "estandar": 9,
+        "especiales": 1,
+        "myblu": 0
+      },
+      "campanas": [
+        "prensa-fnac-dos-edificios",
+        "prensa-fnac-palacio-piezas",
+        "prensa-fnac-fnac"
+      ]
     }
   ]
 }

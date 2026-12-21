@@ -1,8 +1,8 @@
 import {createFormatTwin,isStarbucksFormat,twinKind} from './gemelo-factory.mjs?v=creator-project-20261114';
 import {STARBUCKS_PHOTO} from './starbucks-twin-core.mjs?v=stock-sync-1';
 import {mountInlineTwins} from './gemelo-inline.mjs?v=creator-project-20261114';
-import {twinGeometry,localizedTwinWarnings} from './gemelo-core.mjs?v=coffee-footer-1';
-import {TWIN_REFERENCES,recommendedReferenceId,referenceById} from './gemelo-catalog.mjs?v=installation-20261009';
+import {twinGeometry,localizedTwinWarnings} from './gemelo-core.mjs?v=proyecto-callao-1';
+import {TWIN_REFERENCES,recommendedReferenceId,referenceById} from './gemelo-catalog.mjs?v=proyecto-callao-1';
 
 // Editor owns media/time. A single loaded model serves all preview formats.
 export function mountTwin(h){

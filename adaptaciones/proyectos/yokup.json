@@ -49,6 +49,11 @@
       "estado": "activo"
     },
     {
+      "id": "callao",
+      "nombre": "El Corte Inglés",
+      "estado": "activo"
+    },
+    {
       "id": "callao-city-lights",
       "nombre": "Callao City Lights",
       "estado": "activo"

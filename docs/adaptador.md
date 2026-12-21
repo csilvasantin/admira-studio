@@ -174,6 +174,27 @@ Encargo de Carlos, 21-dic-2026: proyecto y formatos de Callao City Lights, el Ci
 
 Tests: `test/callao-city-lights.test.mjs` y, en navegador, `test/callao-city-lights.e2e.test.mjs`.
 
+## Palacio de la Prensa, Fnac y El Corte Inglés de Callao: zonas, resolución nativa y tope por formato (21-dic-2026)
+
+Encargo de Carlos, 21-dic-2026: las pantallas del Palacio de la Prensa y de Fnac · Callao 5, con el mismo operador, y la de El Corte Inglés de Callao. Detalle, medidas y lo que falta por confirmar: [prensa-fnac-formatos.md](prensa-fnac-formatos.md). Fichas `prensa-fnac.json`, 9 formatos y un especial, y `callao.json`, 1 formato. Tres campos nuevos, que valen para cualquier proyecto:
+
+- **`nativo: true`**: el formato sale a su resolución exacta aunque pase de 3840 px por lado, como el lienzo de 4096 × 2160, el frontal de 4096 × 512 o la torre de 1008 × 4156.
+  - `perfilDeSalida` se salta el tope de lado y de píxeles del perfil, que es una regla del parque y no del códec, y conserva el de macrobloques de H.264 High@5.1.
+  - Solo vale en medidas propias (`formato: 'custom'`).
+  - `validateFicha` lo exige con `compatibilidad: "uhd"` y comprueba que quepa a los fps de la ficha (`nativoCabe`).
+- **`maxKbps` por formato** (también en un especial): manda sobre `ajustes.maxKbps`. En el Palacio vale 9000 y en Fnac 18 000, en la misma ficha. `projectFormats` lo pasa a los videowalls y `perfil()` usa `f.maxKbps ?? ajustes.maxKbps`.
+- **Especial con `zonas`** en vez de `celda` y `rejilla`: pantallas de tamaños distintos sobre un lienzo, cada una con su rectángulo en la entrega y su sitio en la pared.
+  - `geometry` (`especiales-core.mjs`) devuelve `zonas: true`, y `atlasJob` ya componía rectángulos cualesquiera.
+  - `segmentKbps(layout, kbps, seg)` reparte el bitrate por los píxeles activos, y `segmentsJob` codifica cada pantalla con el suyo.
+  - `segmentLevel` sube a 5.1 la pantalla que pasa de 8192 macrobloques.
+  - El nombre de archivo lleva la zona: `palacio-prensa-1de5-frontal-4096x512.mp4`.
+  - La tarjeta sombrea lo que no es pantalla y dice qué parte del lienzo se usa. El gemelo 3D acepta los huecos: `allowGaps` vale también con `zonas`.
+  - Las rejillas de Altadis no cambian.
+
+De paso, la tarjeta de un videowall muestra en la vista del proyecto las medidas de su entrega, no las del perfil, que en el lienzo del Palacio eran las reducidas.
+
+Tests: `test/proyecto-callao.test.mjs` y, en navegador, `test/proyecto-callao.e2e.test.mjs`.
+
 ## Formatos por cuenta, los de siempre y Custom (19-dic-2026)
 
 Encargo de Carlos, 19-dic-2026: las opciones de adaptación salen filtradas por el proyecto del usuario, y en todos los proyectos salen siempre **vertical, horizontal y Custom**. Custom es el plano que la persona tiene en el canvas de XpaceOS, en el Windows 95 de admira.live.
