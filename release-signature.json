@@ -1,12 +1,12 @@
 {
-  "version": "v.22.12.2026.r2.12:38",
+  "version": "v.22.12.2026.r3.12:45",
   "author": "Codex",
   "agent": "Codex",
   "deployer": "Codex",
   "machine": "AdmiraNeXT01",
   "signature": "Codex · AdmiraNeXT01",
-  "git": "ae26348a4b91b565e53efb207e1d0165613164c7",
-  "gitShort": "ae26348",
-  "gitFull": "ae26348a4b91b565e53efb207e1d0165613164c7",
+  "git": "0cbbe400579a58f52b4c83d57a1f45818287cf49",
+  "gitShort": "0cbbe40",
+  "gitFull": "0cbbe400579a58f52b4c83d57a1f45818287cf49",
   "dirty": false
 }
