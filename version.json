@@ -1,24 +1,23 @@
 {
-  "version": "v.22.12.2026.r3.12:45",
-  "deployedAt": "2026-12-22T11:45:00Z",
-  "author": "Codex",
-  "agent": "Codex",
-  "deployer": "Codex",
-  "machine": "AdmiraNeXT01",
-  "signature": "Codex · AdmiraNeXT01",
-  "git": "0cbbe400579a58f52b4c83d57a1f45818287cf49",
-  "gitFull": "0cbbe400579a58f52b4c83d57a1f45818287cf49",
-  "gitShort": "0cbbe40",
+  "version": "v.22.12.2026.r4.21:38",
+  "deployedAt": "2026-12-22T20:38:02Z",
+  "author": "DeepAgent Neo",
+  "agent": "DeepAgent Neo",
+  "deployer": "DeepAgent Neo",
+  "machine": "MacStudio",
+  "signature": "DeepAgent Neo · MacStudio",
+  "git": "e74e6fe4fe278bca0279fa4c3b9fb51e081c4450",
+  "gitFull": "e74e6fe4fe278bca0279fa4c3b9fb51e081c4450",
+  "gitShort": "e74e6fe",
   "dirty": false,
   "novedades": [
-    "El botón + muestra la pareja incluso mientras se actualizan las etiquetas del original en el índice.",
+    "Adaptador: las 5 pantallas del Palacio de la Prensa se numeran 01–05, igual que sus etiquetas de emisión.",
     "Stock despliega la adaptación bajo el original con + y reserva la casilla para la selección por lotes.",
     "Cada versión incluye su orientación en español e inglés. Al subir una imagen o un vídeo, se prepara el formato que falte.",
-    "Adaptador: Palacio de la Prensa y Fnac · Callao 5, con sus 9 formatos y el lienzo de las 5 pantallas del Palacio.",
-    "Adaptador: El Corte Inglés de Callao a 1044 × 1800, con aviso hasta confirmar la medida."
+    "Adaptador: Palacio de la Prensa y Fnac · Callao 5, con sus 9 formatos y el lienzo de las 5 pantallas del Palacio."
   ],
   "rollback": {
-    "git": "28e8cd83d4c8d6dcd37381f328d0c96347bd4d5a"
+    "git": "36208019bfa3ec40dc7841f1a07997dcfc19192f"
   },
   "sourcePatches": [
     ".source-patches/stock-pairs.json",

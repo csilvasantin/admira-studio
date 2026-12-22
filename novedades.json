@@ -409,5 +409,11 @@
     "Adaptador: Palacio de la Prensa y Fnac · Callao 5, con sus 9 formatos y el lienzo de las 5 pantallas del Palacio.",
     "Adaptador: El Corte Inglés de Callao a 1044 × 1800, con aviso hasta confirmar la medida.",
     "Las piezas de más de 3840 px salen a su resolución exacta, y cada formato puede tener su propio tope de bitrate."
+  ],
+  "v.22.12.2026.r4.21:38": [
+    "Adaptador: las 5 pantallas del Palacio de la Prensa se numeran 01–05, igual que sus etiquetas de emisión.",
+    "Stock despliega la adaptación bajo el original con + y reserva la casilla para la selección por lotes.",
+    "Cada versión incluye su orientación en español e inglés. Al subir una imagen o un vídeo, se prepara el formato que falte.",
+    "Adaptador: Palacio de la Prensa y Fnac · Callao 5, con sus 9 formatos y el lienzo de las 5 pantallas del Palacio."
   ]
 }
