@@ -8,6 +8,7 @@ import {createCatalog} from '../adaptaciones/format-catalog.mjs';
 import {perfilDeSalida} from '../assets/signage-perfiles.js';
 import {geometry, segmentsJob, atlasJob, segmentKbps, segmentLevel, segmentFilename} from '../adaptaciones/especiales-core.mjs';
 import {twinGeometry, localizedTwinWarnings} from '../adaptaciones/gemelo-core.mjs';
+import {tagChip} from '../assets/etiquetas-funcionales.mjs';
 import {displayPlacementForReference, recommendedReferenceId} from '../adaptaciones/gemelo-catalog.mjs';
 
 const read = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
@@ -55,15 +56,28 @@ test('Palacio de la Prensa: el lienzo reproduce el mapa de píxeles del operador
   for (const z of LIENZO.zonas) assert.deepEqual(byId[`prensa-fnac-palacio-${z.id}`].custom, z.entrega.slice(2), z.id);
 });
 
+test('las pantallas del Palacio se numeran como sus etiquetas de emisión, #palacioPrensaCallao01 a 05', () => {
+  // Lo que dice cada etiqueta en Importar («01: abajo izquierda, pantalla principal») ↔ la zona del operador.
+  const SITIO = {'left-down': 'abajo izquierda', 'right-down': 'abajo derecha', 'left-up': 'arriba, lateral izquierdo', frontal: 'arriba, central', 'right-up': 'arriba, lateral derecho'};
+  const propios = PF.formatos.estandar.filter(f => f.id.startsWith('prensa-fnac-palacio-')), piezas = PF.campanas.find(c => c.id === 'prensa-fnac-palacio-piezas');
+  geometry(LIENZO).segments.forEach((s, i) => {
+    const nn = `0${i + 1}`, titulo = tagChip('palacioPrensaCallao' + nn).title;
+    assert.ok(titulo.includes(`${nn}: ${SITIO[s.zona]}`), `${s.zona} no es la ${nn} · ${titulo}`);
+    assert.equal(s.n, i + 1); assert.ok(s.nombre.startsWith(nn + ' ') && s.nameEn.startsWith(nn + ' '), s.nombre);
+    assert.equal(propios[i].id, 'prensa-fnac-palacio-' + s.zona); assert.ok(propios[i].nombre.startsWith(`Palacio de la Prensa · ${nn} `), propios[i].nombre);
+    assert.equal(piezas.incluye[i], propios[i].id);
+  });
+});
+
 test('por pantalla: su parte del bitrate según sus píxeles, nivel 4.0 y el nombre con la zona', () => {
   const g = geometry(LIENZO), rates = g.segments.map(s => segmentKbps(LIENZO, 9000, s));
-  assert.deepEqual(rates, [4000, 1000, 1000, 1500, 1500], 'los 9000 kbps repartidos por los píxeles activos');
-  assert.ok(Math.abs(rates[0] / rates[1] - 4) < 0.01, 'el frontal tiene 4 veces los píxeles de un lateral');
+  assert.deepEqual(rates, [1500, 1500, 1000, 4000, 1000], 'los 9000 kbps repartidos por los píxeles activos');
+  assert.ok(Math.abs(rates[3] / rates[2] - 4) < 0.01, 'el frontal tiene 4 veces los píxeles de un lateral');
   for (const s of g.segments) assert.equal(segmentLevel(s, '4.0'), '4.0', s.zona);
   assert.equal(segmentLevel({wall: {w: 4112, h: 512}}, '4.0'), '5.1', 'pasa de 8192 macrobloques');
-  assert.deepEqual(g.segments.map(s => segmentFilename(LIENZO, s.n)), ['palacio-prensa-1de5-frontal-4096x512.mp4',
-    'palacio-prensa-2de5-left-up-1024x512.mp4', 'palacio-prensa-3de5-right-up-1024x512.mp4',
-    'palacio-prensa-4de5-left-down-1024x768.mp4', 'palacio-prensa-5de5-right-down-1024x768.mp4']);
+  assert.deepEqual(g.segments.map(s => segmentFilename(LIENZO, s.n)), ['palacio-prensa-1de5-left-down-1024x768.mp4',
+    'palacio-prensa-2de5-right-down-1024x768.mp4', 'palacio-prensa-3de5-left-up-1024x512.mp4',
+    'palacio-prensa-4de5-frontal-4096x512.mp4', 'palacio-prensa-5de5-right-up-1024x512.mp4']);
   const job = segmentsJob({ancho: 1920, alto: 1080}, LIENZO, 'cover', {fx: .5, fy: .5, zoom: 1}, tech);
   assert.equal(job.outputs.length, 5); assert.equal(job.bitrateKbps, rates.reduce((a, r) => a + r, 0));
   assert.deepEqual(job.args.filter(a => /^\d+k$/.test(a)).filter((_, i) => i % 3 === 0), rates.map(r => `${r}k`), 'cada pantalla con su bitrate');
@@ -74,8 +88,8 @@ test('la entrega en lienzo: 4096 × 2160 a High@5.1, cada pantalla en su zona y 
   const job = atlasJob({ancho: 1920, alto: 1080}, LIENZO, 'cover', {fx: .5, fy: .5, zoom: 1}, tech), fc = job.args[job.args.indexOf('-filter_complex') + 1];
   assert.deepEqual([job.W, job.H], [4096, 2160]);
   for (const [x, y, w, h] of Object.values(MAPA)) assert.ok(fc.includes(`crop=${w}:${h}:`), `${w}×${h}`);
-  assert.match(fc, /\[c1\]pad=4096:2160:0:0:color=black/, 'el frontal (0,0) abre el lienzo en negro');
-  for (const [x, y] of Object.values(MAPA).slice(1)) assert.ok(fc.includes(`overlay=x=${x}:y=${y}:`), `${x},${y}`);
+  assert.match(fc, /\[c1\]pad=4096:2160:0:512:color=black/, 'la 01, baja izquierda (0,512), abre el lienzo en negro');
+  for (const [x, y] of LIENZO.zonas.slice(1).map(z => MAPA[z.id])) assert.ok(fc.includes(`overlay=x=${x}:y=${y}:`), `${x},${y}`);
   assert.equal(job.args[job.args.indexOf('-level:v') + 1], '5.1');
   // Y cada pantalla sale de su sitio en la fachada de 6144 × 1280.
   for (const c of ['crop=4096:512:1024:0', 'crop=1024:512:0:0', 'crop=1024:512:5120:0', 'crop=1024:768:1024:512', 'crop=1024:768:4096:512']) assert.ok(fc.includes(c), c);
@@ -132,25 +146,26 @@ test('Fnac: la publicidad y la torre completa llevan aviso; los marcos de la pro
 });
 
 test('validateFicha rechaza zonas que se solapan, impares, fuera del lienzo o mal contadas', () => {
+  const zona = (l, id) => l.zonas.find(z => z.id === id), frontal = f => f.formatos.estandar.find(x => x.id === 'prensa-fnac-palacio-frontal');
   const err = mut => { const f = clone(PF); mut(f.formatos.especiales[0], f); return validateFicha(f, {lists: f.formatos, generalIds}).join(' | '); };
-  assert.match(err(l => { l.zonas[1].entrega = [0, 400, 1024, 512]; }), /se solapa con otra zona en la entrega/);
-  assert.match(err(l => { l.zonas[3].pared = [1100, 400]; }), /se solapa con otra zona en la pared/);
-  assert.match(err(l => { l.zonas[0].entrega = [0, 0, 4095, 512]; }), /píxeles pares/);
-  assert.match(err(l => { l.zonas[2].entrega = [3200, 1280, 1024, 512]; }), /se sale de la entrega/);
-  assert.match(err(l => { l.zonas[2].pared = [5200, 0]; }), /se sale de la pared/);
+  assert.match(err(l => { zona(l, 'left-up').entrega = [0, 400, 1024, 512]; }), /se solapa con otra zona en la entrega/);
+  assert.match(err(l => { zona(l, 'left-down').pared = [1100, 400]; }), /se solapa con otra zona en la pared/);
+  assert.match(err(l => { zona(l, 'frontal').entrega = [0, 0, 4095, 512]; }), /píxeles pares/);
+  assert.match(err(l => { zona(l, 'right-up').entrega = [3200, 1280, 1024, 512]; }), /se sale de la entrega/);
+  assert.match(err(l => { zona(l, 'right-up').pared = [5200, 0]; }), /se sale de la pared/);
   assert.match(err(l => { l.pantallas = 4; }), /pantallas debe ser el número de zonas/);
-  assert.match(err(l => { l.zonas[4].entrega = [3072, 512, 32, 768]; }), /64 px o más/);
-  assert.match(err(l => { l.zonas[4].id = 'frontal'; }), /id no válido o repetido/);
+  assert.match(err(l => { zona(l, 'right-down').entrega = [3072, 512, 32, 768]; }), /64 px o más/);
+  assert.match(err(l => { zona(l, 'right-down').id = 'frontal'; }), /id no válido o repetido/);
   assert.match(err(l => { l.maxKbps = 90000; }), /maxKbps/);
   assert.match(err((l, f) => { f.ajustes.compatibilidad = 'fhd'; }), /nativo pide compatibilidad uhd/);
-  assert.match(err((l, f) => { f.formatos.estandar[0].custom = [8192, 4320]; }), /nativo pide compatibilidad uhd y caber/);
-  assert.match(err((l, f) => { f.formatos.estandar[0].nativo = false; }), /nativo solo puede ser true/);
-  assert.match(err((l, f) => { f.formatos.estandar[0].maxKbps = 100; }), /maxKbps/);
+  assert.match(err((l, f) => { frontal(f).custom = [8192, 4320]; }), /nativo pide compatibilidad uhd y caber/);
+  assert.match(err((l, f) => { frontal(f).nativo = false; }), /nativo solo puede ser true/);
+  assert.match(err((l, f) => { frontal(f).maxKbps = 100; }), /maxKbps/);
   assert.match(err(l => { l.zonas = l.zonas.slice(0, 1); l.pantallas = 1; }), /de 2 a 32 pantallas/);
   assert.match(err(l => { l.ambiguedades = [{es: 'solo en español'}]; }), /ambiguedades debe ser una lista de textos o de \{es, en\}/);
-  assert.match(err(l => { l.zonas[0].nameEn = 7; }), /nameEn/);
+  assert.match(err(l => { zona(l, 'frontal').nameEn = 7; }), /nameEn/);
   // Una tira muy alargada es válida: el Adaptador no la pasa por el perfil fhd (ver la prueba en navegador).
-  assert.equal(err(l => { l.zonas[0].entrega = [0, 0, 4096, 128]; l.zonas[0].pared = [1024, 0]; }), '');
+  assert.equal(err(l => { l.zonas.find(z => z.id === 'frontal').entrega = [0, 0, 4096, 128]; }), '');
 });
 
 test('los videowalls de Altadis no cambian: rejilla, nivel 4.0 y un mismo bitrate por pantalla', () => {

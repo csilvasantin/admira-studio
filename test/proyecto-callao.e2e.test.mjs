@@ -117,7 +117,7 @@ test('Proyecto Callao: Palacio con sus zonas, Fnac a resolución nativa y El Cor
       assert.ok(oscuro(px.atlasFuera), 'lo que no es zona sale en negro ' + JSON.stringify(px));
       const botones = await page.evaluate(sel => [...document.querySelectorAll(sel + ' .export-one')].map(b => b.textContent), card);
       // Con imagen, el primer botón es el de anuncio (lo de siempre); el de pantallas dice qué sale.
-      assert.equal(botones[1], 'Exportar por pantalla · 5 MP4 (4096×512, 1024×512 ×2, 1024×768 ×2) · 10 s');
+      assert.equal(botones[1], 'Exportar por pantalla · 5 MP4 (1024×768 ×2, 1024×512 ×2, 4096×512) · 10 s');
       await page.context().close();
     });
     const video = videoDePrueba();
@@ -140,13 +140,13 @@ test('Proyecto Callao: Palacio con sus zonas, Fnac a resolución nativa y El Cor
       assert.match(filas['prensa-fnac-callao5-torre'], /1008:5936|1008×5936/);
       const plan = filas[LIENZO];
       assert.match(plan, /Entrega: palacio-prensa-entrega-4096x2160\.mp4 · H\.264 high@5\.1 · 9000 kbps/);
-      assert.match(plan, /1\/5 · 1 frontal 4096×512 · lienzo \(0,0\) · fachada \(1024,0\) · @4\.0 · \d+ kbps · palacio-prensa-1de5-frontal-4096x512\.mp4/);
-      assert.match(plan, /5\/5 · 5 baja derecha 1024×768 · lienzo \(3072,512\) · fachada \(4096,512\) · @4\.0/);
+      assert.match(plan, /4\/5 · 04 frontal 4096×512 · lienzo \(0,0\) · fachada \(1024,0\) · @4\.0 · \d+ kbps · palacio-prensa-4de5-frontal-4096x512\.mp4/);
+      assert.match(plan, /2\/5 · 02 baja derecha 1024×768 · lienzo \(3072,512\) · fachada \(4096,512\) · @4\.0/);
       assert.match(plan, /Lo que no es zona sale en negro en la entrega\./);
       // Su parte de los 9000 kbps según los píxeles: el frontal 4 veces un lateral, las bajas 1,5 veces.
-      assert.deepEqual([...plan.matchAll(/@4\.0 · (\d+) kbps/g)].map(m => +m[1]), [4000, 1000, 1000, 1500, 1500]);
+      assert.deepEqual([...plan.matchAll(/@4\.0 · (\d+) kbps/g)].map(m => +m[1]), [1500, 1500, 1000, 4000, 1000]);
       const botones = await page.evaluate(id => [...document.querySelectorAll(`#grid .fmt[data-f="${id}"] .export-one`)].map(b => b.textContent), LIENZO);
-      assert.deepEqual(botones, ['Exportar entrega · 1 MP4 4096×2160', 'Exportar por pantalla · 5 MP4 (4096×512, 1024×512 ×2, 1024×768 ×2)']);
+      assert.deepEqual(botones, ['Exportar entrega · 1 MP4 4096×2160', 'Exportar por pantalla · 5 MP4 (1024×768 ×2, 1024×512 ×2, 4096×512)']);
       assert.doesNotMatch(filas['16:9'], /tope de la ficha/);
       await page.context().close();
     });
@@ -171,7 +171,7 @@ test('Proyecto Callao: Palacio con sus zonas, Fnac a resolución nativa y El Cor
       await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => route.abort());
       const ficha = JSON.parse(JSON.stringify(FICHA)), L = ficha.formatos.especiales[0];
       // La tira es la zona más grande: así la habría elegido el código anterior para leer el nivel.
-      L.zonas[0].entrega = [0, 0, 4096, 128]; for (const z of L.zonas.slice(1)) z.entrega = [z.entrega[0], z.entrega[1], 512, 256];
+      for (const z of L.zonas) z.entrega = z.id === 'frontal' ? [0, 0, 4096, 128] : [z.entrega[0], z.entrega[1], 512, 256];
       let servida = 0;
       await context.route(/\/adaptaciones\/proyectos\/prensa-fnac\.json(\?|$)/, route => (servida++,  route.fulfill({contentType: 'application/json', body: JSON.stringify(ficha)})));
       const page = await context.newPage(), propios = []; page.on('pageerror', e => propios.push(e.message));
@@ -190,7 +190,7 @@ test('Proyecto Callao: Palacio con sus zonas, Fnac a resolución nativa y El Cor
       assert.match(ajustes, /Model assumption: The façade is modelled flat/);
       assert.doesNotMatch(ajustes, /PDF ambiguity|se modela/);
       const plan = await page.locator(`#plan-tecnico [data-plan="${LIENZO}"]`).textContent();
-      assert.match(plan, /1\/5 · 1 front 4096×512/); assert.match(plan, /5\/5 · 5 lower right 1024×768/);
+      assert.match(plan, /4\/5 · 04 front 4096×512/); assert.match(plan, /2\/5 · 02 lower right 1024×768/);
       await page.context().close();
     });
     await t.test('en inglés, el lienzo y los avisos salen traducidos', async () => {
