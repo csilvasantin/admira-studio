@@ -13,17 +13,19 @@ Encargo de Carlos, 21-dic-2026: dar de alta en el Adaptador las pantallas del Pa
 
 | Zona (id `prensa-fnac-palacio-…`) | Pantalla | Píxeles | Posición en el lienzo | Posición en la fachada del Adaptador |
 |---|---|---|---|---|
-| `frontal` | 1 · frontal de la caja, sobre la entrada | 4096 × 512 | (0, 0) | (1024, 0) |
-| `left-up` | 2 · lateral izquierdo de la caja | 1024 × 512 | (0, 1280) | (0, 0) |
-| `right-up` | 3 · lateral derecho de la caja | 1024 × 512 | (3072, 1280) | (5120, 0) |
-| `left-down` | 4 · pantalla baja izquierda | 1024 × 768 | (0, 512) | (1024, 512) |
-| `right-down` | 5 · pantalla baja derecha | 1024 × 768 | (3072, 512) | (4096, 512) |
+| `left-down` | 01 · pantalla baja izquierda | 1024 × 768 | (0, 512) | (1024, 512) |
+| `right-down` | 02 · pantalla baja derecha | 1024 × 768 | (3072, 512) | (4096, 512) |
+| `left-up` | 03 · lateral izquierdo de la caja | 1024 × 512 | (0, 1280) | (0, 0) |
+| `frontal` | 04 · frontal de la caja, sobre la entrada | 4096 × 512 | (0, 0) | (1024, 0) |
+| `right-up` | 05 · lateral derecho de la caja | 1024 × 512 | (3072, 1280) | (5120, 0) |
+
+**El número es el de la etiqueta de emisión** (22-dic-2026): la 01 se importa con `#palacioPrensaCallao01`, la 02 con `#palacioPrensaCallao02` y así hasta la 05 ([callao-importacion-por-tags.md](callao-importacion-por-tags.md)). Sale del orden de `zonas` en la ficha, y un test comprueba que coincide con las etiquetas. La primera versión publicada (v.22.12.2026.r1) numeraba 1 el frontal, 2 y 3 los laterales y 4 y 5 las bajas: un archivo `1de5-frontal` de entonces es la 04.
 
 Las zonas suman 4,72 Mpx, el 53 % del lienzo. A 3,9 mm, 74 m² dan unos 4,9 Mpx: cuadra.
 
 En el Adaptador hay dos maneras de entregar:
 - **Por pieza**: los 5 formatos estándar `prensa-fnac-palacio-…`, cada uno con su encuadre. Así compone el operador casi todo.
-- **Un máster para toda la fachada**: el formato especial `prensa-fnac-palacio-lienzo`. El vídeo se encuadra sobre una fachada de 6144 × 1280: la caja desplegada (lateral, frontal, lateral) y las dos pantallas bajas debajo de sus extremos. Exporta el lienzo de 4096 × 2160 con cada pantalla en su zona y el resto en negro, o un MP4 por pantalla (`palacio-prensa-1de5-frontal-4096x512.mp4`…).
+- **Un máster para toda la fachada**: el formato especial `prensa-fnac-palacio-lienzo`. El vídeo se encuadra sobre una fachada de 6144 × 1280: la caja desplegada (lateral, frontal, lateral) y las dos pantallas bajas debajo de sus extremos. Exporta el lienzo de 4096 × 2160 con cada pantalla en su zona y el resto en negro, o un MP4 por pantalla (`palacio-prensa-1de5-left-down-1024x768.mp4`…).
 
 **La fachada es un modelo.** Los laterales doblan la esquina y el Adaptador los pinta planos. La separación real entre la caja y las pantallas bajas, y su retranqueo, no constan: las bajas van pegadas a la caja. Lo que cae fuera de una pantalla se ve sombreado en la vista previa y se pierde. La tarjeta lo explica.
 
@@ -73,7 +75,7 @@ Valen para cualquier proyecto:
 
   ```json
   {"entrega": [4096, 2160], "pared": {"ancho": 6144, "alto": 1280},
-   "zonas": [{"id": "frontal", "nombre": "1 frontal", "nameEn": "1 front", "entrega": [0, 0, 4096, 512], "pared": [1024, 0]}, …],
+   "zonas": [{"id": "left-down", "nombre": "01 baja izquierda", "nameEn": "01 lower left", "entrega": [0, 512, 1024, 768], "pared": [1024, 512]}, …],
    "pantallas": 5}
   ```
 

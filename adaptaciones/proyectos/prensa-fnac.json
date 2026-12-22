@@ -16,42 +16,8 @@
   "formatos": {
     "estandar": [
       {
-        "id": "prensa-fnac-palacio-frontal",
-        "nombre": "Palacio de la Prensa · 1 frontal",
-        "custom": [
-          4096,
-          512
-        ],
-        "uso": "Cara frontal de la caja sobre la entrada, a Gran Vía · 16 × 2 m · 3,9 mm",
-        "useEn": "Front face of the box over the entrance, facing Gran Vía · 16 × 2 m · 3.9 mm",
-        "maxKbps": 9000,
-        "nativo": true
-      },
-      {
-        "id": "prensa-fnac-palacio-left-up",
-        "nombre": "Palacio de la Prensa · 2 lateral izquierdo",
-        "custom": [
-          1024,
-          512
-        ],
-        "uso": "Lateral izquierdo de la caja (Left Up) · 4 × 2 m",
-        "useEn": "Left side of the box (Left Up) · 4 × 2 m",
-        "maxKbps": 9000
-      },
-      {
-        "id": "prensa-fnac-palacio-right-up",
-        "nombre": "Palacio de la Prensa · 3 lateral derecho",
-        "custom": [
-          1024,
-          512
-        ],
-        "uso": "Lateral derecho de la caja (Right Up) · 4 × 2 m",
-        "useEn": "Right side of the box (Right Up) · 4 × 2 m",
-        "maxKbps": 9000
-      },
-      {
         "id": "prensa-fnac-palacio-left-down",
-        "nombre": "Palacio de la Prensa · 4 pantalla baja izquierda",
+        "nombre": "Palacio de la Prensa · 01 pantalla baja izquierda",
         "custom": [
           1024,
           768
@@ -62,13 +28,47 @@
       },
       {
         "id": "prensa-fnac-palacio-right-down",
-        "nombre": "Palacio de la Prensa · 5 pantalla baja derecha",
+        "nombre": "Palacio de la Prensa · 02 pantalla baja derecha",
         "custom": [
           1024,
           768
         ],
         "uso": "Pantalla baja a la derecha de la entrada (Right Down) · 4 × 3 m",
         "useEn": "Lower screen right of the entrance (Right Down) · 4 × 3 m",
+        "maxKbps": 9000
+      },
+      {
+        "id": "prensa-fnac-palacio-left-up",
+        "nombre": "Palacio de la Prensa · 03 lateral izquierdo",
+        "custom": [
+          1024,
+          512
+        ],
+        "uso": "Lateral izquierdo de la caja (Left Up) · 4 × 2 m",
+        "useEn": "Left side of the box (Left Up) · 4 × 2 m",
+        "maxKbps": 9000
+      },
+      {
+        "id": "prensa-fnac-palacio-frontal",
+        "nombre": "Palacio de la Prensa · 04 frontal",
+        "custom": [
+          4096,
+          512
+        ],
+        "uso": "Cara frontal de la caja sobre la entrada, a Gran Vía · 16 × 2 m · 3,9 mm",
+        "useEn": "Front face of the box over the entrance, facing Gran Vía · 16 × 2 m · 3.9 mm",
+        "maxKbps": 9000,
+        "nativo": true
+      },
+      {
+        "id": "prensa-fnac-palacio-right-up",
+        "nombre": "Palacio de la Prensa · 05 lateral derecho",
+        "custom": [
+          1024,
+          512
+        ],
+        "uso": "Lateral derecho de la caja (Right Up) · 4 × 2 m",
+        "useEn": "Right side of the box (Right Up) · 4 × 2 m",
         "maxKbps": 9000
       },
       {
@@ -149,54 +149,9 @@
         },
         "zonas": [
           {
-            "id": "frontal",
-            "nombre": "1 frontal",
-            "nameEn": "1 front",
-            "entrega": [
-              0,
-              0,
-              4096,
-              512
-            ],
-            "pared": [
-              1024,
-              0
-            ]
-          },
-          {
-            "id": "left-up",
-            "nombre": "2 lateral izquierdo",
-            "nameEn": "2 left side",
-            "entrega": [
-              0,
-              1280,
-              1024,
-              512
-            ],
-            "pared": [
-              0,
-              0
-            ]
-          },
-          {
-            "id": "right-up",
-            "nombre": "3 lateral derecho",
-            "nameEn": "3 right side",
-            "entrega": [
-              3072,
-              1280,
-              1024,
-              512
-            ],
-            "pared": [
-              5120,
-              0
-            ]
-          },
-          {
             "id": "left-down",
-            "nombre": "4 baja izquierda",
-            "nameEn": "4 lower left",
+            "nombre": "01 baja izquierda",
+            "nameEn": "01 lower left",
             "entrega": [
               0,
               512,
@@ -210,8 +165,8 @@
           },
           {
             "id": "right-down",
-            "nombre": "5 baja derecha",
-            "nameEn": "5 lower right",
+            "nombre": "02 baja derecha",
+            "nameEn": "02 lower right",
             "entrega": [
               3072,
               512,
@@ -222,6 +177,51 @@
               4096,
               512
             ]
+          },
+          {
+            "id": "left-up",
+            "nombre": "03 lateral izquierdo",
+            "nameEn": "03 left side",
+            "entrega": [
+              0,
+              1280,
+              1024,
+              512
+            ],
+            "pared": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "frontal",
+            "nombre": "04 frontal",
+            "nameEn": "04 front",
+            "entrega": [
+              0,
+              0,
+              4096,
+              512
+            ],
+            "pared": [
+              1024,
+              0
+            ]
+          },
+          {
+            "id": "right-up",
+            "nombre": "05 lateral derecho",
+            "nameEn": "05 right side",
+            "entrega": [
+              3072,
+              1280,
+              1024,
+              512
+            ],
+            "pared": [
+              5120,
+              0
+            ]
           }
         ],
         "pantallas": 5,
@@ -231,16 +231,16 @@
         "useEn": "One master across the façade: the box (sides and front in a row) and the two lower screens · delivered on the 4096 × 2160 composition canvas or per screen",
         "ambiguedades": [
           {
-            "es": "La fachada se modela plana: los laterales 2 y 3 son las caras de la caja, que en la realidad doblan la esquina; el vídeo sigue de 2 a 1 y de 1 a 3.",
-            "en": "The façade is modelled flat: side screens 2 and 3 are the faces of the box, which actually turn the corner; the video runs from 2 to 1 and from 1 to 3."
+            "es": "La fachada se modela plana: los laterales 03 y 05 son las caras de la caja, que en la realidad doblan la esquina; el vídeo sigue de 03 a 04 y de 04 a 05.",
+            "en": "The façade is modelled flat: side screens 03 and 05 are the faces of the box, which actually turn the corner; the video runs from 03 to 04 and from 04 to 05."
           },
           {
-            "es": "Las pantallas bajas 4 y 5 se colocan bajo los extremos del frontal, pegadas a la caja. La separación vertical real y el retranqueo no constan.",
-            "en": "Lower screens 4 and 5 sit under the ends of the front screen, right against the box. The real vertical gap and setback are not documented."
+            "es": "Las pantallas bajas 01 y 02 se colocan bajo los extremos del frontal, pegadas a la caja. La separación vertical real y el retranqueo no constan.",
+            "en": "Lower screens 01 and 02 sit under the ends of the front screen, right against the box. The real vertical gap and setback are not documented."
           },
           {
-            "es": "En el lienzo, las bajas (4 y 5) van en y = 512 y los laterales (2 y 3) en y = 1280, como en el mapa de píxeles del operador.",
-            "en": "On the canvas, the lower screens (4 and 5) start at y = 512 and the side screens (2 and 3) at y = 1280, as in the operator's pixel map."
+            "es": "En el lienzo, las bajas (01 y 02) van en y = 512 y los laterales (03 y 05) en y = 1280, como en el mapa de píxeles del operador.",
+            "en": "On the canvas, the lower screens (01 and 02) start at y = 512 and the side screens (03 and 05) at y = 1280, as in the operator's pixel map."
           }
         ]
       }
@@ -282,11 +282,11 @@
       "descripcionEs": "Las 5 pantallas, cada una con su encuadre, a 10 Mb/s",
       "descripcionEn": "The 5 screens, each framed on its own, at 10 Mb/s",
       "incluye": [
-        "prensa-fnac-palacio-frontal",
-        "prensa-fnac-palacio-left-up",
-        "prensa-fnac-palacio-right-up",
         "prensa-fnac-palacio-left-down",
-        "prensa-fnac-palacio-right-down"
+        "prensa-fnac-palacio-right-down",
+        "prensa-fnac-palacio-left-up",
+        "prensa-fnac-palacio-frontal",
+        "prensa-fnac-palacio-right-up"
       ]
     },
     {

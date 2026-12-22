@@ -188,7 +188,7 @@ Encargo de Carlos, 21-dic-2026: las pantallas del Palacio de la Prensa y de Fnac
   - `segmentKbps(layout, kbps, seg)` reparte el bitrate por los píxeles activos, y `segmentsJob` codifica cada pantalla con el suyo.
   - `segmentLevel` sube a 5.1 la pantalla que pasa de 8192 macrobloques. Cada zona parte de High@4.0 sin pasar por el perfil fhd, que rechaza las tiras muy alargadas (4096 × 128) y tumbaría la carga del proyecto.
   - De 2 a 32 zonas. `nameEn` da el nombre de la zona en inglés, y `ambiguedades` admite `{es, en}`; la tarjeta los rotula «Supuesto del modelo».
-  - El nombre de archivo lleva la zona: `palacio-prensa-1de5-frontal-4096x512.mp4`.
+  - El nombre de archivo lleva la zona: `palacio-prensa-1de5-left-down-1024x768.mp4`. El número es el orden en `zonas`, y en el Palacio coincide con las etiquetas `#palacioPrensaCallao01` a `05`.
   - La tarjeta sombrea lo que no es pantalla y dice qué parte del lienzo se usa. El gemelo 3D acepta los huecos: `allowGaps` vale también con `zonas`.
   - Las rejillas de Altadis no cambian.
 
