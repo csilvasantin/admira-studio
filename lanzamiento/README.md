@@ -58,6 +58,8 @@ npm run publicar -- <nombre> --idioma es                 # PRUEBA EN SECO: qué 
 npm run publicar -- <nombre> --idioma es --si [--solo vertical] [--version v2] [--handon ~/Documents/Neo/HANDON-AAAA-MM-DD.md]
 ```
 
+Para identificarte ante el Stock, define `ADMIRA_FLEET_KEY` con tu clave de flota antes de usar `--si`.
+
 Cada versión (16:9 y vertical) es una pieza aparte del Stock: subida por partes (`/stock/upload/init` → `part?n=` → `complete`) y alta (`/stock/publish` con `r2Staged`), título «Cliente · Local · Descripción · Lanzamiento ES · 16:9|vertical 9:16 · v1», etiquetas `lanzamiento`, `lanzamiento-horizontal|vertical`, `campaign:<id>`, `installation:<principal>`, `content-language:<idioma>`, cliente y marcas, y póster sacado del propio render (escena del anuncio). Exige que `render.<idioma>.json` esté OK. Deja `trabajo/<nombre>/publicacion.<idioma>.json` y la línea para el HANDON (`--handon` la añade al fichero). Sin `--si` nunca sube.
 
 ## Uso

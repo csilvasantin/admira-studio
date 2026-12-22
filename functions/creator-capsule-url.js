@@ -5,7 +5,7 @@
  * GET  ?ref=capsula-url:<hash>           → /capsula/url/estado (publicada cuando hay vertical + horizontal)
  * Sesión de admira.studio y mismo origen; el render lo hace el pipeline v5 de GrokBotBox. Sin secretos aquí. */
 import {sessionInfo} from './_auth.js';
-import {stockBase,cabeceras,error,respuesta} from './_stock-proxy.js';
+import {stockBase,cabeceras,credencial,error,respuesta} from './_stock-proxy.js';
 const REF=/^capsula-url:[a-f0-9]{16}$/;
 const str=(v,max)=>typeof v==='string'?v.trim().slice(0,max):'';
 async function proxy(env,path,init){try{return await respuesta(await fetch(stockBase(env)+path,{...init,signal:AbortSignal.timeout(60000)}));}catch{return error(502,'stock-unreachable');}}
@@ -25,7 +25,7 @@ export async function onRequestPost({request,env}){
  if(body.accion==='encargar'){
   const g=body.guion&&typeof body.guion==='object'?body.guion:{};
   const guion={objeto:str(g.objeto,90),subtitulo:str(g.subtitulo,60),tema:str(g.tema,24),cifra:{hasta:g.cifra?.hasta??null,unidad:str(g.cifra?.unidad,16)},gancho:str(g.gancho,70),giro:str(g.giro,80),remate:str(g.remate,90),fuente:str(g.fuente,80),idea:str(g.idea,280)};
-  return proxy(env,'/capsula/url/encargar',{method:'POST',headers:cabeceras({'Content-Type':'application/json'}),body:JSON.stringify({url,guion,image:str(body.image,600),author:str(body.author,200),title:str(body.title,300),requestedBy:'Creador admira.studio',preroll:body.preroll===true,postroll:body.postroll===true})});
+  return proxy(env,'/capsula/url/encargar',{method:'POST',headers:cabeceras({'Content-Type':'application/json',...await credencial(request,env)}),body:JSON.stringify({url,guion,image:str(body.image,600),author:str(body.author,200),title:str(body.title,300),requestedBy:'Creador admira.studio',preroll:body.preroll===true,postroll:body.postroll===true})});
  }
  return error(400,'invalid-action');
 }

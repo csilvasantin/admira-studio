@@ -15,14 +15,14 @@
  *   esta función parseaba y volvía a serializar, y el isolate pasaba de 128 MB (503 «Worker
  *   exceeded resource limits», 8-oct-2026).
  *
- * No abre nada nuevo: el endpoint de arriba ya es público. Aun así solo reenvía lo que
+ * Reenvía la credencial de quien tiene la sesión (_stock-proxy.js · credencial) y solo lo que
  * producen el Adaptador, su caja 2 y el Stock de admira.studio (ficheros locales e importaciones,
  * desde el 9-oct-2026): vídeo, audio o imagen con su mime, de los motores de _stock-proxy.js, y
  * ningún campo que el Worker trate como privilegiado (externalId, catalogo…).
  */
-import {MOTORES, STAGED_KEY, tipoMimeOk, stockBase, cabeceras, error, respuesta} from './_stock-proxy.js';
+import {MOTORES, STAGED_KEY, tipoMimeOk, stockBase, cabeceras, credencial, error, respuesta} from './_stock-proxy.js';
 import {onRequest as distribute} from './stock-playlists.js';
-import {sessionInfo,createApiToken} from './_auth.js';
+import {sessionInfo} from './_auth.js';
 import {validateComposition} from '../assets/content-composition.mjs';
 
 const MAX_BODY = 95 * 1024 * 1024; // el borde corta en 100 MB
@@ -56,12 +56,10 @@ async function publish({ request, env }) {
     limpio.analysisFrames = (Array.isArray(body.analysisFrames) ? body.analysisFrames : []).slice(0,3)
       .filter(v=>typeof v==='string' && v.length<280000 && /^data:image\/(jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v));
   }
-  let compositionToken=null;
   if(body.composition!=null){
     try{limpio.composition=validateComposition(body.composition,{type:body.type,width:body.validacion?.ancho||body.dimensions?.width,height:body.validacion?.alto||body.dimensions?.height});}catch{return error(400,'invalid-composition');}
     const origin=request.headers.get('Origin');if(origin&&origin!==new URL(request.url).origin)return error(403,'invalid-origin');
-    const session=await sessionInfo(request,env);if(!session)return error(401,'session-required');
-    compositionToken=await createApiToken(env,session.email);
+    if(!await sessionInfo(request,env))return error(401,'session-required');
   }
   if (conBase64) limpio.base64 = body.base64; else limpio.r2Staged = body.r2Staged;
   // Miniatura generada en el navegador (assets/poster-frame.mjs): el vídeo llega al Stock con imagen.
@@ -73,7 +71,7 @@ async function publish({ request, env }) {
     r = await fetch(`${stockBase(env)}/stock/publish`, {
       method: 'POST',
       // The canonical proxy Origin also works on previews and follows Studio's generated domain.
-      headers: cabeceras({'Content-Type': 'application/json',...(compositionToken?{Authorization:'Bearer '+compositionToken.token}: {})}),
+      headers: cabeceras({'Content-Type': 'application/json', ...await credencial(request, env)}),
       body: JSON.stringify(limpio),
     });
   } catch (e) {

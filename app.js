@@ -2735,7 +2735,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
         const b64 = first && first.b64_json;
         if (!r.ok || !b64) throw new Error((d && d.error && (d.error.message || JSON.stringify(d.error))) || 'sin imagen');
         const imgMime = (first && first.mime) || 'image/jpeg';
-        const pr = await fetch(STOCK_PUBLISH_URL, {
+        const pr = await paidFetch(STOCK_PUBLISH_URL, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             type: 'image', motor: 'Admira Studio · Campaña segmentada', prompt,
@@ -3306,7 +3306,9 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
       if (meta.type === 'video' && !payload.thumbnail && meta.url) {
         try { const { posterFromVideo } = await import('/assets/poster-frame.mjs'); const poster = await posterFromVideo(meta.url); if (poster) payload.poster = poster; } catch (_) {}
       }
-      const r = await fetch(publishUrl, {
+      // Directo al Stock va el token de la sesión; por el propio dominio basta la cookie.
+      const enviar = publishUrl === STOCK_PUBLISH_URL ? paidFetch : fetch;
+      const r = await enviar(publishUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

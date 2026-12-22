@@ -191,8 +191,8 @@
         if(i>=segs.length){ btn.disabled=false; setStatus('✓ '+done+'/'+segs.length+' variantes en el Stock. La cámara emite la que casa.', done?'ok':'err'); return; }
         var seg=segs[i], p=seg.split('|');
         setStatus('Generando '+p[0]+'-'+p[1]+' ('+(i+1)+'/'+segs.length+')…','wait');
-        fetch(API+'/segmentado/generate',{method:'POST',headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({store:store, prompt:brief, audience:p[0], age:p[1], category:category, aspectRatio:aspect})})
+        import('/assets/stock-credencial.mjs').then(function(m){ return m.stockFetch(API+'/segmentado/generate',{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({store:store, prompt:brief, audience:p[0], age:p[1], category:category, aspectRatio:aspect})}); })
         .then(function(r){return r.json();})
         .then(function(d){
           var card=$('r-'+seg.replace('|','-'));

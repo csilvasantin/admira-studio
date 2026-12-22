@@ -1200,7 +1200,8 @@
         const previous = allItems.find(item=>item.id===id)?.tags || [];
         await tagLanguage.prepare(tags.filter(t=>!previous.includes(t)));
         tags = tagLanguage.unique(tags);
-        const r = await fetch(`${STOCK_BASE}/stock/${encodeURIComponent(id)}/tags`, {
+        const { stockFetch } = await import('/assets/stock-credencial.mjs');
+        const r = await stockFetch(`${STOCK_BASE}/stock/${encodeURIComponent(id)}/tags`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ tags }),

@@ -843,10 +843,10 @@
     function pubStock(dataURL, type, title, prompt, tags, comment) {
       const m = /^data:([^;]+);base64,(.*)$/s.exec(dataURL || '');
       if (!m) return Promise.reject(new Error('imagen no válida'));
-      return fetch(WORKER + '/stock/publish', {
+      return import('/assets/stock-credencial.mjs').then(m => m.stockFetch(WORKER + '/stock/publish', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ type, motor: 'nano-banana', mime: m[1], base64: m[2], title, prompt, tags, quality: 'good', comment })
-      }).then(r => r.json().catch(() => ({})).then(d => {
+      })).then(r => r.json().catch(() => ({})).then(d => {
         if (r.ok && (d.ok || d.id)) return d;
         throw new Error((d && (d.error || d.detail)) || ('HTTP ' + r.status));
       }));
