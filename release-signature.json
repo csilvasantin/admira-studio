@@ -1,12 +1,12 @@
 {
-  "version": "v.22.12.2026.r1.08:50",
-  "author": "DeepAgent Neo",
-  "agent": "DeepAgent Neo",
-  "deployer": "DeepAgent Neo",
-  "machine": "MacStudio",
-  "signature": "DeepAgent Neo · MacStudio",
-  "git": "896789375100ddc0d6aeb72a78a23f46c3a2cf37",
-  "gitShort": "8967893",
-  "gitFull": "896789375100ddc0d6aeb72a78a23f46c3a2cf37",
+  "version": "v.22.12.2026.r2.12:38",
+  "author": "Codex",
+  "agent": "Codex",
+  "deployer": "Codex",
+  "machine": "AdmiraNeXT01",
+  "signature": "Codex · AdmiraNeXT01",
+  "git": "ae26348a4b91b565e53efb207e1d0165613164c7",
+  "gitShort": "ae26348",
+  "gitFull": "ae26348a4b91b565e53efb207e1d0165613164c7",
   "dirty": false
 }
