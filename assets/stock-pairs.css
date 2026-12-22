@@ -1,0 +1,25 @@
+.stock-pair { min-width:0; align-self:start; }
+.stock-pair-toggle {
+  position:absolute; inset:8px auto auto 8px; z-index:6;
+  width:26px; height:26px; padding:0; display:grid; place-items:center;
+  border:1px solid var(--matrix); border-radius:5px; background:#020b06;
+  color:var(--matrix); cursor:pointer; font:600 18px/1 monospace;
+}
+.stock-pair-toggle:hover,.stock-pair-toggle[aria-expanded=true] {
+  background:var(--matrix); color:#020b06;
+}
+.stock-pair-toggle:focus-visible,.stock-pair-status button:focus-visible {outline:2px solid white; outline-offset:2px;}
+.stock-pair-toggle + .stock-select { top:40px; left:9px; opacity:.9; }
+.stock-pair-child[hidden] {display:none;}
+.stock-pair-child { margin:0 0 6px 12px; padding:0 0 0 12px; border-left:1px solid var(--matrix); }
+.stock-pair-heading,.stock-pair-status {
+  display:flex;align-items:center;gap:12px;padding:8px 0;
+  color:var(--matrix);font:600 12px/1.5 monospace;
+}
+.stock-pair-heading::before { content:"↳"; }
+.stock-pair-status button { color:inherit; border:1px solid; background:#020b06; padding:5px 10px; cursor:pointer; }
+@media(max-width:600px){
+  .stock-pair-child { margin-left:5px; padding-left:6px; }
+  .stock-pair-toggle { width:32px; height:32px; }
+  .stock-pair-toggle + .stock-select { top:46px; }
+}

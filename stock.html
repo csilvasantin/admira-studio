@@ -37,7 +37,7 @@
 
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="admiranext-version" content="Admira Studio v.22.12.2026.r1.08:50">
+  <meta name="admiranext-version" content="Admira Studio v.22.12.2026.r3.12:45">
   <link rel="canonical" href="https://www.admira.studio/stock.html">
   <link rel="alternate" hreflang="es" href="https://www.admira.studio/stock.html">
   <link rel="alternate" hreflang="en" href="https://www.admira.studio/en/stock.html">
@@ -754,13 +754,16 @@
   <link rel="stylesheet" href="/assets/stock-sync-creative.css?v=22.12.2026.r1.0850">
   <script src="/assets/stock-sync-core.js?v=22.12.2026.r1.0850"></script>
   <script type="module" src="/assets/stock-sync-preview.mjs?v=atlas-2"></script>
-  <script src="/assets/stock-formats.js?v=22.12.2026.r1.0850"></script>
+  <link rel="stylesheet" href="/assets/stock-pairs.css">
+  <script src="/assets/stock-formats.js?v=20261222-pairs"></script>
   <script src="/assets/stock-counts.js?v=22.12.2026.r1.0850"></script>
   <script src="/assets/stock-destinations.js?v=22.12.2026.r1.0850"></script>
   <script src="/assets/stock-playlist-progress.js?v=22.12.2026.r1.0850"></script>
   <script src="/assets/stock-playlist-data.js?v=22.12.2026.r1.0850"></script>
   <script type="module">
-    import * as tagLanguage from '/assets/stock-tag-language.mjs';
+    import * as tagLanguage from '/assets/stock-tag-language.mjs?v=20261222-pairs';
+    import {mountStockPairs} from '/assets/stock-pairs.mjs';
+    import {formatTags,orientation,counterpart,restorePairLabels} from '/assets/stock-pair-core.mjs?v=20261222-index';
   import {durationText,normalizeMusic,isMusic,hasMusicCards,matchesMusicType,cardHtml,bindMusicCards} from "/assets/music/cards.mjs?v=stock-music-20261127";
   import {isXpace, blendFor, xpacePoster} from "./assets/xpaces/catalog.mjs";
   import {isFurniture3D} from "./assets/furniture/catalog.mjs";
@@ -1063,6 +1066,8 @@
       const o = mediaOrientation(it);
       card.dataset.orientation = o.key;
       const ar=mediaAr(it);if(ar)card.style.setProperty('--media-ar',ar);
+      const chips=card.querySelector('.stock-tags');
+      if(chips && it)chips.outerHTML=renderTagsHtml(formatTags(it.tags,orientation(it)),it.id);
       const badge=card.querySelector('[data-role="orientation"]');if(badge)badge.outerHTML=orientationBadgeHtml(it);
       refreshFormatOptions();
       if(filters.format&&filters.format!==o.key)setTimeout(()=>applyFilters(false),0);
@@ -1185,6 +1190,7 @@
       return `<div class="stock-tags notranslate" translate="no">${chips}${more}</div>`;
     }
     function renderTagsEditorHtml(id, tags) {
+      tags=formatTags(tags,orientation(allItems.find(item=>item.id===id)));
       const safeId = String(id || '').replace(/[^A-Za-z0-9-]/g, '');
       const chips = tagLanguage.visible(tags).map(t => {
         const safe = verTag(t).replace(/</g, '&lt;');
@@ -1199,7 +1205,9 @@
       try {
         const previous = allItems.find(item=>item.id===id)?.tags || [];
         await tagLanguage.prepare(tags.filter(t=>!previous.includes(t)));
-        tags = tagLanguage.unique(tags);
+        const current=allItems.find(item=>item.id===id);
+        tags = formatTags(tagLanguage.unique(tags),orientation(current));
+        if(tags.length>22)throw Error('Reserva dos de las 22 etiquetas para el formato.');
         const r = await fetch(`${STOCK_BASE}/stock/${encodeURIComponent(id)}/tags`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1360,7 +1368,32 @@
       return DL.lote(lista.map(paraDescarga));
     }
 
-    function renderCard(it) {
+    let fullStock=false;
+    const pairs=mountStockPairs({
+      grid,index:()=>formatIndex,render:renderCard,refresh:()=>applyFilters(false),
+      english:document.documentElement.lang==='en',
+      ready:()=>fullStock && StockSync.loaded,enabled:()=>!filters.origen,
+      save:(id,tags)=>saveTags(id,tags,{silent:true}),
+      asset:id=>STOCK_BASE+'/stock/asset/'+encodeURIComponent(id),
+      latest:async it=>{
+        // A second tab or the historical converter may have finished this pair.
+        const list=await fetchSource(STOCK_LIST_URL+'?pair='+Date.now(),15000).catch(()=>fetchSource(STOCK_INDEX_COMPRIMIDO,12000));
+        const visible=list.filter(x=>x.id!==it.id && (!window.PixeriaCliente?.listo?.() || window.PixeriaCliente.visible(x)));
+        return counterpart(it,StockFormats.index([...visible,it]));
+      },
+      verify:async id=>{
+        const res=await fetch(STOCK_PUBLIC_R2+'/stock/'+encodeURIComponent(id)+'/meta.json',{cache:'no-store'});
+        if(!res.ok)throw Error('metadata');
+        const item=await res.json();
+        return {...item,url:STOCK_BASE+'/stock/asset/'+encodeURIComponent(id)};
+      },
+      insert:item=>{
+        localPublished.set(item.id,item);
+        allItems=soloMio([...allItemsTodo.filter(x=>x.id!==item.id),item]);
+        writeCache(allItemsTodo);buildMotorOptions();applyFilters(false);feedMatrix();
+      }
+    });
+    function renderCard(it,withPair=false) {
       const creative=window.StockSync?.get(it);
       if(creative){const a=creative.adaptations.find(a=>a.id===creative.defaultAdaptation)||creative.adaptations[0],languages=[...new Set(a.screens.flatMap(s=>s.languages))].join(' / ').toUpperCase();return `<article class="stock-card sync-card" data-id="${escAttr(it.id)}" data-type="sync-creative"><div class="stock-card-media"><img src="${escAttr(it.url)}" alt="${escAttr(creative.title)}"><span class="sync-badge">CREATIVIDAD SINCRONIZADA</span></div><div class="sync-card-body"><h3>${escAttr(creative.title)}</h3><p>${escAttr(a.name)} · ${a.screens.length} pantallas · ${a.seconds} s · ${languages}</p><p>${creative.adaptations.length} adaptaciones · un reloj por montaje</p><button type="button" data-sync-open="${escAttr(it.id)}">Ver conjunto · Gemelo 3D</button></div></article>`;}
 
@@ -1379,10 +1412,11 @@
       const commentBlock = commentRaw
         ? `<p class="stock-comment" title="${escAttr(commentRaw)}">💬 ${commentSafe.slice(0, 200)}${commentRaw.length > 200 ? '…' : ''}</p>`
         : '';
-      const tagsBlock = renderTagsHtml(it.tags, it.id);
+      const tagsBlock = renderTagsHtml(formatTags(it.tags,orientation(it)), it.id);
       const selected = DIST.isSelected(it.id) ? ' is-selected' : '';
       return `<article class="stock-card${selected}" data-type="${typeLabel}" data-motor="${it.motor}" data-id="${idAttr}"${mediaArStyle(it)} tabindex="0" role="button" aria-label="Maximizar ${typeLabel}">
-        <button type="button" class="stock-select" data-act="select" title="Seleccionar para distribuir en lote" aria-label="Seleccionar asset" aria-pressed="${DIST.isSelected(it.id) ? 'true' : 'false'}"><span aria-hidden="true">${DIST.isSelected(it.id) ? '✓' : '+'}</span></button>
+        ${withPair===true?pairs.toggle(it):''}
+        <button type="button" class="stock-select" data-act="select" title="Seleccionar para distribuir en lote" aria-label="Seleccionar para distribuir en lote" aria-pressed="${DIST.isSelected(it.id) ? 'true' : 'false'}"><span aria-hidden="true">${DIST.isSelected(it.id) ? '✓' : '□'}</span></button>
         <div class="stock-card-media">
           ${renderPreview(it)}
           ${window.StockPlaylistData ? StockPlaylistData.badge(it.id) : ''}
@@ -1609,6 +1643,7 @@
       if (!clienteListo && clientePendiente() && !clienteEsperaAgotada) { grid.innerHTML = ''; updateStockCount(null); return; }
       if(!window.StockSync.loaded){grid.innerHTML='<p>Cargando creatividades…</p>';return;}
       formatIndex=StockFormats.index(allItems.filter(it=>!clienteListo||PC.visible(it)));
+      restorePairLabels(formatIndex);
       refreshFormatOptions();
       ADAPT = new Map();
       for (const it of allItems) {
@@ -1661,7 +1696,8 @@
         : sorted;
 
       grid.classList.remove('stock-grid-grouped');
-      grid.innerHTML = pageItems.map(renderCard).join('');
+      grid.innerHTML = pageItems.map(pairs.row).join('');
+      pairs.hydrate();
       hydrateMediaOrientations();
       observeLazyVideos();
       empty.hidden = items.length > 0;
@@ -2290,6 +2326,7 @@
         try {
           indice = await fetchSource(STOCK_INDEX_COMPRIMIDO, 12000).catch(() => fetchSource(STOCK_LIST_URL, 12000));
           absorber(indice, true);
+          fullStock=true;
         } catch (e) { lastErr = e; }
         const edadMin = (indice && indice.builtAt) ? (Date.now() - Date.parse(indice.builtAt)) / 60000 : Infinity;
         const highlighted = new URLSearchParams(location.search).get('highlight');
@@ -2314,6 +2351,7 @@
     }
     async function load() {
       catalogLoaded = false;
+      fullStock=false;
       empty.hidden = true;
       // 1) STALE-WHILE-REVALIDATE: pinta la copia guardada AL INSTANTE (sin esperar
       //    a la red) → la galería aparece ya; luego refresca en segundo plano.
@@ -2366,14 +2404,7 @@
       const it=e.detail?.item;if(!it?.id||!it.url)return;
       localPublished.set(it.id,it);allItems=soloMio([it,...allItemsTodo.filter(x=>x.id!==it.id)]);writeCache(allItemsTodo);buildMotorOptions();applyFilters(true);feedMatrix();
     });
-    // Cápsula #capsula + pilar (#negocio/#creatividad/#tecnologia, ES/EN) → versión en la otra orientación (assets/capsula-alterna.mjs).
-    function capsulaAlterna(it){
-      if(!it||!['video','image'].includes(it.type))return;
-      import('/assets/capsula-alterna.mjs?v=20261026-importer-options').then(m=>m.maybeGenerateAlternate(it,{items:allItemsTodo,saveTags:(id,t,o)=>saveTags(id,t,o),
-        onStatus:t=>{status.textContent=t;},
-        onCreated:(id,item)=>{if(item)document.dispatchEvent(new CustomEvent('stock:local-published',{detail:{item:{...item,url:`${STOCK_BASE}/stock/asset/${encodeURIComponent(id)}`}}}));}
-      })).catch(()=>{});
-    }
+    function capsulaAlterna(it){return pairs.request(it);}
     function traduceBadge(it){
       const p=window.CapsulaTraduce?.pendingInfo?.(it,allItemsTodo);if(!p)return '';
       return `<button type="button" class="stock-traduce-badge" data-act="traduce-pendiente" data-encargo="${escAttr(p.encargo)}" title="Etiqueta de traducción detectada (${p.from.toUpperCase()}→${p.to.toUpperCase()}). Se generan solos (Workers AI + FFmpeg en el navegador, máx. 3 min). Si fallan, clic: copiar el encargo para la caja.">${p.label} · copiar encargo</button>`;
@@ -2613,7 +2644,7 @@
           const on = sel.has(id);
           card.classList.toggle('is-selected', on);
           const b = card.querySelector('.stock-select');
-          if (b) { b.setAttribute('aria-pressed', on ? 'true' : 'false'); const s = b.querySelector('span'); if (s) s.textContent = on ? '✓' : '+'; }
+          if (b) { b.setAttribute('aria-pressed', on ? 'true' : 'false'); const s = b.querySelector('span'); if (s) s.textContent = on ? '✓' : '□'; }
         }
         renderBatchBar();
       }
@@ -2621,7 +2652,7 @@
         sel.clear();
         document.querySelectorAll('.stock-card.is-selected').forEach(c => {
           c.classList.remove('is-selected');
-          const b = c.querySelector('.stock-select'); if (b) { b.setAttribute('aria-pressed', 'false'); const s = b.querySelector('span'); if (s) s.textContent = '+'; }
+          const b = c.querySelector('.stock-select'); if (b) { b.setAttribute('aria-pressed', 'false'); const s = b.querySelector('span'); if (s) s.textContent = '□'; }
         });
         renderBatchBar();
       }

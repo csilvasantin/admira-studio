@@ -1,0 +1,19 @@
+{
+  "kind": "canonical-domain-change",
+  "domain": "admira.studio",
+  "canonicalBase": "d5f33165f4801a36c5c145d1550840ec712d17fa",
+  "reason": "Mostrar el formato alternativo debajo de cada imagen o vídeo, con etiquetas de orientación en español e inglés. Generarlo cuando falta y separar la selección de lote.",
+  "files": [
+    "stock.html",
+    "en/stock.html",
+    "assets/stock-pairs.css",
+    "assets/stock-pair-core.mjs",
+    "assets/stock-pairs.mjs",
+    "assets/stock-formats.js",
+    "assets/capsula-alterna.mjs",
+    "assets/stock-tag-language.mjs",
+    "scripts/stock-pairs.mjs",
+    "test/stock-pairs.test.mjs",
+    "test/stock-pairs.browser.cjs"
+  ]
+}

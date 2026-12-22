@@ -5,7 +5,7 @@
   const aliases={vertical:'portrait',portrait:'portrait',horizontal:'landscape',landscape:'landscape',square:'square',cuadrado:'square',anamorfico:'anamorphic',anamorphic:'anamorphic'};
   const visual=it=>['video','image','animation','interactive','digital-twin'].includes(it?.type);
   function dimensions(it){
-    for(const [w,h]of [[it?.ancho,it?.alto],[it?.width,it?.height],[it?.dimensions?.width,it?.dimensions?.height],[it?.validacion?.ancho,it?.validacion?.alto],[it?._mediaWidth,it?._mediaHeight]])if(Number(w)>0&&Number(h)>0)return {width:Number(w),height:Number(h)};
+    for(const [w,h]of [[it?._mediaWidth,it?._mediaHeight],[it?.ancho,it?.alto],[it?.width,it?.height],[it?.dimensions?.width,it?.dimensions?.height],[it?.validacion?.ancho,it?.validacion?.alto]])if(Number(w)>0&&Number(h)>0)return {width:Number(w),height:Number(h)};
     return null;
   }
   function format(it){
@@ -17,15 +17,22 @@
     if(tags.some(t=>aliases[t]==='anamorphic'))return defs.anamorphic;
     const d=dimensions(it);let ratio=d?d.width/d.height:0;
     if(!ratio&&typeof it.aspectRatio==='string'){const [w,h]=it.aspectRatio.split(':').map(Number);if(w>0&&h>0)ratio=w/h;}
-    if(ratio)return ratio<.99?defs.portrait:ratio>1.01?defs.landscape:defs.square;
+    if(ratio)return ratio<1?defs.portrait:ratio>1?defs.landscape:defs.square;
     const labelled=aliases[clean(it.orientacion)]||tags.map(t=>aliases[t]).find(Boolean);if(labelled)return defs[labelled];
+    if(tags.includes('16:9'))return defs.landscape;
+    if(tags.includes('9:16'))return defs.portrait;
     if(/(?:youtube\.com\/shorts\/|youtu\.be\/shorts\/)/i.test(String(it.prompt||'')))return defs.portrait;
     return defs.unknown;
   }
   function language(it){const tag=(it.tags||[]).find(t=>/^content-language:/i.test(t));return tag?clean(tag.split(':')[1]):'';}
   function family(it,byId,seen=new Set()){
     if(!it?.id||seen.has(it.id))return 'asset:'+it?.id;
-    seen.add(it.id);if(it.motor!=='adaptador')return 'asset:'+it.id+'|lang:'+language(it);
+    seen.add(it.id);
+    if((it.tags||[]).includes('formato-alterno')){
+      const source=byId.get(it.externalRef||it.tags.find(t=>t.startsWith('par-'))?.slice(4));
+      if(source&&source.type===it.type&&(!language(it)||language(it)===language(source)))return family(source,byId,seen);
+    }
+    if(it.motor!=='adaptador')return 'asset:'+it.id+'|lang:'+language(it);
     // Authored campaign identity is stronger than a shared source asset: revisions are distinct.
     let meta;try{meta=JSON.parse(it.comment||'');}catch{}
     if(meta?.schema==='admira.campaign-style-provenance.v1'&&typeof meta.campaign==='string'&&meta.campaign&&Number.isInteger(meta.revision))return 'campaign:'+meta.campaign.slice(0,160)+':r'+meta.revision+':'+String(meta.contentLanguage||language(it));
@@ -42,7 +49,7 @@
   }
   function representatives(items,idx,chosen=new Map()){
     const groups=new Map();for(const it of items){const family=idx.keys.get(it.id),key=family?.startsWith('sync:')?family:family+'|type:'+it.type;const list=groups.get(key)||[];list.push(it);groups.set(key,list);}
-    return [...groups.values()].map(list=>(idx.keys.get(list[0].id)?.startsWith('sync:')?idx.byId.get(idx.keys.get(list[0].id).slice(5)):null)||list.find(x=>x.id===chosen.get(idx.keys.get(x.id)))||list.find(x=>'asset:'+x.id===idx.keys.get(x.id)?.replace(/\|lang:.*$/,''))||list[0]);
+    return [...groups.values()].map(list=>(idx.keys.get(list[0].id)?.startsWith('sync:')?idx.byId.get(idx.keys.get(list[0].id).slice(5)):null)||list.find(x=>x.id===chosen.get(idx.keys.get(x.id)))||list.find(x=>'asset:'+x.id===idx.keys.get(x.id)?.replace(/\|lang:.*$/,''))||list.find(x=>!(x.tags||[]).includes('formato-alterno'))||list[0]);
   }
   function options(items){const found=new Map();for(const it of items){const f=format(it);if(f)found.set(f.key,f);}const order=['landscape','portrait','square','anamorphic','unknown'];return [...found.values()].sort((a,b)=>{const ai=order.indexOf(a.key),bi=order.indexOf(b.key);return (ai<0?4:ai)-(bi<0?4:bi)||a.label.localeCompare(b.label,'es');});}
   const api={format,dimensions,index,representatives,options,visual};root.StockFormats=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;

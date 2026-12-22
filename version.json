@@ -1,24 +1,27 @@
 {
-  "version": "v.22.12.2026.r1.08:50",
-  "deployedAt": "2026-12-22T07:50:06Z",
-  "author": "DeepAgent Neo",
-  "agent": "DeepAgent Neo",
-  "deployer": "DeepAgent Neo",
-  "machine": "MacStudio",
-  "signature": "DeepAgent Neo · MacStudio",
-  "git": "896789375100ddc0d6aeb72a78a23f46c3a2cf37",
-  "gitFull": "896789375100ddc0d6aeb72a78a23f46c3a2cf37",
-  "gitShort": "8967893",
+  "version": "v.22.12.2026.r3.12:45",
+  "deployedAt": "2026-12-22T11:45:00Z",
+  "author": "Codex",
+  "agent": "Codex",
+  "deployer": "Codex",
+  "machine": "AdmiraNeXT01",
+  "signature": "Codex · AdmiraNeXT01",
+  "git": "0cbbe400579a58f52b4c83d57a1f45818287cf49",
+  "gitFull": "0cbbe400579a58f52b4c83d57a1f45818287cf49",
+  "gitShort": "0cbbe40",
   "dirty": false,
   "novedades": [
+    "El botón + muestra la pareja incluso mientras se actualizan las etiquetas del original en el índice.",
+    "Stock despliega la adaptación bajo el original con + y reserva la casilla para la selección por lotes.",
+    "Cada versión incluye su orientación en español e inglés. Al subir una imagen o un vídeo, se prepara el formato que falte.",
     "Adaptador: Palacio de la Prensa y Fnac · Callao 5, con sus 9 formatos y el lienzo de las 5 pantallas del Palacio.",
-    "Adaptador: El Corte Inglés de Callao a 1044 × 1800, con aviso hasta confirmar la medida.",
-    "Las piezas de más de 3840 px salen a su resolución exacta, y cada formato puede tener su propio tope de bitrate."
+    "Adaptador: El Corte Inglés de Callao a 1044 × 1800, con aviso hasta confirmar la medida."
   ],
   "rollback": {
-    "git": "45f42b0790e9282659a2dd52bbef79860179d5b4"
+    "git": "28e8cd83d4c8d6dcd37381f328d0c96347bd4d5a"
   },
   "sourcePatches": [
+    ".source-patches/stock-pairs.json",
     ".source-patches/altadis-18-formato-url.json",
     ".source-patches/campaign-preflight.json",
     ".source-patches/campaign-recovery.json",

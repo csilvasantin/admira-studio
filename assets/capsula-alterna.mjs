@@ -79,7 +79,7 @@ function mediaSize(it) {
     else { const v = document.createElement('video'); v.preload = 'metadata'; v.crossOrigin = 'anonymous'; v.onloadedmetadata = () => resolve({w: v.videoWidth, h: v.videoHeight, d: v.duration}); v.onerror = () => reject(new Error('media')); v.src = it.url; }
   });
 }
-async function renderImage(it, t) {
+export async function renderImage(it, t) {
   const img = await new Promise((res, rej) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = () => rej(new Error('media')); i.src = it.url; });
   const c = document.createElement('canvas'); c.width = t.W; c.height = t.H; const g = c.getContext('2d');
   const sw = img.naturalWidth, sh = img.naturalHeight;
@@ -103,7 +103,7 @@ export function formatVideoJob(size, t) {
   return {durationSeconds:size.d,args:['-i','input','-filter_complex',filter,'-map','[out]','-map','0:a?',
     '-c:v','libx264','-preset','veryfast','-crf','18','-pix_fmt','yuv420p','-c:a','copy','-movflags','+faststart','-y','output.mp4']};
 }
-async function renderVideo(it, t, size, onStatus, worker) {
+export async function renderVideo(it, t, size, onStatus, worker) {
   const job = formatVideoJob(size,t);
   worker ||= await sharedEngine();
   let out = null;
