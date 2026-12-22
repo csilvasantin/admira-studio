@@ -23,10 +23,10 @@ import { createEngine, MAX_SOURCE_BYTES } from './adapter-export.js?v=installati
 import { createExportQueue, linajeImportado, antecesorDe, urlDeOrigen, webAjena } from './export-queue.js?v=redes-2';
 import { publishAdaptation, shortFormat, adaptationTitle, MAX_STOCK_BYTES } from './stock-publish.mjs';
 import { createCatalog, CATEGORIES, CAMPAIGNS, matchingFormats, customFormat, restoreCustomFormats, formatFamily, isProjectFormat, isLibrarySize, applyCampaign, setGroupSelected, groupSelection, selectAllSizes } from './format-catalog.mjs';
-import { GENERAL, YOKUP_URL, PROJECT_KEY, projectStorageKey, formatRef, resolveRef, projectLibrary, projectCampaigns, parseYokup, mergeProjects, migrateStorage, initialProject, adaptationFormats, baseFormats, indexForAccount, projectsForAccount, accountProject, capProfileKbps } from './proyectos-core.mjs?v=callao-city-lights-1';
+import { GENERAL, YOKUP_URL, PROJECT_KEY, projectStorageKey, formatRef, resolveRef, projectLibrary, projectCampaigns, parseYokup, mergeProjects, migrateStorage, initialProject, adaptationFormats, baseFormats, indexForAccount, projectsForAccount, accountProject, capProfileKbps } from './proyectos-core.mjs?v=proyecto-callao-1';
 import { XPACEOS_URL, leerCustom, guardarCustom, quitarCustom, formatosDePlano, mapaDePlano, planoDeFragmento, pedirPlano, mensajeCustom } from './custom-xpaceos.mjs?v=custom-1';
 import { readAccount } from '../assets/project-scope.mjs?v=account-projects-1';
-import { geometry, segmentsJob, atlasJob, atlasFilename, segmentFilename, segmentKbps } from './especiales-core.mjs?v=callao-vbv-1';
+import { geometry, segmentsJob, atlasJob, atlasFilename, segmentFilename, segmentKbps, segmentLevel } from './especiales-core.mjs?v=proyecto-callao-1';
 import { inFamily, sizeGroups, selectionState, toggleSelection, selectionAction } from './format-catalog.mjs';
 import { pngDensity } from './png-density.mjs';
 import { validateEstancos, formatsFor, packagePlan, groupByEstanco, manifest as packageManifest, zipEntries, buildZip, zipName, sourceKey, publishPlan, publishPieces, FFLATE, PROGRAMAR_URL, PROGRAMAR_MAX, programPieces, loteKey } from './estancos-core.mjs?v=altadis-ia-20261007';
@@ -383,10 +383,11 @@ window.addEventListener('pagehide',event=>{if(event.persisted)return;queue.cance
 function perfil(f) {
   if(f.output==='png')return {ancho:f.custom[0],alto:f.custom[1],orientacion:f.custom[0]>f.custom[1]?'apaisada':f.custom[0]<f.custom[1]?'vertical':'custom',fps:25,techoKbps:8000,sueloKbps:2500,h264:'high@4.0'};
   const out = f.custom
-    ? perfilDeSalida({ formato: 'custom', ancho: f.custom[0], alto: f.custom[1], compatibilidad: f.proyecto ? (FICHA?.ajustes?.compatibilidad || 'uhd') : f.native ? (Math.max(...f.custom)>1920||f.custom[0]*f.custom[1]>1920*1080?'uhd':'fhd') : state.compat })
+    ? perfilDeSalida({ formato: 'custom', ancho: f.custom[0], alto: f.custom[1], compatibilidad: f.proyecto ? (FICHA?.ajustes?.compatibilidad || 'uhd') : f.native ? (Math.max(...f.custom)>1920||f.custom[0]*f.custom[1]>1920*1080?'uhd':'fhd') : state.compat, nativo: !!(f.proyecto && f.nativo) })
     : perfilDeSalida({ formato: f.id, compatibilidad: state.compat });
-  // Tope de bitrate de la ficha (ajustes.maxKbps, Callao City Lights < 10 Mb/s): solo en los formatos del proyecto.
-  return f.proyecto ? capProfileKbps(out, FICHA?.ajustes?.maxKbps) : out;
+  // Tope de bitrate (Callao City Lights < 10 Mb/s): el del formato (Proyecto Callao: Palacio 10 y Fnac 20 Mb/s en la
+  // misma ficha) o, si no tiene, el de la ficha. Solo en los formatos del proyecto.
+  return f.proyecto ? capProfileKbps(out, f.maxKbps ?? FICHA?.ajustes?.maxKbps) : out;
 }
 function plan(f) {
   if (!state.src.ancho) return null;
@@ -402,8 +403,10 @@ function wallPlan(f) {
   try { return planificar(state.src, wallOutput(f)); } catch (e) { return { error: e.message }; }
 }
 function especialTech(f) {
-  const p = plan(f) || {}, cell = perfilDeSalida({ formato: 'custom', ancho: f.layout.celda[0], alto: f.layout.celda[1], compatibilidad: 'fhd' });
-  const [segmentPerfil, segmentNivel] = cell.h264.split('@');
+  // Zonas: cada pantalla parte de High@4.0 y segmentLevel la sube a 5.1 si no cabe. No pasan por el perfil fhd, que
+  // rechaza las tiras muy alargadas (4096 × 128) y tumbaría la página al cargar el proyecto.
+  const p = plan(f) || {}, L = f.layout;
+  const [segmentPerfil, segmentNivel] = L.zonas ? ['high', '4.0'] : perfilDeSalida({ formato: 'custom', ancho: L.celda[0], alto: L.celda[1], compatibilidad: 'fhd' }).h264.split('@');
   return { bitrateKbps: p.bitrateKbps || perfil(f).techoKbps, h264Perfil: p.h264Perfil || 'high', h264Nivel: p.h264Nivel || '5.1', segmentPerfil, segmentNivel, vbvSegundos: p.vbvSegundos || perfil(f).vbvSegundos, vbvInicio: p.vbvInicio || perfil(f).vbvInicio };
 }
 const salidaDe = f => f.especial ? wallOutput(f) : perfil(f);
@@ -496,7 +499,7 @@ function buildPicker() {
       const input=document.createElement('input');input.type='checkbox';input.checked=f.on;input.dataset.selectKey=`size:${f.id}`;input.setAttribute('aria-label',`${t('Tamaño','Size')} ${f.nombre}`);
       input.onchange=()=>{f.on=input.checked;buildGrid();};
       const text=document.createElement('span');const name=document.createElement('strong');name.textContent=f.nombre;
-      const dims=document.createElement('small');const p=perfil(f);dims.textContent=f.especial?`${p.ancho} × ${p.alto} px · ${f.layout.pantallas} ${t('pantallas','screens')} · MP4`:`${p.ancho} × ${p.alto} px · ${f.output==='png'?'PNG':'MP4'}${f.regional?t(' · Polonia',' · Poland'):''}`;
+      const dims=document.createElement('small');const p=perfil(f);dims.textContent=f.especial?`${f.layout.entrega[0]} × ${f.layout.entrega[1]} px · ${f.layout.pantallas} ${t('pantallas','screens')} · MP4`:`${p.ancho} × ${p.alto} px · ${f.output==='png'?'PNG':'MP4'}${f.regional?t(' · Polonia',' · Poland'):''}`;
       text.append(name,dims);label.append(input,text);detail.append(label);
     }
     container.append(detail);
@@ -801,7 +804,7 @@ function buildCardSettings() {
   if(advertisement?.enabled()){box.textContent=`${f.nombre} · ${advertisement.description(f)}`;return;}
   const L = f.layout, size = f.especial ? `${L.entrega[0]}×${L.entrega[1]}` : `${perfil(f).ancho}×${perfil(f).alto}`;
   box.innerHTML = `<div class="card-sel-hd">${t('Tarjeta seleccionada','Selected card')}: <b>${f.nombre}</b> · ${size}</div>${creativoHTML(f)}${crearHTML()}${controlsHTML()}<div class="aviso"></div>`
-    + (f.especial && L.ambiguedades.length ? `<ul class="esp-warn">${L.ambiguedades.map(a => `<li>${t('Ambigüedad en el PDF','PDF ambiguity')}: ${a}</li>`).join('')}</ul>` : '');
+    + (f.especial && L.ambiguedades.length ? `<ul class="esp-warn">${L.ambiguedades.map(a => `<li>${L.zonas ? t('Supuesto del modelo','Model assumption') : t('Ambigüedad en el PDF','PDF ambiguity')}: ${escHTML(typeof a === 'string' ? a : t(a.es, a.en))}</li>`).join('')}</ul>` : '');
   bindControls(box, f); bindCrear(box, f); bindCreativo(box, f); syncCrearSettings();
 }
 function bindControls(el, f) {
@@ -822,16 +825,17 @@ function bindControls(el, f) {
 // The wall fills the card width; long walls keep at least WALL_MIN_H px of height and scroll inside the card.
 const WALL_CSS_H = 96, WALL_MIN_H = 64;
 function especialCard(f) {
-  const L = f.layout, g = geometry(L), [W, H] = L.entrega, [cw, ch] = L.celda;
+  const L = f.layout, g = geometry(L), [W, H] = L.entrega;
   const aspect = g.pared.ancho / g.pared.alto, wallW = Math.round(WALL_CSS_H * aspect);
+  const ocupado = g.zonas ? Math.round(100 * g.segments.reduce((a, s) => a + s.atlas.w * s.atlas.h, 0) / (W * H)) : 0;
   const aw = W >= H ? 480 : Math.round(480 * W / H), ah = Math.round(aw * H / W);
   const el = document.createElement('div'); el.className = 'fmt fmt-especial'; el.dataset.f = f.id;
   el.innerHTML = `<div class="fmt-title"><h3>${f.nombre} <span class="accion-tag" hidden></span></h3><button class="remove-format" type="button" aria-label="${t('Quitar','Remove')} ${f.nombre}">×</button></div>
-    <div class="dims">${W}×${H} · ${g.segments.length} ${t('pantallas','screens')}</div>
+    <div class="dims">${W}×${H} · ${g.segments.length} ${t('pantallas','screens')}${g.zonas ? ` · ${t(`lienzo ocupado al ${ocupado} %, el resto en negro`, `canvas ${ocupado}% used, the rest black`)}` : ''}</div>
     <div class="esp-views">
-      <figure class="esp-view esp-wall"><figcaption>${t('Pared física · el vídeo continúa de una pantalla a la siguiente','Physical wall · the video continues from one screen to the next')}</figcaption>
+      <figure class="esp-view esp-wall"><figcaption>${g.zonas ? t('Fachada · cada pantalla en su sitio; lo sombreado no tiene pantalla y no se ve','Façade · every screen in place; shaded areas have no screen and are not seen') : t('Pared física · el vídeo continúa de una pantalla a la siguiente','Physical wall · the video continues from one screen to the next')}</figcaption>
         <div class="wall-scroll" tabindex="0" aria-label="${t('Pared física con líneas de corte','Physical wall with cut lines')}"><canvas class="wall" width="${wallW * 2}" height="${WALL_CSS_H * 2}" style="width:max(100%,${Math.round(WALL_MIN_H * aspect)}px);height:auto"></canvas></div></figure>
-      <figure class="esp-view esp-atlas"><figcaption>${t('Entrega · una celda por pantalla, en orden de lectura','Delivery · one cell per screen, in reading order')}</figcaption>
+      <figure class="esp-view esp-atlas"><figcaption>${g.zonas ? t('Entrega · cada pantalla en su zona del lienzo','Delivery · every screen in its canvas zone') : t('Entrega · una celda por pantalla, en orden de lectura','Delivery · one cell per screen, in reading order')}</figcaption>
         <div class="stage"><canvas class="atlas" width="${aw}" height="${ah}"></canvas></div></figure>
     </div>
     <div class="esp-actions"><button class="pill accent export-one export-atlas" type="button"></button>
@@ -852,11 +856,15 @@ function especialInfo(f) {
   let lost = 0;
   if (state.src.ancho && m === 'cover') { const a = state.src.ancho / state.src.alto, b = g.pared.ancho / g.pared.alto; lost = 1 - Math.min(a / b, b / a) / s.zoom ** 2; }
   const aviso = state.src.ancho ? `${isImage() ? `MP4 ${stillSec} s · ${t('imagen fija','still image')} · ` : isAnim() ? `MP4 ${secLabel(animSeconds)} s · ${t('GIF animado','animated GIF')} · ` : ''}${MODOS[m]} · ${t('sobre la pared','on the wall')} ${g.pared.ancho}×${g.pared.alto}${m === 'cover' ? ` · ${Math.round(lost * 100)}% ${t('perdido','lost')}` : ''}${m === 'blur' ? t(' · fondo derivado, sin expansión IA', ' · derived background, no AI expansion') : ''}` : t('Elige un vídeo o una imagen para calcular el recorte.', 'Choose a video or an image to calculate cropping.');
-  const rate = segmentKbps(L, tech.bitrateKbps);
+  const rates = g.segments.map(seg => segmentKbps(L, tech.bitrateKbps, seg)), rate = rates[0];
   const stillNote = isImage() ? ` · ${t('imagen fija','still image')} ${stillSec} s` : isAnim() ? ` · ${t('GIF animado','animated GIF')} ${secLabel(animSeconds)} s` : '';
   const files = [`${t('Entrega','Delivery')}: ${atlasFilename(L)} · H.264 ${tech.h264Perfil}@${tech.h264Nivel} · ${tech.bitrateKbps} kbps · ${isPicture() ? t('sin audio','no audio') : t('audio si existe','audio if present')}${stillNote}`,
-    `${t('Por pantalla','Per screen')}: H.264 ${tech.segmentPerfil}@${tech.segmentNivel} · ${rate} kbps · ${t('sin audio','no audio')} · GOP 1 s${stillNote}`,
-    ...g.segments.map(seg => `  ${seg.n}/${seg.N} · ${t('celda','cell')} ${seg.cell} (${seg.atlas.x},${seg.atlas.y}) · ${t('pared','wall')} x=${seg.wall.x} · ${segmentFilename(L, seg.n)}`),
+    g.zonas ? `${t('Por pantalla','Per screen')}: H.264 ${tech.segmentPerfil} · ${t('su parte del bitrate según sus píxeles','its share of the bitrate by pixels')} · ${t('sin audio','no audio')} · GOP 1 s${stillNote}`
+      : `${t('Por pantalla','Per screen')}: H.264 ${tech.segmentPerfil}@${tech.segmentNivel} · ${rate} kbps · ${t('sin audio','no audio')} · GOP 1 s${stillNote}`,
+    ...g.segments.map((seg, i) => g.zonas
+      ? `  ${seg.n}/${seg.N} · ${t(seg.nombre, seg.nameEn || seg.nombre)} ${seg.wall.w}×${seg.wall.h} · ${t('lienzo','canvas')} (${seg.atlas.x},${seg.atlas.y}) · ${t('fachada','façade')} (${seg.wall.x},${seg.wall.y}) · @${segmentLevel(seg, tech.segmentNivel)} · ${rates[i]} kbps · ${segmentFilename(L, seg.n)}`
+      : `  ${seg.n}/${seg.N} · ${t('celda','cell')} ${seg.cell} (${seg.atlas.x},${seg.atlas.y}) · ${t('pared','wall')} x=${seg.wall.x} · ${segmentFilename(L, seg.n)}`),
+    ...(g.zonas ? [t('Lo que no es zona sale en negro en la entrega.','Anything outside the zones is black in the delivery.')] : []),
     ...(g.unused.length ? [`${t('Celdas sin uso (negro)','Unused cells (black)')}: ${g.unused.map(c => c.index).join(', ')}`] : []),
     t('Esta página no sincroniza players: la continuidad depende de que arranquen a la vez.','This page does not synchronise players: continuity depends on them starting together.')];
   if (state.src.ancho && creando(f)) {
@@ -928,11 +936,13 @@ function labelExports() {
   document.querySelectorAll('#grid .fmt[data-f]').forEach(el => {
     const f = FORMATOS.find(x => x.id === el.dataset.f); if (!f) return;
     if (f.especial) {
-      const g = geometry(f.layout), [W, H] = f.layout.entrega, [cw, ch] = f.layout.celda;
+      const g = geometry(f.layout), [W, H] = f.layout.entrega;
+      // Rejilla: todas las pantallas miden lo mismo. Zonas (Palacio): cada tamaño con cuántas pantallas lo usan.
+      const sizes = g.zonas ? `(${Object.entries(g.segments.reduce((m, s) => { const k = `${s.wall.w}×${s.wall.h}`; m[k] = (m[k] || 0) + 1; return m; }, {})).map(([k, n]) => n > 1 ? `${k} ×${n}` : k).join(', ')})` : `${g.segments[0].wall.w}×${g.segments[0].wall.h}`;
       const a = el.querySelector('.export-atlas'), s = el.querySelector('.export-segments');
       const crea = creando(f), rs = crea ? ` · ${secLabel(duracionReceta(crearCfg(f), {kind: srcKindCrear(), seconds: recetaSeconds(), src: state.src, dst: destino(f)}))} s` : sec, rt = crea ? ` · ${RECETA_NOMBRE[crearCfg(f).receta]}` : '';
       if (a) { a.textContent = `${t('Exportar entrega · 1 MP4','Export delivery · 1 MP4')} ${W}×${H}${rs}`; a.title = mp4Title + rt; }
-      if (s) { s.textContent = `${t('Exportar por pantalla','Export per screen')} · ${g.segments.length} MP4 ${cw}×${ch}${rs}`; s.title = t('MP4 H.264 · 25 fps · sin audio','MP4 H.264 · 25 fps · no audio') + rs + rt; }
+      if (s) { s.textContent = `${t('Exportar por pantalla','Export per screen')} · ${g.segments.length} MP4 ${sizes}${rs}`; s.title = t('MP4 H.264 · 25 fps · sin audio','MP4 H.264 · 25 fps · no audio') + rs + rt; }
       return;
     }
     const b = el.querySelector('.export-one:not(.export-jpg)'); if (!b) return;
@@ -1001,7 +1011,13 @@ function drawEspecial(el, f) {
   for (const seg of g.segments) ctx.drawImage(wall, seg.wall.x * k, seg.wall.y * k, seg.wall.w * k, seg.wall.h * k, seg.atlas.x * a, seg.atlas.y * a, seg.atlas.w * a, seg.atlas.h * a);
   const label = (c, x, y, text, size) => { c.font = `700 ${size}px ui-monospace,monospace`; const w = c.measureText(text).width + size * .8; c.fillStyle = 'rgba(6,13,20,.82)'; c.fillRect(x + 3, y + 3, w, size * 1.5); c.fillStyle = '#71f4dc'; c.fillText(text, x + 3 + size * .4, y + 3 + size * 1.13); };
   const wc = wall.getContext('2d'); wc.strokeStyle = '#71f4dc'; wc.lineWidth = 2; wc.setLineDash([8, 6]);
-  for (const seg of g.segments) { if (seg.n > 1) { wc.beginPath(); wc.moveTo(seg.wall.x * k, 0); wc.lineTo(seg.wall.x * k, wall.height); wc.stroke(); } label(wc, seg.wall.x * k, seg.wall.y * k, String(seg.n), Math.round(Math.min(wall.height * .17, seg.wall.w * k / 3))); }
+  if (g.zonas) {
+    // Fachada con huecos: se oscurece lo que no es pantalla (ahí se pierde imagen) y cada pantalla lleva su marco.
+    wc.save(); wc.fillStyle = 'rgba(6,13,20,.72)'; wc.beginPath(); wc.rect(0, 0, wall.width, wall.height);
+    for (const seg of g.segments) wc.rect(seg.wall.x * k, seg.wall.y * k, seg.wall.w * k, seg.wall.h * k);
+    wc.fill('evenodd'); wc.restore();
+    for (const seg of g.segments) { wc.strokeRect(seg.wall.x * k + 1, seg.wall.y * k + 1, seg.wall.w * k - 2, seg.wall.h * k - 2); label(wc, seg.wall.x * k, seg.wall.y * k, String(seg.n), Math.round(Math.max(10, Math.min(wall.height * .12, seg.wall.w * k / 4, seg.wall.h * k / 2)))); }
+  } else for (const seg of g.segments) { if (seg.n > 1) { wc.beginPath(); wc.moveTo(seg.wall.x * k, 0); wc.lineTo(seg.wall.x * k, wall.height); wc.stroke(); } label(wc, seg.wall.x * k, seg.wall.y * k, String(seg.n), Math.round(Math.min(wall.height * .17, seg.wall.w * k / 3))); }
   ctx.strokeStyle = '#71f4dc'; ctx.lineWidth = 1; ctx.setLineDash([5, 4]);
   for (const seg of g.segments) { ctx.strokeRect(seg.atlas.x * a + .5, seg.atlas.y * a + .5, seg.atlas.w * a - 1, seg.atlas.h * a - 1); label(ctx, seg.atlas.x * a, seg.atlas.y * a, String(seg.n), Math.max(10, Math.min(18, seg.atlas.w * a / 6))); }
   ctx.setLineDash([]); ctx.strokeStyle = '#ff6a3d';

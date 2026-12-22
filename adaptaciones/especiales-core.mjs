@@ -10,7 +10,26 @@ export const FPS = 25;
 // "step" between panels on restart (same rule as the video wall profile in signage-perfiles).
 export const GOP_SECONDS = 1;
 
+// Lienzo con zonas (Proyecto Callao, 21-dic-2026): el Palacio de la Prensa compone 5 pantallas de tres tamaños
+// sobre un lienzo de 4096×2160 que no es una rejilla. Cada zona lleva su rectángulo en la entrega [x, y, ancho,
+// alto] y su sitio en la fachada [x, y], al mismo tamaño. Lo que no es zona sale en negro; en la fachada, lo que
+// no es pantalla se pierde (huecos).
+export const isZoneLayout = layout => Array.isArray(layout?.zonas);
+function zoneGeometry(layout) {
+  const N = layout.zonas.length;
+  const segments = layout.zonas.map((z, i) => {
+    const [x, y, w, h] = z.entrega, [px, py] = z.pared;
+    return {n: i + 1, N, zona: z.id, nombre: z.nombre, nameEn: z.nameEn || z.nombre, atlas: {x, y, w, h}, wall: {x: px, y: py, w, h}};
+  });
+  return {
+    entrega: {ancho: layout.entrega[0], alto: layout.entrega[1]},
+    pared: {ancho: layout.pared.ancho, alto: layout.pared.alto},
+    segments, unused: [], zonas: true,
+  };
+}
+
 export function geometry(layout) {
+  if (isZoneLayout(layout)) return zoneGeometry(layout);
   const [cw, ch] = layout.celda, {columnas, filas} = layout.rejilla;
   const unused = new Set(layout.celdasSinUso);
   const cells = [];
@@ -33,16 +52,25 @@ export function geometry(layout) {
 
 export const segmentFilename = (layout, n) => {
   const g = geometry(layout), s = g.segments[n - 1];
-  return `${layout.slug}-${n}de${s.N}-${s.wall.w}x${s.wall.h}.mp4`;
+  return `${layout.slug}-${n}de${s.N}${s.zona ? `-${s.zona}` : ''}-${s.wall.w}x${s.wall.h}.mp4`;
 };
 export const atlasFilename = layout => `${layout.slug}-entrega-${layout.entrega[0]}x${layout.entrega[1]}.mp4`;
 
 // Every screen gets its pixel share of the delivery bitrate: the per-screen batch
 // never weighs more than the single delivery file.
-export function segmentKbps(layout, atlasKbps) {
+// With zones, each screen gets its share of the ACTIVE pixels (the black canvas costs almost nothing), so every
+// screen keeps the density of the delivery file and the batch still adds up to it.
+export function segmentKbps(layout, atlasKbps, seg = null) {
+  if (isZoneLayout(layout)) {
+    const area = layout.zonas.reduce((a, z) => a + z.entrega[2] * z.entrega[3], 0);
+    const z = seg ? seg.atlas : {w: layout.zonas[0].entrega[2], h: layout.zonas[0].entrega[3]};
+    return Math.max(500, Math.round(atlasKbps * z.w * z.h / area));
+  }
   const [W, H] = layout.entrega, [w, h] = layout.celda;
   return Math.max(500, Math.round(atlasKbps * w * h / (W * H)));
 }
+// H.264 level of one screen: the layout's cell level while the frame fits level 4.0 (8192 macroblocks), else 5.1.
+export const segmentLevel = (seg, nivel) => Math.ceil(seg.wall.w / 16) * Math.ceil(seg.wall.h / 16) > 8192 ? '5.1' : nivel;
 
 const encode = (rate, perfil, nivel, tech = {}) => ['-c:v', 'libx264', '-preset', EXPORT_PRESET, '-threads', '1',
   '-profile:v', perfil, '-level:v', nivel, '-pix_fmt', 'yuv420p', '-r', String(FPS),
@@ -60,19 +88,19 @@ const range = receta => receta?.picture ? ['-color_range', 'tv'] : [];
 // Same input, same graph and the same output rate give the same frame count.
 export function segmentsJob(source, layout, mode, s, tech, receta = null) {
   const g = geometry(layout), N = g.segments.length;
-  const rate = segmentKbps(layout, tech.bitrateKbps);
+  const rates = g.segments.map(seg => segmentKbps(layout, tech.bitrateKbps, seg));
   const filter = [receta ? receta.graph : master(source, g, mode, s), split(N, 'w'),
     ...g.segments.map(seg => `[w${seg.n}]${crop(seg.wall)}[s${seg.n}]`)].join(';');
   const args = [...(receta ? receta.inputs : ['-i', 'input']), '-filter_complex', filter];
   const outputs = g.segments.map(seg => {
     const file = `seg${seg.n}.mp4`;
-    const enc = encode(rate, tech.segmentPerfil, tech.segmentNivel, tech), at = enc.indexOf('yuv420p') + 1;
+    const enc = encode(rates[seg.n - 1], tech.segmentPerfil, segmentLevel(seg, tech.segmentNivel), tech), at = enc.indexOf('yuv420p') + 1;
     enc.splice(at, 0, ...range(receta));
     args.push('-map', `[s${seg.n}]`, '-an', ...enc,
       '-movflags', '+faststart', '-fs', String(128 * 1048576), file);
     return {file, filename: segmentFilename(layout, seg.n), W: seg.wall.w, H: seg.wall.h, n: seg.n, N};
   });
-  return {kind: 'segments', W: g.pared.ancho, H: g.pared.alto, bitrateKbps: rate * N, args, outputs};
+  return {kind: 'segments', W: g.pared.ancho, H: g.pared.alto, bitrateKbps: rates.reduce((a, r) => a + r, 0), args, outputs};
 }
 
 // The delivery file the PDF specifies: cells packed in reading order on the table

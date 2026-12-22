@@ -41,6 +41,15 @@ const isText = v => typeof v === 'string' && v.trim().length > 0;
 const isSize = v => Array.isArray(v) && v.length === 2 && v.every(n => Number.isInteger(n) && n > 0 && n <= 16384);
 const posInt = v => Number.isInteger(v) && v > 0;
 const MAX_KBPS = [500, 50000];
+const kbpsOk = v => v == null || (Number.isInteger(v) && v >= MAX_KBPS[0] && v <= MAX_KBPS[1]);
+// Resolución nativa (Proyecto Callao): solo en el perfil 4K y dentro de H.264 High@5.1, que admite como mucho
+// 36 864 macrobloques por fotograma y 983 040 por segundo (4096×2160 cabe a 25 fps, no a 30).
+export function nativoCabe(w, h, fps) {
+  const mb = Math.ceil(w / 16) * Math.ceil(h / 16);
+  return mb <= 36864 && mb * fps <= 983040 && w <= 7680 && h <= 7680;
+}
+const even = n => Number.isInteger(n) && n >= 0 && n % 2 === 0;
+const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 // Tope de bitrate del proyecto (ajustes.maxKbps; Callao City Lights pide menos de 10 Mb/s). Baja el techo y el
 // suelo del perfil de salida de un formato del proyecto; nunca los sube. Sin tope, el perfil queda igual.
@@ -114,10 +123,19 @@ export function validateFicha(ficha, {lists = {}, yokupIds = null, generalIds = 
     if (x?.tramos != null && !(Array.isArray(x.tramos) && x.tramos.length >= 2 && x.tramos.length <= 32 && x.tramos.every(posInt)
       && isSize(x.custom) && x.tramos.reduce((s, n) => s + n, 0) === x.custom[0])) e(`${w}: tramos debe listar el ancho de cada pantalla, de izquierda a derecha, y sumar el ancho del formato`);
     if (x?.aviso != null && (!isText(x.aviso?.es) || !isText(x.aviso?.en))) e(`${w}: aviso necesita es y en`);
+    // Proyecto Callao (21-dic-2026): tope de bitrate por formato (Palacio 10 Mb/s, Fnac 20 Mb/s en la misma ficha)
+    // y resolución nativa por encima de 3840 px.
+    if (!kbpsOk(x?.maxKbps)) e(`${w}: maxKbps debe ser un entero entre ${MAX_KBPS[0]} y ${MAX_KBPS[1]} (kbps)`);
+    if (x?.nativo != null && x.nativo !== true) e(`${w}: nativo solo puede ser true`);
+    if (x?.nativo === true && isSize(x.custom) && (a.compatibilidad !== 'uhd' || !nativoCabe(x.custom[0], x.custom[1], x.fps || a.fps))) e(`${w}: nativo pide compatibilidad uhd y caber en H.264 High@5.1 a los fps de la ficha`);
   });
   especiales.forEach((l, i) => {
     const w = `especiales[${i}]`; uniq(l?.id, w);
     if (!isText(l?.nombre) || !/^[a-z0-9-]+$/.test(l?.slug || '')) e(`${w}: nombre y slug obligatorios`);
+    if (!kbpsOk(l?.maxKbps)) e(`${w}: maxKbps debe ser un entero entre ${MAX_KBPS[0]} y ${MAX_KBPS[1]} (kbps)`);
+    if (l?.nativo != null && l.nativo !== true) e(`${w}: nativo solo puede ser true`);
+    if (l?.nativo === true && isSize(l.entrega) && (a.compatibilidad !== 'uhd' || !nativoCabe(l.entrega[0], l.entrega[1], 25))) e(`${w}: nativo pide compatibilidad uhd y que la entrega quepa en H.264 High@5.1 a 25 fps`);
+    if (l?.zonas != null) { validateZonas(l, w, e); return; }
     if (!isSize(l?.entrega) || !isSize(l?.celda)) { e(`${w}: entrega y celda deben ser [ancho, alto]`); return; }
     const r = l.rejilla || {}, p = l.pared || {};
     if (!posInt(r.columnas) || !posInt(r.filas) || !posInt(p.columnas) || !posInt(p.filas)) { e(`${w}: rejilla y pared necesitan columnas y filas`); return; }
@@ -163,6 +181,35 @@ export function validateFicha(ficha, {lists = {}, yokupIds = null, generalIds = 
   return errors;
 }
 
+// Lienzo con zonas: rectángulos pares (4:2:0), de 64 px o más, dentro de la entrega y de la fachada, sin solaparse
+// en ninguna de las dos, y una zona por pantalla.
+function validateZonas(l, w, e) {
+  if (!isSize(l.entrega)) { e(`${w}: entrega debe ser [ancho, alto]`); return; }
+  const [W, H] = l.entrega, P = l.pared || {};
+  if (!posInt(P.ancho) || !posInt(P.alto)) { e(`${w}: pared debe ser {ancho, alto} en píxeles`); return; }
+  // Dos o más: con una sola zona no hay lienzo que componer (atlasJob encadena la primera con las siguientes).
+  if (!Array.isArray(l.zonas) || l.zonas.length < 2 || l.zonas.length > 32) { e(`${w}: zonas debe listar de 2 a 32 pantallas`); return; }
+  const atlas = [], wall = [], zids = new Set();
+  l.zonas.forEach((z, j) => {
+    const zw = `${w}.zonas[${j}]`;
+    if (!/^[a-z0-9-]+$/.test(z?.id || '') || zids.has(z.id)) e(`${zw}: id no válido o repetido`); else zids.add(z.id);
+    if (!isText(z?.nombre) || (z.nameEn != null && !isText(z.nameEn))) e(`${zw}: nombre obligatorio (nameEn, si lo hay, también texto)`);
+    const r = z?.entrega, q = z?.pared;
+    if (!(Array.isArray(r) && r.length === 4 && r.every(even)) || !(Array.isArray(q) && q.length === 2 && q.every(even))) { e(`${zw}: entrega [x, y, ancho, alto] y pared [x, y] en píxeles pares`); return; }
+    const [x, y, zwid, zh] = r;
+    if (zwid < 64 || zh < 64) e(`${zw}: cada lado de 64 px o más`);
+    if (x + zwid > W || y + zh > H) e(`${zw}: se sale de la entrega`);
+    if (q[0] + zwid > P.ancho || q[1] + zh > P.alto) e(`${zw}: se sale de la pared`);
+    const a = {x, y, w: zwid, h: zh}, b = {x: q[0], y: q[1], w: zwid, h: zh};
+    if (atlas.some(o => overlap(o, a))) e(`${zw}: se solapa con otra zona en la entrega`);
+    if (wall.some(o => overlap(o, b))) e(`${zw}: se solapa con otra zona en la pared`);
+    atlas.push(a); wall.push(b);
+  });
+  if (l.pantallas !== l.zonas.length) e(`${w}: pantallas debe ser el número de zonas`);
+  if (!isText(l.uso) || !isText(l.useEn)) e(`${w}: uso y useEn obligatorios (ES/EN)`);
+  if (!Array.isArray(l.ambiguedades) || !l.ambiguedades.every(a => isText(a) || (isText(a?.es) && isText(a?.en)))) e(`${w}: ambiguedades debe ser una lista de textos o de {es, en} (vacía si no hay)`);
+}
+
 // Formatos propios con la misma forma que el Adaptador usaba para Altadis antes de las fichas.
 // Cada uno lleva `proyecto: <id>` (antes, `cliente: true`).
 export function projectFormats(ficha, {estandar = [], especiales = []} = {}, en = false) {
@@ -176,7 +223,8 @@ export function projectFormats(ficha, {estandar = [], especiales = []} = {}, en 
   });
   const walls = especiales.map(src => {
     const layout = JSON.parse(JSON.stringify(src));
-    return {id: layout.id, nombre: layout.nombre, nameEn: layout.nombre, uso: en ? layout.useEn : layout.uso, custom: layout.entrega, category: 'digital', especial: true, proyecto: ficha.id, layout, fps: 25, on: false};
+    return {id: layout.id, nombre: layout.nombre, nameEn: layout.nombre, uso: en ? layout.useEn : layout.uso, custom: layout.entrega, category: 'digital', especial: true, proyecto: ficha.id, layout, fps: 25, on: false,
+      ...(layout.maxKbps ? {maxKbps: layout.maxKbps} : {}), ...(layout.nativo ? {nativo: true} : {})};
   });
   // Receta por defecto de la ficha (Crear): viaja con el formato.
   const recetas = ficha.recetas && typeof ficha.recetas === 'object' ? ficha.recetas : {};

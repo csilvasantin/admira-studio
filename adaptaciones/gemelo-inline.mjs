@@ -1,5 +1,5 @@
 import {createFormatTwin,isStarbucksFormat,twinKind} from './gemelo-factory.mjs?v=creator-project-20261114';
-import {twinGeometry} from './gemelo-core.mjs?v=coffee-footer-1';
+import {twinGeometry} from './gemelo-core.mjs?v=proyecto-callao-1';
 
 // One WebGL context for all visible cards. Snapshot previews never own media time.
 export function mountInlineTwins(h){

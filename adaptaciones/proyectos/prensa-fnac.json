@@ -1,0 +1,308 @@
+{
+  "version": 1,
+  "id": "prensa-fnac",
+  "nombre": "Palacio de la Prensa y Fnac · Callao",
+  "cliente": "prensafnac",
+  "alias": [
+    "prensafnac",
+    "palacio-prensa-fnac"
+  ],
+  "hereda": "general",
+  "fuente": {
+    "titulo": "Ficha técnica del operador de las pantallas del Palacio de la Prensa y de Fnac · Callao 5 (diciembre de 2026)",
+    "documentacion": "docs/prensa-fnac-formatos.md",
+    "nota": "Alta pedida por Carlos el 21-dic-2026. El proyecto de Yokup «prensa-fnac» está pendiente de alta. Palacio de la Prensa: 5 superficies LED sobre un lienzo de composición de 4096 × 2160, 3,9 mm, vídeo a 10 Mb/s. Fnac · Callao 5: torre vertical de 1008 × 4156 a 6 mm, vídeo a 20 Mb/s; la propuesta de marcos y la medida completa de la torre están por confirmar."
+  },
+  "formatos": {
+    "estandar": [
+      {
+        "id": "prensa-fnac-palacio-frontal",
+        "nombre": "Palacio de la Prensa · 1 frontal",
+        "custom": [
+          4096,
+          512
+        ],
+        "uso": "Cara frontal de la caja sobre la entrada, a Gran Vía · 16 × 2 m · 3,9 mm",
+        "useEn": "Front face of the box over the entrance, facing Gran Vía · 16 × 2 m · 3.9 mm",
+        "maxKbps": 9000,
+        "nativo": true
+      },
+      {
+        "id": "prensa-fnac-palacio-left-up",
+        "nombre": "Palacio de la Prensa · 2 lateral izquierdo",
+        "custom": [
+          1024,
+          512
+        ],
+        "uso": "Lateral izquierdo de la caja (Left Up) · 4 × 2 m",
+        "useEn": "Left side of the box (Left Up) · 4 × 2 m",
+        "maxKbps": 9000
+      },
+      {
+        "id": "prensa-fnac-palacio-right-up",
+        "nombre": "Palacio de la Prensa · 3 lateral derecho",
+        "custom": [
+          1024,
+          512
+        ],
+        "uso": "Lateral derecho de la caja (Right Up) · 4 × 2 m",
+        "useEn": "Right side of the box (Right Up) · 4 × 2 m",
+        "maxKbps": 9000
+      },
+      {
+        "id": "prensa-fnac-palacio-left-down",
+        "nombre": "Palacio de la Prensa · 4 pantalla baja izquierda",
+        "custom": [
+          1024,
+          768
+        ],
+        "uso": "Pantalla baja a la izquierda de la entrada (Left Down) · 4 × 3 m",
+        "useEn": "Lower screen left of the entrance (Left Down) · 4 × 3 m",
+        "maxKbps": 9000
+      },
+      {
+        "id": "prensa-fnac-palacio-right-down",
+        "nombre": "Palacio de la Prensa · 5 pantalla baja derecha",
+        "custom": [
+          1024,
+          768
+        ],
+        "uso": "Pantalla baja a la derecha de la entrada (Right Down) · 4 × 3 m",
+        "useEn": "Lower screen right of the entrance (Right Down) · 4 × 3 m",
+        "maxKbps": 9000
+      },
+      {
+        "id": "prensa-fnac-callao5-publicidad",
+        "nombre": "Fnac · Callao 5 · publicidad",
+        "custom": [
+          1008,
+          4156
+        ],
+        "uso": "Torre vertical sobre Fnac, zona de publicidad · 6 mm · piezas de 10, 20 o 100 s",
+        "useEn": "Vertical tower above Fnac, advertising zone · 6 mm · 10, 20 or 100 s spots",
+        "maxKbps": 18000,
+        "nativo": true,
+        "aviso": {
+          "es": "La ficha da 1008 × 4156 como resolución de la pantalla. El plano de procesado suma 1008 × 5936 (4156 de publicidad y 1780 del Ayuntamiento): confirma cuál es con el operador antes de entregar.",
+          "en": "The sheet gives 1008 × 4156 as the screen resolution. The processing plan adds up to 1008 × 5936 (4156 advertising and 1780 City Council): confirm which with the operator before delivery."
+        }
+      },
+      {
+        "id": "prensa-fnac-callao5-programatica",
+        "nombre": "Fnac · Callao 5 · programática 9:16",
+        "custom": [
+          1008,
+          1792
+        ],
+        "uso": "Marco 9:16 de la propuesta de marcos · un mupi de 1080 × 1920 al 93,3 %, sin recorte",
+        "useEn": "9:16 frame from the proposed layout · a 1080 × 1920 mupi at 93.3%, no crop",
+        "maxKbps": 18000,
+        "aviso": {
+          "es": "Propuesta de marcos pendiente de validar con el operador (dos marcos de 1008 × 1792).",
+          "en": "Proposed frames pending validation with the operator (two 1008 × 1792 frames)."
+        }
+      },
+      {
+        "id": "prensa-fnac-callao5-ayuntamiento",
+        "nombre": "Fnac · Callao 5 · Ayuntamiento",
+        "custom": [
+          1008,
+          1780
+        ],
+        "uso": "Franja municipal, cuatro piezas de 25 s mientras corre la publicidad",
+        "useEn": "Municipal band, four 25 s pieces while the advertising runs",
+        "maxKbps": 18000,
+        "aviso": {
+          "es": "Propuesta de marcos pendiente de validar con el operador. Las piezas municipales las produce el Ayuntamiento.",
+          "en": "Proposed frame pending validation with the operator. Municipal pieces are produced by the City Council."
+        }
+      },
+      {
+        "id": "prensa-fnac-callao5-torre",
+        "nombre": "Fnac · Callao 5 · torre completa",
+        "custom": [
+          1008,
+          5936
+        ],
+        "uso": "Torre entera a pantalla completa, como el trampantojo de 20 s que cierra el ciclo",
+        "useEn": "The whole tower full screen, like the 20 s trompe-l'œil that closes the cycle",
+        "maxKbps": 18000,
+        "nativo": true,
+        "aviso": {
+          "es": "Hipótesis: 1008 × 5936 sale de sumar las zonas del plano de procesado y cuadra con los casi 6 Mpx publicados. Si la pantalla mide 1008 × 4156, la torre completa es el formato de publicidad.",
+          "en": "Hypothesis: 1008 × 5936 is the sum of the processing-plan zones and matches the nearly 6 Mpx published. If the screen is 1008 × 4156, the full tower is the advertising format."
+        }
+      }
+    ],
+    "especiales": [
+      {
+        "id": "prensa-fnac-palacio-lienzo",
+        "nombre": "Palacio de la Prensa · lienzo de 5 pantallas",
+        "slug": "palacio-prensa",
+        "entrega": [
+          4096,
+          2160
+        ],
+        "pared": {
+          "ancho": 6144,
+          "alto": 1280
+        },
+        "zonas": [
+          {
+            "id": "frontal",
+            "nombre": "1 frontal",
+            "nameEn": "1 front",
+            "entrega": [
+              0,
+              0,
+              4096,
+              512
+            ],
+            "pared": [
+              1024,
+              0
+            ]
+          },
+          {
+            "id": "left-up",
+            "nombre": "2 lateral izquierdo",
+            "nameEn": "2 left side",
+            "entrega": [
+              0,
+              1280,
+              1024,
+              512
+            ],
+            "pared": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "right-up",
+            "nombre": "3 lateral derecho",
+            "nameEn": "3 right side",
+            "entrega": [
+              3072,
+              1280,
+              1024,
+              512
+            ],
+            "pared": [
+              5120,
+              0
+            ]
+          },
+          {
+            "id": "left-down",
+            "nombre": "4 baja izquierda",
+            "nameEn": "4 lower left",
+            "entrega": [
+              0,
+              512,
+              1024,
+              768
+            ],
+            "pared": [
+              1024,
+              512
+            ]
+          },
+          {
+            "id": "right-down",
+            "nombre": "5 baja derecha",
+            "nameEn": "5 lower right",
+            "entrega": [
+              3072,
+              512,
+              1024,
+              768
+            ],
+            "pared": [
+              4096,
+              512
+            ]
+          }
+        ],
+        "pantallas": 5,
+        "maxKbps": 9000,
+        "nativo": true,
+        "uso": "Un solo máster sobre la fachada: la caja (laterales y frontal seguidos) y las dos pantallas bajas · entrega en el lienzo de composición de 4096 × 2160 o por pantalla",
+        "useEn": "One master across the façade: the box (sides and front in a row) and the two lower screens · delivered on the 4096 × 2160 composition canvas or per screen",
+        "ambiguedades": [
+          {
+            "es": "La fachada se modela plana: los laterales 2 y 3 son las caras de la caja, que en la realidad doblan la esquina; el vídeo sigue de 2 a 1 y de 1 a 3.",
+            "en": "The façade is modelled flat: side screens 2 and 3 are the faces of the box, which actually turn the corner; the video runs from 2 to 1 and from 1 to 3."
+          },
+          {
+            "es": "Las pantallas bajas 4 y 5 se colocan bajo los extremos del frontal, pegadas a la caja. La separación vertical real y el retranqueo no constan.",
+            "en": "Lower screens 4 and 5 sit under the ends of the front screen, right against the box. The real vertical gap and setback are not documented."
+          },
+          {
+            "es": "En el lienzo, las bajas (4 y 5) van en y = 512 y los laterales (2 y 3) en y = 1280, como en el mapa de píxeles del operador.",
+            "en": "On the canvas, the lower screens (4 and 5) start at y = 512 and the side screens (2 and 3) at y = 1280, as in the operator's pixel map."
+          }
+        ]
+      }
+    ]
+  },
+  "ajustes": {
+    "metodo": "auto",
+    "compatibilidad": "uhd",
+    "fps": 25,
+    "codec": "h264",
+    "familia": "proyecto"
+  },
+  "familias": {
+    "proyecto": {
+      "es": "Palacio de la Prensa y Fnac · Callao",
+      "en": "Palacio de la Prensa and Fnac · Callao"
+    },
+    "especiales": {
+      "es": "Palacio de la Prensa · lienzo de 5 pantallas",
+      "en": "Palacio de la Prensa · 5-screen canvas"
+    }
+  },
+  "campanas": [
+    {
+      "id": "prensa-fnac-dos-edificios",
+      "es": "Los dos edificios",
+      "en": "Both buildings",
+      "descripcionEs": "El lienzo del Palacio de la Prensa y la publicidad de Fnac · Callao 5",
+      "descripcionEn": "The Palacio de la Prensa canvas and the Fnac · Callao 5 advertising zone",
+      "incluye": [
+        "prensa-fnac-palacio-lienzo",
+        "prensa-fnac-callao5-publicidad"
+      ]
+    },
+    {
+      "id": "prensa-fnac-palacio-piezas",
+      "es": "Palacio de la Prensa · por piezas",
+      "en": "Palacio de la Prensa · piece by piece",
+      "descripcionEs": "Las 5 pantallas, cada una con su encuadre, a 10 Mb/s",
+      "descripcionEn": "The 5 screens, each framed on its own, at 10 Mb/s",
+      "incluye": [
+        "prensa-fnac-palacio-frontal",
+        "prensa-fnac-palacio-left-up",
+        "prensa-fnac-palacio-right-up",
+        "prensa-fnac-palacio-left-down",
+        "prensa-fnac-palacio-right-down"
+      ]
+    },
+    {
+      "id": "prensa-fnac-fnac",
+      "es": "Fnac · Callao 5",
+      "en": "Fnac · Callao 5",
+      "descripcionEs": "Publicidad y marco programático 9:16, a 20 Mb/s",
+      "descripcionEn": "Advertising and 9:16 programmatic frame, at 20 Mb/s",
+      "incluye": [
+        "prensa-fnac-callao5-publicidad",
+        "prensa-fnac-callao5-programatica"
+      ]
+    }
+  ],
+  "notas": {
+    "es": "Resolución exacta. Palacio de la Prensa: MP4 H.264 a 10 Mb/s (el Adaptador lo limita a 9000 kbps), spot de 10 s de referencia, imagen JPEG RGB; se entrega por pieza o en el lienzo de 4096 × 2160, y se revisa la unión entre pantallas. Fnac · Callao 5: MP4 H.264 a 20 Mb/s (limitado a 18 000 kbps), piezas de 10, 20 o 100 s; el navegador no llega a 100 s a ese bitrate. Sin sonido en las dos.",
+    "en": "Exact resolution. Palacio de la Prensa: MP4 H.264 at 10 Mb/s (the Adapter caps it at 9000 kbps), 10 s reference spot, RGB JPEG stills; delivered per piece or on the 4096 × 2160 canvas, checking the joins between screens. Fnac · Callao 5: MP4 H.264 at 20 Mb/s (capped at 18,000 kbps), 10, 20 or 100 s spots; the browser cannot reach 100 s at that bitrate. No sound on either."
+  }
+}

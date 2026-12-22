@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "callao",
+  "nombre": "El Corte Inglés · Callao",
+  "cliente": "elcorteingles",
+  "alias": [
+    "eci-callao",
+    "callaoeci"
+  ],
+  "hereda": "general",
+  "fuente": {
+    "titulo": "Ficha pública de la pantalla LED de El Corte Inglés de Callao (Daktronics, noviembre de 2014) y manual municipal de pantallas (octubre de 2023)",
+    "documentacion": "docs/prensa-fnac-formatos.md",
+    "nota": "Proyecto Yokup «callao», nº 206. Formato tomado de fuentes públicas: Admira no tiene aún la ficha del reproductor real. Confirmarlo antes de emitir."
+  },
+  "formatos": {
+    "estandar": [
+      {
+        "id": "callao-eci-fachada",
+        "nombre": "El Corte Inglés · Callao · fachada",
+        "custom": [
+          1044,
+          1800
+        ],
+        "uso": "Pantalla LED vertical en la fachada a la plaza · 10,61 × 18,29 m · 10 mm",
+        "useEn": "Vertical LED screen on the façade facing the square · 10.61 × 18.29 m · 10 mm",
+        "aviso": {
+          "es": "Resolución de la ficha pública de 2014 y del manual municipal de 2023: confírmala con El Corte Inglés antes de entregar.",
+          "en": "Resolution from the 2014 public sheet and the 2023 municipal manual: confirm it with El Corte Inglés before delivery."
+        }
+      }
+    ],
+    "especiales": []
+  },
+  "ajustes": {
+    "metodo": "auto",
+    "compatibilidad": "fhd",
+    "fps": 25,
+    "codec": "h264",
+    "familia": "proyecto"
+  },
+  "familias": {
+    "proyecto": {
+      "es": "El Corte Inglés · Callao",
+      "en": "El Corte Inglés · Callao"
+    }
+  },
+  "notas": {
+    "es": "Resolución exacta, sin sonido. Las piezas municipales de esta pantalla duran 25 s y llevan la Marca Madrid abajo a la derecha toda la emisión (manual municipal de pantallas): deja libre esa esquina.",
+    "en": "Exact resolution, no sound. Municipal pieces on this screen last 25 s and carry the Madrid brand mark bottom right throughout (municipal screens manual): keep that corner clear."
+  }
+}
