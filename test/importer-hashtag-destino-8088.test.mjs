@@ -26,6 +26,26 @@ test('el destino no se pierde con el tope de etiquetas (22)', () => {
   assert.deepEqual(out.slice(0, 2), ['winamp', 'AdmiraMediaPlayer']);
 });
 
+test('Palacio y Fnac: campo, comentario y título conservan los destinos sin convertir la etiqueta del cliente',()=>{
+  assert.deepEqual(destinoImportTags(['cliente','PALACIOPRENSACALLAO']),['palacioPrensaCallao','cliente']);
+  assert.deepEqual(destinoImportTags(['cliente'],'Para #FnacCallao'),['FnacCallao','cliente']);
+  assert.deepEqual(destinoImportTags(['cliente'],'','Pieza #palacioPrensaCallao #FnacCallao'),['palacioPrensaCallao','FnacCallao','cliente']);
+  const many=Array.from({length:26},(_,i)=>'t'+i);
+  assert.deepEqual(destinoImportTags(many,'#palacioPrensaCallao #FnacCallao').slice(0,2),['palacioPrensaCallao','FnacCallao']);
+  assert.equal(destinoImportTags(many,'#palacioPrensaCallao #FnacCallao').length,22);
+  assert.deepEqual(destinoImportTags(['cliente'],'#FnacCallao2 #palacioPrensaCallaoOtro'),['cliente']);
+});
+
+test('las sustituciones del espejo conservan los destinos de Callao y son idempotentes',()=>{
+  const marca=JSON.parse(readFileSync('marca.json','utf8'));
+  const pairs=marca.sustituciones.filter(([a,b])=>b.includes("palacioprensacallao: 'palacioPrensaCallao'")||b.includes("add(['palacioPrensaCallao']"));
+  assert.equal(pairs.length,2);
+  for(const [before,after] of pairs){
+    assert.ok(app.includes(after)||readFileSync('assets/etiquetas-funcionales.mjs','utf8').includes(after));
+    assert.equal(before.replace(before,after).replace(before,after),after);
+  }
+});
+
 test('etiquetasImport: campo con más de 10 etiquetas y el destino al final, comentario y título', () => {
   campos['import-tags'] = 'a b c d e f g h i j k #AdmiraMediaPlayer';
   campos['import-comment'] = '';
@@ -35,4 +55,18 @@ test('etiquetasImport: campo con más de 10 etiquetas y el destino al final, com
   assert.deepEqual(etiquetasImport('audio', 'Canción'), ['winamp', 'cliente']);
   campos['import-comment'] = '';
   assert.deepEqual(etiquetasImport('video', 'Clip #AdmiraMediaPlayer'), ['AdmiraMediaPlayer', 'cliente']);
+});
+
+test('cada segmento sobrevive en campo, título y comentario sin extender su destino al grupo',()=>{
+ const muchas=Array.from({length:26},(_,i)=>'t'+i);
+ for(let n=1;n<=5;n++){
+  const t='palacioPrensaCallao0'+n;
+  assert.deepEqual(destinoImportTags(['cliente',t.toUpperCase()]),[t,'cliente']);
+  for(const textos of [['#'+t],['','#'+t]])assert.deepEqual(destinoImportTags(['cliente'],...textos),[t,'cliente']);
+  assert.equal(destinoImportTags(muchas,'#'+t)[0],t);
+  campos['import-tags']='cliente';campos['import-comment']='Para #'+t;
+  assert.deepEqual(etiquetasImport('video','Pieza'),[t,'cliente']);
+ }
+ assert.deepEqual(destinoImportTags(['cliente'],'#palacioPrensaCallao06 #palacioPrensaCallao010'),['cliente']);
+ assert.deepEqual(destinoImportTags(['palacioPrensaCallao01','FnacCallao']),['palacioPrensaCallao01','FnacCallao']);
 });

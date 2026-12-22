@@ -1,22 +1,23 @@
 {
-  "version": "v.21.12.2026.r1.19:35",
-  "deployedAt": "2026-12-21T18:35:59Z",
-  "author": "DeepAgent Neo",
-  "agent": "DeepAgent Neo",
-  "deployer": "DeepAgent Neo",
+  "version": "v.21.12.2026.r3.20:27",
+  "deployedAt": "2026-12-21T19:27:29Z",
+  "author": "DeepAgent Trinity",
+  "agent": "DeepAgent Trinity",
+  "deployer": "DeepAgent Trinity",
   "machine": "MacStudio",
-  "signature": "DeepAgent Neo · MacStudio",
-  "git": "0115d15df55bf6c2b43df3ea7fbe776e1ed11b21",
-  "gitFull": "0115d15df55bf6c2b43df3ea7fbe776e1ed11b21",
-  "gitShort": "0115d15",
+  "signature": "DeepAgent Trinity · MacStudio",
+  "git": "9c8e64bdf311356e90b681ece43768376df0b0b4",
+  "gitFull": "9c8e64bdf311356e90b681ece43768376df0b0b4",
+  "gitShort": "9c8e64b",
   "dirty": false,
   "novedades": [
-    "Adaptador: nuevo proyecto Callao City Lights con los 7 formatos del Circuito Gran Vía (Cines Callao, Rialto, Lope de Vega y Coliseum).",
-    "Las marquesinas muestran dónde se juntan sus pantallas, y los formatos aún sin confirmar llevan aviso.",
-    "Los vídeos de Callao salen por debajo de los 10 Mb/s que pide el operador."
+    "Importar con #palacioPrensaCallao01–05 dirige cada pieza a su pantalla; 01 es la principal inferior izquierda.",
+    "Las etiquetas numeradas explican su posicion y el grupo comun se usa si falta contenido especifico."
   ],
   "rollback": {
-    "git": "47c5cac4"
+    "git": "a12cd5d71cc6ea86aa519078393507c291857122",
+    "version": "v.21.12.2026.r2.20:09",
+    "tag": "vuelta-studio-r2-pre-palacio-segmentos-20261221"
   },
   "sourcePatches": [
     ".source-patches/altadis-18-formato-url.json",
