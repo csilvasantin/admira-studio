@@ -762,7 +762,7 @@
   <script type="module">
     import * as tagLanguage from '/assets/stock-tag-language.mjs?v=20261222-pairs';
     import {mountStockPairs} from '/assets/stock-pairs.mjs';
-    import {formatTags,orientation,counterpart} from '/assets/stock-pair-core.mjs';
+    import {formatTags,orientation,counterpart,restorePairLabels} from '/assets/stock-pair-core.mjs?v=20261222-index';
   import {durationText,normalizeMusic,isMusic,hasMusicCards,matchesMusicType,cardHtml,bindMusicCards} from "/assets/music/cards.mjs?v=stock-music-20261127";
   import {isXpace, blendFor, xpacePoster} from "/assets/xpaces/catalog.mjs";
   import {isFurniture3D} from "/assets/furniture/catalog.mjs";
@@ -1639,6 +1639,7 @@
       if (!clienteListo && clientePendiente() && !clienteEsperaAgotada) { grid.innerHTML = ''; updateStockCount(null); return; }
       if(!window.StockSync.loaded){grid.innerHTML='<p>Cargando creatividades…</p>';return;}
       formatIndex=StockFormats.index(allItems.filter(it=>!clienteListo||PC.visible(it)));
+      restorePairLabels(formatIndex);
       refreshFormatOptions();
       ADAPT = new Map();
       for (const it of allItems) {

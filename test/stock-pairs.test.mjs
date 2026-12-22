@@ -1,12 +1,28 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import F from '../assets/stock-formats.js';
-import {orientation,formatTags,copyTags,counterpart,targets,supported,copyTitle} from '../assets/stock-pair-core.mjs';
+import {orientation,formatTags,copyTags,counterpart,targets,supported,copyTitle,restorePairLabels} from '../assets/stock-pair-core.mjs';
 import {makePair} from '../assets/stock-pairs.mjs';
 import {targetFor} from '../assets/capsula-alterna.mjs';
 
 const original={id:'a',num:20,type:'video',title:'Fnac',url:'a.mp4',tags:['formato-original','vertical','portrait','callaofnac','callao']};
 const alt={...original,id:'b',url:'b.mp4',motor:'adaptador',externalRef:'a',tags:['formato-alterno','horizontal','landscape']};
+test('lagging index resolves only explicit, unambiguous pairs without another render',()=>{
+  const it={...original,tags:['callao']},copy={...alt,tags:[...alt.tags,'par-a']};
+  const conflict={...copy,id:'c',tags:['formato-alterno','par-a','portrait','vertical']};
+  for(const entries of [[alt],[copy,conflict],[{...copy,tags:[...copy.tags,'content-language:de']}]]){
+    restorePairLabels(F.index([it,...entries]));
+    assert.deepEqual(it.tags,['callao']);
+  }
+  const idx=F.index([copy,it]);
+  restorePairLabels(idx);restorePairLabels(idx);
+  assert.deepEqual(it.tags,['callao','vertical','portrait']);
+  assert.equal(counterpart(it,idx),copy);
+  assert.equal(targets(it,idx),false);
+  const changed={...it,tags:['callao'],ancho:1920,alto:1080};
+  restorePairLabels(F.index([changed,copy]));
+  assert.deepEqual(changed.tags,['callao']);
+});
 test('real dimensions override labels, without losing the two literal hashtags',async()=>{
   for(const [w,h,key,labels] of [[1080,1920,'portrait',['vertical','portrait']],[1920,1080,'landscape',['horizontal','landscape']]]){
     const it={...original,ancho:w,alto:h};

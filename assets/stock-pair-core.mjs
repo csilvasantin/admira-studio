@@ -29,6 +29,29 @@ export function formatTags(tags,key) {
     && clean(t)!==(key==='portrait'?'16:9':'9:16'));
   return [...keep,...labels[key]];
 }
+// The public index can include the render before it includes the original's
+// saved tags. Bridge that gap for direct, same-family pairs in the visible view.
+export function restorePairLabels(idx) {
+  const pending=new Map();
+  for(const copy of idx.byId.values()) {
+    if(!isCopy(copy)||copy.motor!=='adaptador'||!copy.externalRef)continue;
+    const source=idx.byId.get(copy.externalRef);
+    if(!source || source.type!==copy.type || isCopy(source) || !supported(source,idx)
+      || idx.keys.get(source.id)!==idx.keys.get(copy.id)
+      || !copy.tags.includes('par-'+source.id))continue;
+    const key=other(orientation(copy));
+    if(!key)continue;
+    if(pending.has(source)&&pending.get(source)!==key)pending.set(source,null);
+    else pending.set(source,key);
+  }
+  for(const [source,key] of pending){
+    if(!key)continue;
+    const known=orientation(source);
+    if(known&&known!==key)continue;
+    if(labels[key].every(t=>source.tags?.includes(t)))continue;
+    source.tags=formatTags(source.tags,key);
+  }
+}
 export function supported(it, idx) {
   if(!it?.id || !it.url || !['image','video'].includes(it.type) || orientation(it)==='square')return false;
   if(idx?.keys.get(it.id)?.startsWith('sync:') || [it.presentationFormat,it.displayFormat].some(f=>f&&!/^(video|image|portrait|vertical|landscape|horizontal)$/i.test(f)))return false;
