@@ -1,23 +1,22 @@
 {
-  "version": "v.21.12.2026.r3.20:27",
-  "deployedAt": "2026-12-21T19:27:29Z",
-  "author": "DeepAgent Trinity",
-  "agent": "DeepAgent Trinity",
-  "deployer": "DeepAgent Trinity",
+  "version": "v.22.12.2026.r1.08:50",
+  "deployedAt": "2026-12-22T07:50:06Z",
+  "author": "DeepAgent Neo",
+  "agent": "DeepAgent Neo",
+  "deployer": "DeepAgent Neo",
   "machine": "MacStudio",
-  "signature": "DeepAgent Trinity · MacStudio",
-  "git": "9c8e64bdf311356e90b681ece43768376df0b0b4",
-  "gitFull": "9c8e64bdf311356e90b681ece43768376df0b0b4",
-  "gitShort": "9c8e64b",
+  "signature": "DeepAgent Neo · MacStudio",
+  "git": "896789375100ddc0d6aeb72a78a23f46c3a2cf37",
+  "gitFull": "896789375100ddc0d6aeb72a78a23f46c3a2cf37",
+  "gitShort": "8967893",
   "dirty": false,
   "novedades": [
-    "Importar con #palacioPrensaCallao01–05 dirige cada pieza a su pantalla; 01 es la principal inferior izquierda.",
-    "Las etiquetas numeradas explican su posicion y el grupo comun se usa si falta contenido especifico."
+    "Adaptador: Palacio de la Prensa y Fnac · Callao 5, con sus 9 formatos y el lienzo de las 5 pantallas del Palacio.",
+    "Adaptador: El Corte Inglés de Callao a 1044 × 1800, con aviso hasta confirmar la medida.",
+    "Las piezas de más de 3840 px salen a su resolución exacta, y cada formato puede tener su propio tope de bitrate."
   ],
   "rollback": {
-    "git": "a12cd5d71cc6ea86aa519078393507c291857122",
-    "version": "v.21.12.2026.r2.20:09",
-    "tag": "vuelta-studio-r2-pre-palacio-segmentos-20261221"
+    "git": "45f42b0790e9282659a2dd52bbef79860179d5b4"
   },
   "sourcePatches": [
     ".source-patches/altadis-18-formato-url.json",

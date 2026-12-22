@@ -404,5 +404,10 @@
     "Adaptador: nuevo proyecto Callao City Lights con los 7 formatos del Circuito Gran Vía (Cines Callao, Rialto, Lope de Vega y Coliseum).",
     "Las marquesinas muestran dónde se juntan sus pantallas, y los formatos aún sin confirmar llevan aviso.",
     "Los vídeos de Callao salen por debajo de los 10 Mb/s que pide el operador."
+  ],
+  "v.22.12.2026.r1.08:50": [
+    "Adaptador: Palacio de la Prensa y Fnac · Callao 5, con sus 9 formatos y el lienzo de las 5 pantallas del Palacio.",
+    "Adaptador: El Corte Inglés de Callao a 1044 × 1800, con aviso hasta confirmar la medida.",
+    "Las piezas de más de 3840 px salen a su resolución exacta, y cada formato puede tener su propio tope de bitrate."
   ]
 }
