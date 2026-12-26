@@ -1,23 +1,23 @@
 {
-  "version": "v.26.12.2026.r4.23:07",
-  "deployedAt": "2026-12-26T22:07:15.694242+00:00",
+  "version": "v.26.12.2026.r5.23:20",
+  "deployedAt": "2026-12-26T22:20:58.115341+00:00",
   "author": "DeepAgent Trinity",
   "agent": "DeepAgent Trinity",
   "deployer": "DeepAgent Trinity",
   "machine": "MacStudio",
   "signature": "DeepAgent Trinity · MacStudio",
-  "git": "c78574a933085a0734d0371cf1ee5bd44c539205",
-  "gitFull": "c78574a933085a0734d0371cf1ee5bd44c539205",
-  "gitShort": "c78574a",
+  "git": "71a68d3ca15aee4b582b72272891f2badcb3140f",
+  "gitFull": "71a68d3ca15aee4b582b72272891f2badcb3140f",
+  "gitShort": "71a68d3",
   "dirty": false,
   "novedades": [
-    "Importador: marcas de entrada y salida y franja del recorte junto al vídeo.",
-    "Admira Importer 1.0.20 para prueba local: selección sobre la barra de YouTube y del reproductor incrustado."
+    "Admira Importer 1.0.20 enviada a revisión con publicación automática, pública y gratuita.",
+    "Google confirmó el envío; la ayuda distingue la versión en revisión de la versión disponible en la tienda."
   ],
   "rollback": {
-    "git": "c78574a933085a0734d0371cf1ee5bd44c539205",
-    "tag": "vuelta-studio-pre-marcas-youtube-20261226",
-    "deployment": "ee62bc50-23e8-44b9-9d18-c29565dfee56"
+    "git": "71a68d3ca15aee4b582b72272891f2badcb3140f",
+    "tag": "vuelta-studio-pre-envio-google-1020-20261226",
+    "deployment": "d5c38bd3-9ed2-4756-a004-3b01e83d9299"
   },
   "sourcePatches": [
     ".source-patches/stock-pairs.json",
@@ -84,7 +84,8 @@
     ".source-patches/importer-release-notes.json",
     ".source-patches/assets-generator-move.json",
     ".source-patches/import-video-clip.json",
-    ".source-patches/import-youtube-clip-marks.json"
+    ".source-patches/import-youtube-clip-marks.json",
+    ".source-patches/importer-submission-1020.json"
   ],
   "recoverySource": "35ccb1d1ba295273679828c5deafdee6b17fb4b3",
   "preflightSource": "d8ee131ba84151533cb08ec004b2e43bd35849e5",

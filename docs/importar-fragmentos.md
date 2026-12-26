@@ -15,7 +15,7 @@ Las marcas son opcionales. Desactivarlas conserva la importación completa y los
 
 Con Admira Importer **1.0.20**, la barra de YouTube muestra la **entrada en verde**, la **salida en ámbar** y una **franja verde** entre ambas, con sus tiempos. Se actualiza al escribir las marcas o mover los deslizadores. Funciona en la página de YouTube de origen y en el reproductor incrustado del formulario. La web ofrece también una pista de selección junto al reproductor, aunque no esté instalada la extensión.
 
-La ampliación entra al cargar la carpeta 1.0.20 y recargar la pestaña de YouTube. Conserva los permisos de la 1.0.19. No se ha reenviado ni reemplazado su paquete pendiente de revisión en Google. El contenido original no se modifica al marcarlo.
+La ampliación entra al cargar la carpeta 1.0.20 y recargar la pestaña de YouTube. Conserva los permisos de la 1.0.19. La 1.0.20 se envió a revisión el 26-dic-2026 con publicación automática, pública y gratuita en todas las regiones. Para incorporar las marcas se canceló la revisión anterior de la 1.0.19; ambos paquetes exactos quedan archivados. El contenido original no se modifica al marcarlo.
 
 El script incrustado usa `all_frames` sólo para URLs `/embed/` de YouTube, con el mismo origen ya autorizado. Sólo acepta mensajes de su padre en Admira Studio; el panel sólo comunica marcas al vídeo de origen y elimina las marcas al cerrarse. La barra conserva sus clics y controles. Referencia: [scripts de contenido y marcos de Chrome](https://developer.chrome.com/docs/extensions/develop/concepts/content-scripts#specify_frames).
 

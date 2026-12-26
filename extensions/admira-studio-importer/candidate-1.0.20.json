@@ -1,10 +1,13 @@
 {
   "version": "1.0.20",
-  "status": "local-testing-not-submitted",
+  "status": "pending-review",
   "sourceBase": "c78574a933085a0734d0371cf1ee5bd44c539205",
   "createdAt": "2026-12-26T22:07:15.788127+00:00",
   "zip": "../AdmiraStudioImporter-v1.0.20.zip",
   "sha256": "5e9545d7e6d22375ecde1dcedade461cffd9cbc3d1baab3d85b6871d13c3e3ee",
   "files": 23,
-  "preservedSubmission": "submission-1.0.19.json"
+  "preservedSubmission": "submission-1.0.19.json",
+  "submission": "submission-1.0.20.json",
+  "publishAutomatically": true,
+  "submittedAt": "2026-12-26T22:20:58.115341+00:00"
 }
