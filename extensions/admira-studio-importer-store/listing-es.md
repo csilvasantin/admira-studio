@@ -4,7 +4,7 @@
 
 - Nombre: `AdmiraStudioImporter`
 - Resumen: `Importa imágenes, vídeos y audios desde enlaces públicos directamente al Stock de Admira Studio.`
-- Categoría: `Productividad`
+- Categoría conservada en la ficha al enviar la 1.0.19: `Comunicación`
 - Idioma principal: `Español`
 - Precio: `Gratis`
 - Visibilidad: `Pública`
@@ -15,36 +15,37 @@
 
 ## Descripción detallada
 
-Pega un enlace público, incluido un post de LinkedIn, para importar su imagen, vídeo o audio al Stock de Admira Studio. Elimina el paso intermedio por Telegram y mantiene visible el contexto de la importación.
+AdmiraStudioImporter importa imágenes, vídeos y audios desde enlaces públicos al Stock de Admira Studio. Pega un enlace, elige un resultado de YouTube o utiliza el menú contextual de Chrome.
 
 Funciones principales:
+- Busca vídeos de YouTube desde el panel y detecta vídeos, Shorts y directos abiertos.
+- Importa vídeo MP4 o extrae audio MP3. También admite enlaces públicos de LinkedIn y otras páginas con contenido multimedia accesible.
+- Conserva comentarios, etiquetas y el proyecto autorizado para tu cuenta.
+- Ofrece subtítulos visibles en castellano o inglés y copias verticales 9:16, horizontales 16:9 o ambos formatos. Conserva el original y evita repetir versiones ya generadas.
+- Permite elegir todos los formatos del proyecto o un formato personalizado, incluidos montajes multipantalla. Los formatos personalizados se revisan y exportan desde el Adaptador.
+- Muestra el formulario, el progreso y los errores de importación en el panel lateral; al terminar abre la ficha del contenido en Stock.
+- Interfaz en español o inglés con ENG/ES junto a la versión.
+- Botón dentro de YouTube, icono de extensión, menú contextual y atajo Alt+Shift+A.
+- Importación automática opcional: puedes desactivarla para revisar el formulario antes de empezar.
 
-- Detecta vídeos, Shorts y directos de YouTube.
-- Importa vídeo MP4 o extrae audio MP3.
-- Permite añadir comentarios y etiquetas antes de importar.
-- Subtítulos visibles en castellano o inglés, con detección del idioma original y sin cambiar la voz.
-- Copias verticales 9:16, horizontales 16:9 o ambas, conservando la imagen completa sobre fondo desenfocado.
-- Mantiene el original y evita repetir copias ya generadas.
-- Abre un panel lateral persistente con miniatura, título y canal.
-- Interfaz en español o inglés: pulsa ENG/ES junto a la versión. Recuerda el idioma y conserva tus datos y selecciones.
-- Utiliza el logo oficial de Admira y permite recuperar el panel cuando no carga el formulario o falta la navegación final después de guardar.
-- Ofrece botón dentro de YouTube, icono de extensión, menú contextual y atajo Alt+Shift+A.
-- Inicia automáticamente la importación o la deja preparada para confirmarla.
-- Muestra el formulario y el progreso en el panel y abre la ficha de Stock al terminar.
+Novedades de la versión 1.0.19:
+- Botón «Exportar a redes» que abre la web de Admira Studio para publicar tus creaciones en YouTube o LinkedIn, para los clientes habilitados. La extensión solo abre esa página: la conexión de cuentas y la publicación ocurren en la web. El contenido importado de otras redes no se puede volver a publicar mediante ese exportador.
+- Incluye la interfaz ES/EN, el logo oficial, la recuperación del panel y la importación de enlaces de LinkedIn dentro del panel.
+- Explica qué falta cuando el botón Importar está desactivado: iniciar sesión, elegir proyecto o seleccionar un formato.
 
-Los subtítulos y las adaptaciones se procesan en Admira Studio para vídeos de hasta tres minutos. Mantén Stock abierto y revisa la transcripción automática antes de utilizarla. Las opciones se eligen para cada vídeo y se desactivan al importar solo audio.
+Para completar la importación necesitas una cuenta autorizada de Admira Studio. El acceso a los proyectos depende de los permisos de esa cuenta. El origen debe permitir acceder al contenido multimedia. Los subtítulos y las adaptaciones automáticas admiten vídeos de hasta tres minutos; revisa la transcripción antes de usarla.
 
-La extensión es gratuita, no contiene anuncios, no incorpora analítica y no descarga el contenido por su cuenta. Para completar la importación se necesita una cuenta autorizada de Admira Studio.
+La extensión es gratuita y no incluye publicidad ni analítica propia. El procesamiento y la importación se realizan en Admira Studio. La extensión no solicita permisos nuevos en esta actualización.
 
 ## Única finalidad
 
-Preparar, bajo una acción explícita del usuario, la importación de un contenido multimedia seleccionado hacia el Stock de Admira Studio.
+Importar contenido multimedia público seleccionado por el usuario al Stock de Admira Studio, con sus etiquetas, comentarios y proyecto autorizado. El acceso Exportar a redes abre la web de Admira Studio para gestionar creaciones propias: la extensión no conecta cuentas sociales ni realiza publicaciones.
 
 ## Justificación de permisos
 
 - `sidePanel`: muestra el formulario de importación junto al vídeo sin abandonar YouTube.
 - `storage`: conserva temporalmente el vídeo detectado, sincroniza el formato y el inicio automático, y recuerda localmente el idioma y el estado de actualización. Las etiquetas del contenido no se guardan como preferencias.
-- `contextMenus`: añade la acción “Importar en Admira Studio” sobre páginas, enlaces y contenido multimedia.
+- `contextMenus`: añade la acción “Importar en Admira Studio” sobre páginas, enlaces y contenido multimedia público, incluidos YouTube, LinkedIn y otras páginas compatibles.
 - `alarms`: comprueba periódicamente las actualizaciones de la extensión.
 - `declarativeNetRequestWithHostAccess`: configura el referente HTTPS del reproductor incrustado de YouTube para que la vista previa funcione.
 - Hosts de YouTube: detecta la URL y los metadatos visibles del vídeo actual, busca vídeos y muestra la vista previa.
@@ -53,7 +54,7 @@ Preparar, bajo una acción explícita del usuario, la importación de un conteni
 ## Privacidad · respuestas del panel
 
 - ¿Usa código remoto? `No`.
-- Datos tratados: `actividad de navegación limitada al vídeo actual`, `contenido del sitio web (título, canal y miniatura)` y `contenido aportado por el usuario (comentario y etiquetas)`.
+- Datos tratados: `información de identificación personal de la cuenta autorizada`, `historial web limitado al contenido seleccionado`, `contenido del sitio web (título, canal y miniatura)` y `contenido aportado por el usuario (comentario y etiquetas)`.
 - Finalidad: `funcionalidad de la aplicación`.
 - Venta o transferencia para publicidad: `No`.
 - Uso para crédito o préstamos: `No`.

@@ -2,7 +2,7 @@
 
 ## 1.0.19 · Exportar a redes
 
-Preparada el 19-dic-2026 · pendiente de envío. Va después de la 1.0.18, que se envía tal cual.
+Preparada el 19-dic-2026 · enviada a revisión el 26-dic-2026, con el OK de Carlos y publicación automática tras la aprobación. Google mostraba la 1.0.16 como publicada al confirmar el envío. El paquete incluye los cambios de las candidatas 1.0.17 y 1.0.18.
 
 - Botón **Exportar a redes** en el panel, debajo de la cabecera. Abre `https://admira.studio/publicar/` en una pestaña nueva, en el idioma del panel (ES/ENG). Allí eliges una pieza de Stock, conectas el canal de YouTube o el perfil de LinkedIn del cliente y publicas.
 - Sin permisos nuevos. La extensión solo abre la página: no ve las cuentas, los permisos ni lo que publicas.

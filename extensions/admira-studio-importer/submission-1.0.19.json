@@ -1,0 +1,12 @@
+{
+  "version": "1.0.19",
+  "sourceCommit": "a12fec6ec0266416a434a8379934707d30fc54cd",
+  "sha256": "a9afeb6598c327e55354a08e5c65430904c1a5e48b272e3299114a7e196b8ec7",
+  "status": "pending-review",
+  "submittedAt": "2026-12-26T20:47:58.181317+00:00",
+  "publishAutomatically": true,
+  "storeId": "empmdckpifcmhnlalcmkpceanaehedhl",
+  "publishedBefore": "1.0.16",
+  "zip": "extensions/AdmiraStudioImporter-v1.0.19.zip",
+  "storeURL": "https://chromewebstore.google.com/detail/admirastudioimporter/empmdckpifcmhnlalcmkpceanaehedhl"
+}

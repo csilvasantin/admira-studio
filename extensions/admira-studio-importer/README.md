@@ -1,10 +1,12 @@
 # AdmiraStudioImporter
 
-La **1.0.19**, preparada el **19 de diciembre de 2026** y pendiente de envío, añade al panel el botón **Exportar a redes**: abre `https://admira.studio/publicar/` en una pestaña nueva, en el idioma del panel. No pide permisos nuevos y la extensión no interviene en la publicación. Se envía después de la 1.0.18 y con la ventana `/publicar/` ya desplegada. Guía del exportador: [docs/exportador-redes.md](../../docs/exportador-redes.md).
+La **1.0.19**, preparada el **19 de diciembre de 2026** y enviada a revisión el **26 de diciembre de 2026**, añade al panel el botón **Exportar a redes**: abre `https://admira.studio/publicar/` en una pestaña nueva, en el idioma del panel. No pide permisos nuevos y la extensión no interviene en la publicación. Se ha enviado con el OK de Carlos y publicación automática tras la aprobación; `/publicar/` ya está desplegada. El paquete incorpora las candidatas 1.0.17 y 1.0.18. Google confirmó «Pendiente de revisión»; la versión publicada al enviar era la 1.0.16. Guía del exportador: [docs/exportador-redes.md](../../docs/exportador-redes.md).
+
+El ZIP exacto enviado está en `extensions/AdmiraStudioImporter-v1.0.19.zip`; su recibo y checksum están en `submission-1.0.19.json`. No reconstruir ni sobrescribir ese ZIP.
 
 Este código fuente ya es el de la 1.0.19. Para generar el ZIP de la 1.0.18, usa el commit `2d63e2b7`, el último con esa versión.
 
-La **1.0.18**, preparada el **11 de diciembre de 2026** y pendiente de envío, reúne la candidata 1.0.17 del 6 de diciembre (ES/ENG, logo oficial y recuperación del panel) con LinkedIn dentro del panel, la adaptación básica (siempre vertical y horizontal) y el botón **Importar** que explica qué falta cuando está bloqueado. Salta a 1.0.18 porque la 1.0.17 ya se envió a la Chrome Web Store. Conserva los permisos y el servicio de Stock de la 1.0.16.
+La **1.0.18**, preparada el **11 de diciembre de 2026** y pendiente de envío, reúne la candidata 1.0.17 del 6 de diciembre (ES/ENG, logo oficial y recuperación del panel) con LinkedIn dentro del panel, la adaptación básica (siempre vertical y horizontal) y el botón **Importar** que explica qué falta cuando está bloqueado. Salta a 1.0.18 porque la 1.0.17 ya se envió a la Chrome Web Store. Conserva los permisos y el servicio de Stock de la 1.0.16. Sus mejoras se han incluido en el envío de la 1.0.19 del 26-dic-2026; en esa actualización no se envió un paquete 1.0.18 separado.
 
 Si no se confirma la carga del formulario, el panel libera el botón y conserva los datos. Comprueba tu sesión y Stock antes de reintentar para evitar duplicados. Si Stock ya confirmó todo el lote, el panel abre Stock aunque no llegue la ficha final; no repite la importación. Las descargas largas que ya están activas continúan con los límites del servicio.
 
