@@ -171,6 +171,8 @@
   "Limpiar Música": "Clear Music",
   "Limpiar Video": "Clear Video",
   "// Rellena los campos y pulsa \"Generar brief\".": "// Fill in the fields and press \"Generate brief\".",
+  "Importa MP3 o MP4 desde un enlace. Varias URLs: una por línea.": "Import MP3 or MP4 from a link. Multiple URLs: one per line.",
+  "Servicios compatibles": "Supported services",
   "📥 IMPORTAR DESDE URL": "📥 IMPORT FROM URL",
   "Importador en Mac Studio, con respaldo (audio mp3 + video mp4). Hosts permitidos: YouTube, Vimeo, Twitter/X, TikTok, Instagram, LinkedIn, Telegram (t.me). Se pueden pegar VARIAS URLs a la vez, una por línea.": "Importer on Mac Studio, with backup (MP3 audio + MP4 video). Supported hosts: YouTube, Vimeo, Twitter/X, TikTok, Instagram, LinkedIn, Telegram (t.me). Paste multiple URLs, one per line.",
   "(una o varias, una por línea)": "(one or more, one per line)",

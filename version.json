@@ -1,24 +1,23 @@
 {
-  "version": "v.26.12.2026.r1.20:58",
-  "deployedAt": "2026-12-26T19:58:48.278475Z",
+  "version": "v.26.12.2026.r2.21:08",
+  "deployedAt": "2026-12-26T20:08:03.318494Z",
   "author": "DeepAgent Trinity",
   "agent": "DeepAgent Trinity",
   "deployer": "DeepAgent Trinity",
   "machine": "MacStudio",
   "signature": "DeepAgent Trinity · MacStudio",
-  "git": "cd6ad6eec6bf04d320ec8d0044285a7f40ff8f71",
-  "gitFull": "cd6ad6eec6bf04d320ec8d0044285a7f40ff8f71",
-  "gitShort": "cd6ad6e",
+  "git": "e810b405ab800569b0bcee1a70cd31a74f0c1704",
+  "gitFull": "e810b405ab800569b0bcee1a70cd31a74f0c1704",
+  "gitShort": "e810b40",
   "dirty": false,
   "novedades": [
-    "El importador permite marcar Entrada y Salida y guardar sólo ese fragmento del vídeo.",
-    "Admite segundos, mm:ss o enlaces con instante; muestra la duración y permite afinar las marcas en la vista previa.",
-    "Stock distingue cada intervalo del original y conserva sus límites sin duplicarlo al reintentar."
+    "El importador muestra un aviso corto; los servicios compatibles quedan en una ayuda desplegable.",
+    "Entrada, salida y duración siguen visibles para importar sólo el fragmento elegido."
   ],
   "rollback": {
-    "git": "cd6ad6eec6bf04d320ec8d0044285a7f40ff8f71",
-    "tag": "vuelta-studio-pre-fragmentos-20261226",
-    "deployment": "0e7fc187-b39a-442b-8b87-281f0532f0c6"
+    "git": "e810b405ab800569b0bcee1a70cd31a74f0c1704",
+    "tag": "vuelta-studio-pre-aviso-compacto-20261226",
+    "deployment": "3f7f0ab7-91c7-41d7-8355-4fbfc3a15482"
   },
   "sourcePatches": [
     ".source-patches/stock-pairs.json",
