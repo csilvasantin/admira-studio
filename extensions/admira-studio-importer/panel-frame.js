@@ -14,6 +14,8 @@
   if (params.get('importPanel') !== '1' || params.get('importSource') !== 'chrome') return;
   const i18n = globalThis.AdmiraI18n;
   i18n?.register({
+    "Importa MP3 o MP4 desde un enlace. Varias URLs: una por línea.": "Import MP3 or MP4 from a link. Multiple URLs: one per line.",
+    "Servicios compatibles": "Supported services",
     '📥 IMPORTAR DESDE URL': '📥 IMPORT FROM URL',
     'Importador en Mac Studio, con respaldo (audio mp3 + video mp4). Hosts permitidos: YouTube, Vimeo, Twitter/X, TikTok, Instagram, LinkedIn, Telegram (t.me). Se pueden pegar VARIAS URLs a la vez, una por línea.': 'Mac Studio importer with backup (MP3 audio + MP4 video). Supported hosts: YouTube, Vimeo, Twitter/X, TikTok, Instagram, LinkedIn, Telegram (t.me). Paste multiple URLs, one per line.',
     '(una o varias, una por línea)': '(one or more, one per line)',

@@ -420,5 +420,9 @@
     "El importador permite marcar Entrada y Salida y guardar sólo ese fragmento del vídeo.",
     "Admite segundos, mm:ss o enlaces con instante; muestra la duración y permite afinar las marcas en la vista previa.",
     "Stock distingue cada intervalo del original y conserva sus límites sin duplicarlo al reintentar."
+  ],
+  "v.26.12.2026.r2.21:08": [
+    "El importador muestra un aviso corto; los servicios compatibles quedan en una ayuda desplegable.",
+    "Entrada, salida y duración siguen visibles para importar sólo el fragmento elegido."
   ]
 }

@@ -18,6 +18,22 @@
     "test/import-clip.browser.cjs",
     "test/tube-clip.test.cjs",
     "test/importer-cola-reintentos.test.mjs",
-    "docs/importar-fragmentos.md"
+    "docs/importar-fragmentos.md",
+    "audio.html",
+    "admira-xp.html",
+    "video.html",
+    "imagenes.html",
+    "musica.html",
+    "director.html",
+    "publicidad.html",
+    "stock.html",
+    "plataforma.html",
+    "en/admira-xp.html",
+    "en/director.html",
+    "en/publicidad.html",
+    "en/stock.html",
+    "en/plataforma.html",
+    "assets/ui-locale.js",
+    "extensions/admira-studio-importer/panel-frame.js"
   ]
 }

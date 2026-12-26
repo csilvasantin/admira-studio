@@ -20,7 +20,7 @@
       if(q==='on'||q==='off') on = q;              // escape puntual, solo esta carga
     }catch(e){}
     if(on!=='on') return;                          // sitio normal SOLO con ?gate=off explícito
-    var s=document.createElement('script'); s.src='/auth-gate.js?v=26.12.2026.r1.2058';
+    var s=document.createElement('script'); s.src='/auth-gate.js?v=26.12.2026.r2.2108';
     (document.head||document.documentElement).appendChild(s);
   })();
   </script>
@@ -37,7 +37,7 @@
 
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="admiranext-version" content="Admira Studio v.26.12.2026.r1.20:58">
+  <meta name="admiranext-version" content="Admira Studio v.26.12.2026.r2.21:08">
   <link rel="canonical" href="https://www.admira.studio/stock.html">
   <link rel="alternate" hreflang="es" href="https://www.admira.studio/stock.html">
   <link rel="alternate" hreflang="en" href="https://www.admira.studio/en/stock.html">
@@ -52,7 +52,7 @@
   <link rel="stylesheet" href="/assets/admira-design/nav.css" media="print" onload="this.media='all'">
   <link rel="preload" as="style" href="/assets/admira-design/contact-panel.css" onload="this.rel='stylesheet'"><noscript><link rel="stylesheet" href="/assets/admira-design/contact-panel.css"></noscript>
   <script defer src="/assets/admira-design/contact-panel.js"></script>
-  <link rel="stylesheet" href="/workspace.css?v=26.12.2026.r1.2058">
+  <link rel="stylesheet" href="/workspace.css?v=26.12.2026.r2.2108">
   <style>
     /* Contador de elementos en stock (en el título), con flash al crecer */
     .stock-count{ font-variant-numeric:tabular-nums; display:inline-block; }
@@ -356,18 +356,18 @@
     .cat-result.sum{ color:var(--muted); border-style:dashed; }
     .cat-result a{ color:var(--matrix); }
   </style>
-  <script defer src="/assets/site-nav.js?v=26.12.2026.r1.2058"></script>
-  <script defer src="/assets/descarga-local.js?v=26.12.2026.r1.2058"></script>
-  <script defer src="/assets/youtube-compartir.js?v=26.12.2026.r1.2058"></script>
-  <script defer src="/assets/capsula-fuente-interactiva.js?v=26.12.2026.r1.2058"></script>
-  <link rel="stylesheet" href="/assets/xpaces/viewer.css?v=26.12.2026.r1.2058">
+  <script defer src="/assets/site-nav.js?v=26.12.2026.r2.2108"></script>
+  <script defer src="/assets/descarga-local.js?v=26.12.2026.r2.2108"></script>
+  <script defer src="/assets/youtube-compartir.js?v=26.12.2026.r2.2108"></script>
+  <script defer src="/assets/capsula-fuente-interactiva.js?v=26.12.2026.r2.2108"></script>
+  <link rel="stylesheet" href="/assets/xpaces/viewer.css?v=26.12.2026.r2.2108">
 <link rel="stylesheet" href="/assets/furniture/editor.css">
-  <link rel="stylesheet" href="/assets/cuadratura.css?v=26.12.2026.r1.2058">
-<script defer src="/assets/ui-locale.js?v=26.12.2026.r1.2058"></script>
-  <link rel="stylesheet" href="/assets/music/cards.css?v=26.12.2026.r1.2058">
-<link rel="stylesheet" href="/assets/stock-capsule-editor.css?v=26.12.2026.r1.2058">
-<link rel="stylesheet" href="/assets/stock-import-actions.css?v=26.12.2026.r1.2058">
-<link rel="stylesheet" href="/assets/stock-detail-shell.css?v=26.12.2026.r1.2058">
+  <link rel="stylesheet" href="/assets/cuadratura.css?v=26.12.2026.r2.2108">
+<script defer src="/assets/ui-locale.js?v=26.12.2026.r2.2108"></script>
+  <link rel="stylesheet" href="/assets/music/cards.css?v=26.12.2026.r2.2108">
+<link rel="stylesheet" href="/assets/stock-capsule-editor.css?v=26.12.2026.r2.2108">
+<link rel="stylesheet" href="/assets/stock-import-actions.css?v=26.12.2026.r2.2108">
+<link rel="stylesheet" href="/assets/stock-detail-shell.css?v=26.12.2026.r2.2108">
 </head>
 <body data-page="stock">
   <p class="stock-session-status" role="status">Checking your Admira Studio session… <a href="">Retry</a></p>
@@ -561,7 +561,8 @@
   <dialog id="importModal" class="keys-modal">
     <form method="dialog" class="keys-form import-form">
       <h3>📥 IMPORTAR DESDE URL</h3>
-      <p class="keys-warn">Importador en Mac Studio, con respaldo (audio mp3 + video mp4). Hosts permitidos: YouTube, Vimeo, Twitter/X, TikTok, Instagram, LinkedIn, Telegram (t.me). Se pueden pegar VARIAS URLs a la vez, una por línea.</p>
+      <p class="keys-warn">Import MP3 or MP4 from a link. Multiple URLs: one per line.</p>
+      <details class="import-services"><summary>Supported services</summary><p class="keys-warn">YouTube, Vimeo, Twitter/X, TikTok, Instagram, LinkedIn and Telegram (t.me).</p></details>
       <div class="field"><label for="import-url">URL <small style="color:var(--muted);font-weight:400;letter-spacing:0;text-transform:none">(una o varias, una por línea)</small></label><textarea id="import-url" rows="2" autocomplete="off" spellcheck="false" placeholder="https://www.youtube.com/watch?v=…&#10;https://t.me/canal/123"></textarea></div>
       <div class="field">
         <label for="import-comment">Comentarios <small style="color:var(--muted);font-weight:400;letter-spacing:0;text-transform:none">(opcional · indexable por búsqueda en Stock)</small></label>
@@ -746,19 +747,19 @@
     </form>
   </dialog>
 
-  <script defer src="/matrix-rain.js?v=26.12.2026.r1.2058"></script>
-  <script src="/app.js?v=26.12.2026.r1.2058"></script>
+  <script defer src="/matrix-rain.js?v=26.12.2026.r2.2108"></script>
+  <script src="/app.js?v=26.12.2026.r2.2108"></script>
   <script src="/assets/content-title.js"></script>
-  <script src="/assets/stock-search.js?v=26.12.2026.r1.2058"></script>
-  <link rel="stylesheet" href="/assets/stock-sync-creative.css?v=26.12.2026.r1.2058">
-  <script src="/assets/stock-sync-core.js?v=26.12.2026.r1.2058"></script>
+  <script src="/assets/stock-search.js?v=26.12.2026.r2.2108"></script>
+  <link rel="stylesheet" href="/assets/stock-sync-creative.css?v=26.12.2026.r2.2108">
+  <script src="/assets/stock-sync-core.js?v=26.12.2026.r2.2108"></script>
   <script type="module" src="/assets/stock-sync-preview.mjs?v=atlas-2"></script>
   <link rel="stylesheet" href="/assets/stock-pairs.css">
-  <script src="/assets/stock-formats.js?v=26.12.2026.r1.2058"></script>
-  <script src="/assets/stock-counts.js?v=26.12.2026.r1.2058"></script>
-  <script src="/assets/stock-destinations.js?v=26.12.2026.r1.2058"></script>
-  <script src="/assets/stock-playlist-progress.js?v=26.12.2026.r1.2058"></script>
-  <script src="/assets/stock-playlist-data.js?v=26.12.2026.r1.2058"></script>
+  <script src="/assets/stock-formats.js?v=26.12.2026.r2.2108"></script>
+  <script src="/assets/stock-counts.js?v=26.12.2026.r2.2108"></script>
+  <script src="/assets/stock-destinations.js?v=26.12.2026.r2.2108"></script>
+  <script src="/assets/stock-playlist-progress.js?v=26.12.2026.r2.2108"></script>
+  <script src="/assets/stock-playlist-data.js?v=26.12.2026.r2.2108"></script>
   <script type="module">
     import * as tagLanguage from '/assets/stock-tag-language.mjs?v=20261222-pairs';
     import {mountStockPairs} from '/assets/stock-pairs.mjs';
@@ -3716,7 +3717,7 @@
       .catch(()=>{});
   })();
   </script>
-  <script defer src="/assets/cuadratura.js?v=26.12.2026.r1.2058"></script>
+  <script defer src="/assets/cuadratura.js?v=26.12.2026.r2.2108"></script>
   <script src="/assets/admira-version-watch.js" defer></script>
 </body>
 </html>
