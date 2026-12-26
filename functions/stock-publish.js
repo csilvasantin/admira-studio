@@ -1,3 +1,4 @@
+import {normalizeClip} from '../assets/import-clip.mjs';
 /* /stock-publish — el Adaptador guarda sus exportaciones en el Stock.
  *
  * Es el MISMO mecanismo con el que hoy se suben vídeos locales al Stock desde
@@ -50,6 +51,7 @@ async function publish({ request, env }) {
     if(!delivery?.selection?.device||![0,1,2].includes(delivery.priority)||!/^([a-f0-9]{8}-)([a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(delivery.event||''))return error(400,'invalid_delivery');
   }
   const limpio = {};
+  try { const clip=normalizeClip(body.clip); if(clip){if(body.motor!=='yt-dlp'||!['video','audio'].includes(body.type))return error(400,'invalid-clip');limpio.clip=clip;} } catch { return error(400,'invalid-clip'); }
   for (const k of CAMPOS) if (body[k] != null) limpio[k] = body[k];
   if (body.searchContext?.version === 1 && ['yt-dlp','local'].includes(body.motor)) {
     limpio.searchContext = {version:1,description:typeof body.searchContext.description==='string' ? body.searchContext.description.slice(0,4000) : ''};
