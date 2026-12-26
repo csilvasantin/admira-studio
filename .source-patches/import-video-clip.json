@@ -1,0 +1,23 @@
+{
+  "kind": "canonical-domain-change",
+  "domain": "admira.studio",
+  "canonicalBase": "cd6ad6eec6bf04d320ec8d0044285a7f40ff8f71",
+  "reason": "Importar sólo el intervalo seleccionado mediante marcas de entrada y salida, con corte verificado y metadata propia en Stock. Conservar en la próxima sincronización del espejo.",
+  "files": [
+    "app.js",
+    "assets/import-clip.mjs",
+    "assets/import-video-trim.mjs",
+    "assets/import-failover.mjs",
+    "assets/importar-enlace.mjs",
+    "functions/creativo-import/[action].js",
+    "functions/stock-publish.js",
+    "scripts/install-tube-clip.py",
+    "scripts/tube-clip.cjs",
+    "scripts/test-tube-range.mjs",
+    "test/import-clip.test.mjs",
+    "test/import-clip.browser.cjs",
+    "test/tube-clip.test.cjs",
+    "test/importer-cola-reintentos.test.mjs",
+    "docs/importar-fragmentos.md"
+  ]
+}

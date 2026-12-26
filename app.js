@@ -3256,6 +3256,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
         thumbnail: meta.thumbnail || null,
         quality: meta.quality || motorQuality(meta.motor),  // good/better/best (default good)
         ...(meta.searchContext ? {searchContext:meta.searchContext} : {}),
+        ...(meta.clip ? {clip:meta.clip} : {}),
       };
       // All import paths converge here; staged files carry dimensions measured before upload.
       if (meta.type === 'image' || meta.type === 'video') {
@@ -3318,6 +3319,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
         return { ok: false, error: `${r.status} ${t.slice(0, 200)}` };
       }
       const data = await r.json();
+      if (meta.clip) { const {sameClip} = await import('/assets/import-clip.mjs'); if (!sameClip(meta.clip, data.clip)) throw Error('Stock no ha confirmado el fragmento solicitado.'); }
       showToast('✅ Publicado · ' + (data.id || data.url || 'ok'));
       if (meta.type === 'music') updateMusicStage('publish');
       if (btn) {
@@ -3794,6 +3796,8 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
     // Campo de etiquetas: se crea al cargar y se vacía CADA VEZ que la ventana se abre, la abra quien la abra (el
     // Stock la abre por su cuenta). No se arrastran de una importación a otra: una de pantalla emitiría sola lo siguiente.
     campoEtiquetasImport();
+    const trimReady = import('/assets/import-video-trim.mjs?v=clip-1').then(({mountVideoTrim}) => mountVideoTrim(document.getElementById('import-url'), {en:ETIQ_EN}));
+    trimReady.catch(() => {});
     const orientationHelp = document.createElement('p');
     orientationHelp.id = 'import-orientation-help';
     orientationHelp.className = 'muted';
@@ -3801,7 +3805,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
       ? 'Automatic tags for images and videos: vertical + portrait or horizontal + landscape, based on actual dimensions. Your other tags stay. Square media stays square; unreadable metadata adds no orientation.'
       : 'Etiquetas automáticas en imágenes y vídeos: vertical + portrait u horizontal + landscape, según sus dimensiones. Se conservan tus otras etiquetas. Las piezas cuadradas siguen como cuadrado; sin dimensiones legibles no se añade orientación.';
     campoEtiquetasImport()?.insertAdjacentElement('afterend', orientationHelp);
-    new MutationObserver(() => { if (dlg.open) { const etq = campoEtiquetasImport(); if (etq) etq.value = etiquetasSugeridas(); } })
+    new MutationObserver(() => { if (dlg.open) { const etq = campoEtiquetasImport(); if (etq) etq.value = etiquetasSugeridas(); trimReady.then(trim => trim.fill()).catch(() => {}); } })
       .observe(dlg, { attributes: true, attributeFilter: ['open'] });
     // Abridor del modal: cualquier botón #openImport o .js-open-import (hay uno
     // en el paginado de arriba y otro en el de abajo del Stock).
@@ -4071,13 +4075,13 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
     // Flujo asíncrono start → status → get: peticiones cortas para no disparar
     // el timeout del Funnel con descargas largas. Devuelve {blob, title}, o el
     // string 'fallback' si el server aún no tiene los endpoints nuevos (404).
-    async function importViaJob(ep, url, fmt, progress, stat) {
+    async function importViaJob(ep, url, fmt, progress, stat, clip = null) {
       const began = Date.now();
-      const { downloadWithFailover, IMPORT_NODES, relayNodes } = await import('/assets/import-failover.mjs?v=cola-20261210');
+      const { downloadWithFailover, IMPORT_NODES, relayNodes } = await import('/assets/import-failover.mjs?v=clip-1');
       const available = useStockImportRelay() ? relayNodes() : IMPORT_NODES;
       const selected = available.find(node => node.base === ep.jobBase);
       const nodes = selected ? [selected, ...available.filter(node => node.id !== selected.id)] : available;
-      return downloadWithFailover({url,format:fmt,nodes,healthMs:useStockImportRelay()?12000:4500,maxBytes:STOCK_PARTES_MAX,jobMs:31*60*1000,onProgress:state=>{
+      return downloadWithFailover({url,format:fmt,clip,nodes,healthMs:useStockImportRelay()?12000:4500,maxBytes:STOCK_PARTES_MAX,jobMs:31*60*1000,onProgress:state=>{
         if(stat)stat.textContent=state.phase==='switching'?(ETIQ_EN?'// Continuing the import automatically…':'// Continuando la importación automáticamente…'):(ETIQ_EN?'// Importing media…':'// Importando contenido…')+(state.bytes?' '+(state.bytes/1048576).toFixed(1)+' MB':'');
         progress?.update(state.bytes||0,state.total||0,(Date.now()-began)/1000);
       }});
@@ -4116,15 +4120,16 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
     // Importa UNA url. Devuelve {ok, id, error} — no navega: de eso se encarga
     // el lote, que puede tener varias detrás. (Antes esto era todo `runImport`
     // y saltaba a /stock nada más publicar, que con varias URLs cortaba el resto.)
-    async function importarUna(ep, url, fmt, comment, stat, prefijo) {
+    async function importarUna(ep, url, fmt, comment, stat, prefijo, clip = null) {
       {
         const progress = importProgressStart(fmt);
         const t0 = Date.now();
         try {
           // El relevo solo repite descargas. La subida y publicación quedan fuera.
           // suno-local conserva el POST único de su API local.
-          let out = ep.jobBase ? await importViaJob(ep, url, fmt, progress, stat) : 'fallback';
-          if (out === 'fallback') out = await importOneShot(ep, url, fmt, progress);
+          if (clip && !ep.jobBase) throw Error('Este descargador no admite recortes. No se ha importado el vídeo completo.');
+          let out = ep.jobBase ? await importViaJob(ep, url, fmt, progress, stat, clip) : 'fallback';
+          if (out === 'fallback') { if (clip) throw Error('Recorte no disponible en este descargador.'); out = await importOneShot(ep, url, fmt, progress); }
           const blob = out.blob;
           const actualKind = out.kind || ep.kind;
           const importedTitle = out.title || '';
@@ -4143,7 +4148,8 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
             type: kind,
             motor: 'yt-dlp',
             prompt: url,
-            title: importedTitle || null,
+            title: clip ? `${importedTitle || 'Vídeo'} · ${clip.start}–${clip.end} s` : importedTitle || null,
+            ...(clip ? {clip} : {}),
             comment: comment || null,
             tags: kind === 'audio'
               ? ['winamp', ...(etiquetasImport(kind, importedTitle) || []).filter(tag => !/^(?:winamp|adaptar-(?:vertical|horizontal|ambos)|formato-original|sin-subtitulos|subtitulos-es|subtitles-en)$/i.test(tag))].slice(0, TOPE_TAGS_STOCK)
@@ -4186,6 +4192,8 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
         } catch (e) {
           const reason = String(e && e.message || e);
           const messages = {
+            'import-clip-unavailable': ETIQ_EN ? 'Clip cutting is unavailable. The full video has not been imported.' : 'El recorte no está disponible. No se ha importado el vídeo completo.',
+            'import-clip-mismatch': ETIQ_EN ? 'The downloader did not confirm the requested clip.' : 'El descargador no ha confirmado el fragmento solicitado.',
             'import-offline': ETIQ_EN ? 'Import nodes unavailable' : 'Los nodos de importación no responden',
             'import-too-large': ETIQ_EN ? 'File exceeds the 2 GiB Stock limit' : 'El archivo supera el límite de Stock de 2 GiB',
             'import-timeout': ETIQ_EN ? 'Download timed out' : 'La descarga excedió el tiempo de espera',
@@ -4246,7 +4254,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
         const total = jobs.length;
         const hechos = [];
         for (let i = 0; i < total; i++) {
-          const { url, fmt } = jobs[i];
+          const { url, fmt, clip = null } = jobs[i];
           stat.dataset.importFormat = fmt;
           stat.dataset.importUrl = url;
           const prefijo = total > 1 ? `// [${i + 1}/${total}] ` : '// ';
@@ -4254,16 +4262,16 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
           importHostReport('start', { videoId: importHostVideoId(url), formato: fmt });
           // 10-dic-2026: hasta 2 reintentos con espera creciente si el fallo es pasajero (YouTube, nodo); nunca si
           // el vídeo no existe, es privado o es demasiado grande. Un vídeo detrás de otro, nunca a la vez.
-          let r = await importarUna(ep, url, fmt, comment, stat, prefijo);
-          const { importRetryable, IMPORT_RETRY_DELAYS } = await import('/assets/import-failover.mjs?v=cola-20261210');
+          let r = await importarUna(ep, url, fmt, comment, stat, prefijo, clip);
+          const { importRetryable, IMPORT_RETRY_DELAYS } = await import('/assets/import-failover.mjs?v=clip-1');
           for (let intento = 0; r && !r.ok && r.retry && intento < IMPORT_RETRY_DELAYS.length && importRetryable(r.retry); intento++) {
             const espera = IMPORT_RETRY_DELAYS[intento];
             stat.textContent = `${prefijo}Reintento ${intento + 1} de ${IMPORT_RETRY_DELAYS.length} en ${Math.round(espera / 1000)} s · ${String(r.error).slice(0, 140)}`;
             importHostReport('start', { videoId: importHostVideoId(url), formato: fmt, reintento: intento + 1 });
             await new Promise(ok => setTimeout(ok, espera));
-            r = await importarUna(ep, url, fmt, comment, stat, `${prefijo}[reintento ${intento + 1}] `);
+            r = await importarUna(ep, url, fmt, comment, stat, `${prefijo}[reintento ${intento + 1}] `, clip);
           }
-          hechos.push({ url, fmt, ...(r || { ok: false, error: 'sin resultado' }) });
+          hechos.push({ url, fmt, clip, ...(r || { ok: false, error: 'sin resultado' }) });
           importHostReport('result', { videoId: importHostVideoId(url), formato: fmt, ok: !!(r && r.ok), id: (r && r.id) || '', reason: r && r.ok ? '' : 'importacion', error: r && r.ok ? '' : String((r && r.error) || 'sin resultado').slice(0, 160) });
           if (total > 1 && i < total - 1) await new Promise(r2 => setTimeout(r2, 600));
         }
@@ -4298,7 +4306,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
 
     retryBtn.addEventListener('click', runImport);
     const chromeImportButton = document.getElementById('doImport');
-    chromeImportButton?.addEventListener('click', () => {
+    chromeImportButton?.addEventListener('click', async () => {
       const raw = document.getElementById('import-url').value;
       const urls = parseUrls(raw);
       const formats = [...document.querySelectorAll('input[name="import-fmt"]:checked')].map(input => input.value);
@@ -4314,7 +4322,9 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
         if (stat && raw.trim()) { stat.style.display = 'block'; stat.textContent = '// Ninguna URL válida: tienen que empezar por http:// o https://'; }
         return;
       }
-      lastImportArgs = { jobs: urls.flatMap(url => formats.map(fmt => ({ url, fmt }))), comment };
+      let clip;
+      try { clip = (await trimReady).read(); } catch (error) { const stat=document.getElementById('importStatus'); stat.style.display='block'; stat.textContent=error.message || 'No se pudieron cargar las marcas de recorte. Recarga la página.'; return; }
+      lastImportArgs = { jobs: urls.flatMap(url => formats.map(fmt => ({ url, fmt, clip }))), comment };
       runImport();
     });
 
@@ -4393,7 +4403,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
       // Evita reimportar al recargar o volver atrás, y no deja el título/notas
       // del contenido en la barra de direcciones ni en un marcador compartido.
       const clean = new URL(location.href);
-      ['importSource', 'importUrl', 'importFormat', 'importComment', 'importTags', 'importTitle', 'importAutostart', 'importProject', 'importCustomFormat']
+      ['importSource', 'importUrl', 'importFormat', 'importComment', 'importTags', 'importTitle', 'importAutostart', 'importProject', 'importCustomFormat', 'importStart', 'importEnd']
         .forEach(key => clean.searchParams.delete(key));
       history.replaceState({}, '', clean.pathname + clean.search + clean.hash);
       if (!url) return;
@@ -4412,11 +4422,12 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
 
       // El MutationObserver del diálogo repone las etiquetas sugeridas al abrir.
       // Se rellenan después para que las elegidas en la extensión prevalezcan.
-      setTimeout(() => {
+      setTimeout(async () => {
         const urlField = document.getElementById('import-url');
         const commentField = document.getElementById('import-comment');
         const tagsField = campoEtiquetasImport();
         if (urlField) urlField.value = url;
+        try { const {parseClipTime} = await import('/assets/import-clip.mjs'); (await trimReady).fill(params.get('importUrl'), {start:parseClipTime(params.get('importStart')),end:parseClipTime(params.get('importEnd'))}); } catch { return; }
         if (commentField) commentField.value = comment;
         if (tagsField && tags) tagsField.value = tags;
         for (const formatField of document.querySelectorAll('input[name="import-fmt"]')) {

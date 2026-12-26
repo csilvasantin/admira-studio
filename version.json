@@ -1,23 +1,24 @@
 {
-  "version": "v.22.12.2026.r4.21:38",
-  "deployedAt": "2026-12-22T20:38:02Z",
-  "author": "DeepAgent Neo",
-  "agent": "DeepAgent Neo",
-  "deployer": "DeepAgent Neo",
+  "version": "v.26.12.2026.r1.20:58",
+  "deployedAt": "2026-12-26T19:58:48.278475Z",
+  "author": "DeepAgent Trinity",
+  "agent": "DeepAgent Trinity",
+  "deployer": "DeepAgent Trinity",
   "machine": "MacStudio",
-  "signature": "DeepAgent Neo · MacStudio",
-  "git": "e74e6fe4fe278bca0279fa4c3b9fb51e081c4450",
-  "gitFull": "e74e6fe4fe278bca0279fa4c3b9fb51e081c4450",
-  "gitShort": "e74e6fe",
+  "signature": "DeepAgent Trinity · MacStudio",
+  "git": "cd6ad6eec6bf04d320ec8d0044285a7f40ff8f71",
+  "gitFull": "cd6ad6eec6bf04d320ec8d0044285a7f40ff8f71",
+  "gitShort": "cd6ad6e",
   "dirty": false,
   "novedades": [
-    "Adaptador: las 5 pantallas del Palacio de la Prensa se numeran 01–05, igual que sus etiquetas de emisión.",
-    "Stock despliega la adaptación bajo el original con + y reserva la casilla para la selección por lotes.",
-    "Cada versión incluye su orientación en español e inglés. Al subir una imagen o un vídeo, se prepara el formato que falte.",
-    "Adaptador: Palacio de la Prensa y Fnac · Callao 5, con sus 9 formatos y el lienzo de las 5 pantallas del Palacio."
+    "El importador permite marcar Entrada y Salida y guardar sólo ese fragmento del vídeo.",
+    "Admite segundos, mm:ss o enlaces con instante; muestra la duración y permite afinar las marcas en la vista previa.",
+    "Stock distingue cada intervalo del original y conserva sus límites sin duplicarlo al reintentar."
   ],
   "rollback": {
-    "git": "36208019bfa3ec40dc7841f1a07997dcfc19192f"
+    "git": "cd6ad6eec6bf04d320ec8d0044285a7f40ff8f71",
+    "tag": "vuelta-studio-pre-fragmentos-20261226",
+    "deployment": "0e7fc187-b39a-442b-8b87-281f0532f0c6"
   },
   "sourcePatches": [
     ".source-patches/stock-pairs.json",
@@ -82,7 +83,8 @@
     ".source-patches/importer-auto-timing.json",
     ".source-patches/importer-word-timing.json",
     ".source-patches/importer-release-notes.json",
-    ".source-patches/assets-generator-move.json"
+    ".source-patches/assets-generator-move.json",
+    ".source-patches/import-video-clip.json"
   ],
   "recoverySource": "35ccb1d1ba295273679828c5deafdee6b17fb4b3",
   "preflightSource": "d8ee131ba84151533cb08ec004b2e43bd35849e5",

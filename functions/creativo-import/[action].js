@@ -1,3 +1,4 @@
+import {normalizeClip} from '../../assets/import-clip.mjs';
 import {sessionInfo} from '../_auth.js';
 // Los índices 0 y 1 se conservan para reanudar trabajos anteriores. Studio usa 2.
 const NODES=['https://macmini.tail48b61c.ts.net/admira/tube','https://macbook-pro-16.tail48b61c.ts.net/admira/tube','https://macstudio.tail48b61c.ts.net/admira/tube'];
@@ -13,7 +14,8 @@ export async function importRelay({request,env,params},fetcher=fetch,authorize=s
  if(action==='start'){
   let data,url;try{const raw=await request.text();if(raw.length>5000)return json({error:'request-too-large'},413);data=JSON.parse(raw);url=new URL(data.url);}catch{return json({error:'invalid-url'},400);}
   if(!['https:','http:'].includes(url.protocol)||url.username||url.password||url.port||!ALLOWED.test(url.hostname)||data.format!=='video'&&data.format!=='audio')return json({error:'invalid-url'},400);
-  init.headers['Content-Type']='application/json';init.body=JSON.stringify({url:url.href,format:data.format});
+  let clip;try{clip=normalizeClip(data.clip);}catch{return json({error:'invalid-clip'},400);}
+  init.headers['Content-Type']='application/json';init.body=JSON.stringify({url:url.href,format:data.format,...(clip?{clip}:{})});
  }
  if(action==='get'||action==='status'){const id=query.get('id');if(!id||!/^[a-z0-9_-]{1,160}$/i.test(id))return json({error:'invalid-job'},400);target+='?id='+encodeURIComponent(id);}
  try{const response=await fetcher(target,init);if(action!=='get'||!response.ok)return json(await response.json(),response.status);
