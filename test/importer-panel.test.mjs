@@ -20,18 +20,32 @@ function simulate(search, status, embedded = true, link = false) {
   const dialog = { addEventListener: (key, fn) => { events[key] = fn; } };
   const result = { hidden: true, href: '', addEventListener: (key, fn) => { events['result-' + key] = fn; } };
   const document = {
-    addEventListener: (_, fn) => fn(), createElement: () => ({}), head: { append() {} }, querySelector: () => null,
+    addEventListener: (key, fn) => { if(key==='DOMContentLoaded') fn(); else events[key]=fn; }, createElement: () => ({}), head: { append() {} }, querySelector: () => null,
     getElementById: key => ({ importModal: link ? null : dialog, 'link-form': link ? {} : null,
       'stock-result': link ? result : null, 'retry-delivery': link ? retry : null, importStatus: { textContent: status } })[key]
   };
-  vm.runInNewContext(source, { URL, URLSearchParams, window, parent, document, MutationObserver,
+  const context = { URL, URLSearchParams, window, parent, document, MutationObserver,
     location: { search, href: 'https://admira.studio/importar-enlace/' + search,
       origin: 'https://admira.studio', ancestorOrigins: [embedded ? host : 'https://other.invalid'] },
-    chrome: { runtime: { getURL: () => host + '/' } } });
+    chrome: { runtime: { getURL: () => host + '/' } } };
+  vm.createContext(context);
+  vm.runInContext(readFileSync(new URL('../extensions/admira-studio-importer/clip-marks.js', import.meta.url),'utf8'),context);
+  vm.runInContext(source,context);
   const mutate = () => { for (const o of observers) if (o.active) o.callback(); };
   return { messages, events, result, retry, mutate };
 }
 const handoff = '?importSource=chrome&importPanel=1&importUrl=video';
+test('el puente comunica las marcas numéricas, sin reenviar datos ajenos ni HTML',()=>{
+  const h=simulate(handoff,'');
+  h.events['admira:clip-selection']({detail:{videoId:'fixture0001',enabled:true,start:42.31,end:223.087,token:'never-forward'}});
+  const message=h.messages.at(-1);
+  assert.equal(message.type,'IMPORT_PANEL_CLIP');
+  assert.equal(message.selection.start,42.31);
+  assert.equal(message.selection.token,undefined);
+  const n=h.messages.length;
+  h.events['admira:clip-selection']({detail:{videoId:'<script>'}});
+  assert.equal(h.messages.length,n);
+});
 for (const [label, status, saved] of [
   ['subida en curso', 'subiendo a Stock… 50 %', false],
   ['solo MP4 terminado', '// [1/2] ✓ Importado · ✅ en Stock', false],

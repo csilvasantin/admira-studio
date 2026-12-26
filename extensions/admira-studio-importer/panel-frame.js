@@ -12,6 +12,10 @@
     return;
   }
   if (params.get('importPanel') !== '1' || params.get('importSource') !== 'chrome') return;
+  document.addEventListener('admira:clip-selection', event => {
+    const selection = globalThis.AdmiraClipMarks.selection(event.detail);
+    if (selection) notify('IMPORT_PANEL_CLIP', {selection});
+  });
   const i18n = globalThis.AdmiraI18n;
   i18n?.register({
     "Importa MP3 o MP4 desde un enlace. Varias URLs: una por línea.": "Import MP3 or MP4 from a link. Multiple URLs: one per line.",
