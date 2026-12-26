@@ -3,8 +3,8 @@
 ## Ficha
 
 - Nombre: `AdmiraStudioImporter`
-- Resumen: `Importa imágenes, vídeos y audios desde enlaces públicos directamente al Stock de Admira Studio.`
-- Categoría conservada en la ficha al enviar la 1.0.19: `Comunicación`
+- Resumen: `Importa contenido público al Stock de Admira Studio y abre la web para publicar tus creaciones en YouTube y LinkedIn.`
+- Categoría conservada en la ficha al enviar la 1.0.20: `Comunicación`
 - Idioma principal: `Español`
 - Precio: `Gratis`
 - Visibilidad: `Pública`
@@ -70,3 +70,9 @@ Importar contenido multimedia público seleccionado por el usuario al Stock de A
 4. El formulario de Admira Studio se muestra dentro del panel; al completar la importación se abre la ficha del contenido en Stock.
 5. Pulsar ENG junto a la versión para comprobar los textos en inglés y ES para volver al español. El idioma se conserva al volver a abrir el panel.
 6. La detección de YouTube y el idioma pueden comprobarse sin credenciales. La importación final en Stock requiere una cuenta autorizada de Admira Studio; si Google exige acceso completo, proporcionar en el campo privado del revisor una cuenta temporal, nunca en la descripción pública.
+
+## Envío 1.0.20 · 26-dic-2026
+
+Novedades 1.0.20: marca la entrada y la salida de un fragmento con sus tiempos y ve el intervalo resaltado sobre la barra de YouTube, tanto en el vídeo de origen como en el reproductor incrustado del importador. Las marcas se actualizan al escribir los tiempos o utilizar los botones y deslizadores del formulario. La selección no modifica el vídeo original.
+
+Google confirmó el envío a revisión de la 1.0.20. Publicación automática tras la aprobación; gratuita, pública y todas las regiones. Se canceló la revisión 1.0.19 para incorporar las marcas. Recibo: `submission-1.0.20.json`.

@@ -1,0 +1,25 @@
+{
+  "version": "1.0.20",
+  "status": "pending-review",
+  "submittedAt": "2026-12-26T22:20:58.115341+00:00",
+  "sourceCommit": "71a68d3ca15aee4b582b72272891f2badcb3140f",
+  "zip": "../AdmiraStudioImporter-v1.0.20.zip",
+  "sha256": "5e9545d7e6d22375ecde1dcedade461cffd9cbc3d1baab3d85b6871d13c3e3ee",
+  "files": 23,
+  "storeId": "empmdckpifcmhnlalcmkpceanaehedhl",
+  "publicListing": "https://chromewebstore.google.com/detail/admirastudioimporter/empmdckpifcmhnlalcmkpceanaehedhl",
+  "visibility": "public",
+  "regions": "all",
+  "price": "free",
+  "publishAutomatically": true,
+  "confirmation": "Se ha enviado tu extensión a revisión",
+  "publishedBefore": "1.0.16",
+  "supersedes": {
+    "version": "1.0.19",
+    "action": "review-cancelled-before-upload-1.0.20",
+    "date": "2026-12-26",
+    "reason": "Carlos pidió publicar la última versión con marcas de entrada y salida."
+  },
+  "permissionsChanged": false,
+  "reviewBypassRequested": false
+}
