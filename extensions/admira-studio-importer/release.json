@@ -1,5 +1,6 @@
 {
-  "version": "1.0.9",
-  "note": "Versión PUBLICADA en la Chrome Web Store (no la del repo). Súbela solo cuando la ficha muestre la nueva versión.",
-  "store": "https://chromewebstore.google.com/detail/admirastudioimporter/empmdckpifcmhnlalcmkpceanaehedhl"
+  "version": "1.0.16",
+  "note": "Versión publicada comprobada en la ficha pública de Chrome Web Store el 26-dic-2026. La 1.0.19 está pendiente de revisión, con publicación automática tras la aprobación.",
+  "store": "https://chromewebstore.google.com/detail/admirastudioimporter/empmdckpifcmhnlalcmkpceanaehedhl",
+  "checkedAt": "2026-12-26T20:48:47.849978+00:00"
 }

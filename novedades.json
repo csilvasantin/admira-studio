@@ -424,5 +424,9 @@
   "v.26.12.2026.r2.21:08": [
     "El importador muestra un aviso corto; los servicios compatibles quedan en una ayuda desplegable.",
     "Entrada, salida y duración siguen visibles para importar sólo el fragmento elegido."
+  ],
+  "v.26.12.2026.r3.21:49": [
+    "Admira Importer 1.0.19 enviada a revisión de Google, con publicación automática tras la aprobación.",
+    "La ayuda distingue el paquete en revisión de la versión 1.0.16 todavía disponible en Chrome Web Store."
   ]
 }
