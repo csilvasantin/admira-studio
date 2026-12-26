@@ -5,7 +5,7 @@ import vm from 'node:vm';
 
 const source = readFileSync(process.env.ADMIRA_IMPORTER_SIDEPANEL_SOURCE ||
   new URL('../extensions/admira-studio-importer/sidepanel.js', import.meta.url), 'utf8');
-const panelStart = source.indexOf('async function runPanelImport(target)');
+const panelStart = source.indexOf('async function runPanelImport(target, openerTabId)');
 const panelEnd = source.indexOf("\ndocument.getElementById('panelImport').addEventListener", panelStart);
 assert.ok(panelStart >= 0 && panelEnd > panelStart, 'load the real panel lifecycle function');
 const panelSource = source.slice(panelStart, panelEnd);
@@ -44,14 +44,14 @@ function clock() {
   };
 }
 
-function panel({ confirmExit = true, openTabFails = false } = {}) {
+function panel({ confirmExit = true, openTabFails = false, openerTabId } = {}) {
   const time = clock();
   const frame = eventTarget({ contentWindow: {}, removed: false, remove() { this.removed = true; } });
   const window = eventTarget();
   const back = eventTarget();
   const message = { textContent: '' };
   const view = { opened: false, showModal() { this.opened = true; }, append() {}, close() { this.opened = false; } };
-  const statuses = [], tabs = [];
+  const statuses = [], tabs = [], marks = [];
   const context = {
     URL, window, document: {
       getElementById: id => ({ panelImport: view, panelImportBack: back, panelImportMessage: message })[id],
@@ -60,15 +60,17 @@ function panel({ confirmExit = true, openTabFails = false } = {}) {
     setTimeout: time.setTimeout, clearTimeout: time.clearTimeout,
     confirm: () => confirmExit,
     showStatus: (text, kind) => statuses.push({ text, kind }),
-    chrome: { tabs: { create: async tab => { if (openTabFails) throw new Error('tab unavailable'); tabs.push(tab); } } },
+    AdmiraImporter:{videoId:()=> 'fixture0001'},
+    chrome: { tabs: { create: async tab => { if (openTabFails) throw new Error('tab unavailable'); tabs.push(tab); },sendMessage:async(tabId,message)=>marks.push({tabId,message}) } },
   };
   vm.createContext(context);
+  vm.runInContext(readFileSync(new URL('../extensions/admira-studio-importer/clip-marks.js', import.meta.url),'utf8'),context);
   vm.runInContext(panelSource, context);
   const outcome = { state: 'pending' };
-  const done = context.runPanelImport('https://admira.studio/stock?importUrl=video&importSource=chrome&importProject=pa&importCustomFormat=all')
+  const done = context.runPanelImport('https://admira.studio/stock?importUrl=video&importSource=chrome&importProject=pa&importCustomFormat=all',openerTabId)
     .then(() => { outcome.state = 'resolved'; }, error => { outcome.state = 'rejected'; outcome.error = error; });
   return {
-    time, frame, window, back, view, message, statuses, tabs, outcome, done,
+    time, frame, window, back, view, message, statuses, tabs, marks, outcome, done,
     send(type, fields = {}, event = {}) {
       window.emit('message', { source: frame.contentWindow, origin: 'https://admira.studio', data: { type, ...fields }, ...event });
     },
@@ -84,6 +86,23 @@ function assertClean(h) {
   assert.equal(h.frame.listenerCount(), 0);
   assert.equal(h.time.size(), 0);
 }
+
+test('only the current Studio frame can paint the opener, and closing clears its markers',async()=>{
+  const h=panel({openerTabId:7});
+  const selection={videoId:'fixture0001',enabled:true,start:42.31,end:223.087};
+  h.send('IMPORT_PANEL_CLIP',{selection},{origin:'https://other.invalid'});
+  h.send('IMPORT_PANEL_CLIP',{selection},{source:{}});
+  assert.equal(h.marks.length,0);
+  h.send('IMPORT_PANEL_CLIP',{selection});
+  assert.equal(h.marks.length,1);
+  assert.equal(h.marks[0].tabId,7);
+  assert.equal(h.marks[0].message.selection.end,223.087);
+  h.send('IMPORT_PANEL_CLIP',{selection:{videoId:'invalid'}});
+  assert.equal(h.marks.length,1);
+  h.back.emit('click');await h.done;
+  assert.equal(h.marks.at(-1).message.selection.enabled,false);
+  assertClean(h);
+});
 
 test('a panel that never becomes ready ends with an uncertain-result warning and releases resources', async () => {
   const h = panel();

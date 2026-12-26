@@ -1,5 +1,13 @@
 # Novedades de AdmiraStudioImporter
 
+## 1.0.20 · Marcas de recorte en YouTube
+
+- Entrada verde, salida ámbar y franja del tramo elegido sobre la barra de YouTube y del vídeo incrustado del importador.
+- Sincronización con tiempos escritos, marcas y deslizadores; pista resumida en la web para ver la selección sin la extensión.
+- Las marcas no capturan clics de reproducción. Se ocultan durante anuncios, al desactivar el recorte, cerrar el panel o cambiar de vídeo.
+- ES/EN, anchuras móviles y escritorio; mensajes limitados al formulario y al vídeo correspondientes. Sin permisos nuevos.
+- Candidata local, sin reenviar ni alterar el paquete 1.0.19 en revisión.
+
 ## 1.0.19 · Exportar a redes
 
 Preparada el 19-dic-2026 · enviada a revisión el 26-dic-2026, con el OK de Carlos y publicación automática tras la aprobación. Google mostraba la 1.0.16 como publicada al confirmar el envío. El paquete incluye los cambios de las candidatas 1.0.17 y 1.0.18.

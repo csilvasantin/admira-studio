@@ -1,4 +1,5 @@
 import {normalizeClip, parseClipTime, clipFromURL, formatClipTime, youtubeVideoId} from './import-clip.mjs';
+import '../extensions/admira-studio-importer/clip-marks.js';
 
 let iframeAPI;
 function youtubeAPI() {
@@ -29,6 +30,7 @@ export function mountVideoTrim(source, {en=false, after=source.closest('.field')
         <button class="btn" type="button" data-clip="mark-end">⟧ ${tr('Marcar salida','Set out')}</button></div>
       <div data-clip="player" hidden></div>
       <div data-clip="timeline" hidden>
+        <div data-clip="selection-track" class="import-trim-selection" aria-label="${tr('Tramo seleccionado','Selected clip')}"></div>
         <label>⟦ ${tr('Entrada','In')} <input type="range" data-clip="range-start" min="0" step="0.1" aria-label="${tr('Punto de entrada','In point')}"></label>
         <label>⟧ ${tr('Salida','Out')} <input type="range" data-clip="range-end" min="0" step="0.1" aria-label="${tr('Punto de salida','Out point')}"></label>
       </div>
@@ -36,11 +38,25 @@ export function mountVideoTrim(source, {en=false, after=source.closest('.field')
   after.insertAdjacentElement('afterend',box);
   if(!document.getElementById('import-trim-css')) {
     const style=document.createElement('style');style.id='import-trim-css';
-    style.textContent='.import-trim{margin:12px 0;padding:10px;border:1px solid currentColor;min-width:0}.import-trim [hidden]{display:none!important}.import-trim [type="checkbox"]{width:auto}.import-trim-points{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}.import-trim-points label{flex:1;min-width:130px}.import-trim-points input{display:block;width:100%;box-sizing:border-box;padding:8px;font:inherit;color:inherit;background:var(--panel,#06110d);border:1px solid currentColor}.import-trim-actions button{padding:6px 9px}.import-trim-actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.import-trim output{display:block;margin-top:8px}.import-trim [data-clip="player"]{aspect-ratio:16/9;min-height:200px;max-width:560px}.import-trim iframe{width:100%;height:100%;min-height:200px}.import-trim [type="range"]{width:100%;accent-color:#00db6a}.import-trim [data-invalid="true"]{color:#e35f51}';
+    style.textContent='.import-trim{margin:12px 0;padding:10px;border:1px solid currentColor;min-width:0}.import-trim [hidden]{display:none!important}.import-trim [type="checkbox"]{width:auto}.import-trim-points{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}.import-trim-points label{flex:1;min-width:130px}.import-trim-points input{display:block;width:100%;box-sizing:border-box;padding:8px;font:inherit;color:inherit;background:var(--panel,#06110d);border:1px solid currentColor}.import-trim-actions button{padding:6px 9px}.import-trim-actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.import-trim output{display:block;margin-top:8px}.import-trim [data-clip="player"]{aspect-ratio:16/9;min-height:200px;max-width:560px}.import-trim iframe{width:100%;height:100%;min-height:200px}.import-trim [type="range"]{width:100%;accent-color:#00db6a}.import-trim-selection{height:5px;margin:35px 5px 25px;background:#446053;border-radius:2px;position:relative}.import-trim [data-invalid="true"]{color:#e35f51}';
     document.head.append(style);
   }
   const el=name=>box.querySelector(`[data-clip="${name}"]`);
-  let player=null, duration=0, videoId='', tick=null, sourceSeen='';
+  const marks=globalThis.AdmiraClipMarks.mount(el('selection-track'),{en});
+  let player=null, duration=0, videoId='', tick=null, sourceSeen='', lastSelectionVideoId='';
+  const selection=()=>({videoId:youtubeVideoId(source.value.trim()),enabled:el('enabled').checked,start:parseClipTime(el('start').value),end:parseClipTime(el('end').value)});
+  function publishSelection() {
+    let value=selection();
+    if(value.videoId)lastSelectionVideoId=value.videoId;
+    else if(lastSelectionVideoId)value={videoId:lastSelectionVideoId,enabled:false,start:null,end:null};
+    marks.update(value,duration);
+    document.dispatchEvent(new CustomEvent('admira:clip-selection',{detail:value}));
+    const frame=el('player').querySelector('iframe');
+    frame?.contentWindow?.postMessage({source:'admira-studio-trim',type:'ADMIRA_CLIP_SELECTION',selection:value},'https://www.youtube.com');
+  }
+  window.addEventListener('message',event=>{
+    if(event.origin==='https://www.youtube.com' && event.source===el('player').querySelector('iframe')?.contentWindow && event.data?.source==='admira-studio-trim' && event.data.type==='ADMIRA_CLIP_READY')publishSelection();
+  });
   const problem=()=>Error(tr('Marca una entrada válida y una salida posterior.','Set a valid in point and a later out point.'));
   function read() {
     if(!el('enabled').checked)return null;
@@ -57,6 +73,7 @@ export function mountVideoTrim(source, {en=false, after=source.closest('.field')
     return clip;
   }
   function update() {
+    publishSelection();
     const enabled=el('enabled').checked;el('controls').hidden=!enabled;
     el('summary').dataset.invalid='false';
     el('mark-start').disabled=el('mark-end').disabled=!player?.getCurrentTime;

@@ -1,10 +1,12 @@
 # AdmiraStudioImporter
 
+La **1.0.20** añade marcas **ENTRADA / SALIDA** y una franja verde del tramo seleccionado sobre la barra real de YouTube, tanto en el vídeo de origen como en el reproductor incrustado del importador. Cambian al escribir tiempos, mover los deslizadores o marcar el instante actual. La web muestra además una pista de selección junto al reproductor. Conserva los permisos existentes y mover las marcas no importa archivos. Es una nueva candidata para prueba local; el envío 1.0.19 sigue en revisión.
+
 La **1.0.19**, preparada el **19 de diciembre de 2026** y enviada a revisión el **26 de diciembre de 2026**, añade al panel el botón **Exportar a redes**: abre `https://admira.studio/publicar/` en una pestaña nueva, en el idioma del panel. No pide permisos nuevos y la extensión no interviene en la publicación. Se ha enviado con el OK de Carlos y publicación automática tras la aprobación; `/publicar/` ya está desplegada. El paquete incorpora las candidatas 1.0.17 y 1.0.18. Google confirmó «Pendiente de revisión»; la versión publicada al enviar era la 1.0.16. Guía del exportador: [docs/exportador-redes.md](../../docs/exportador-redes.md).
 
 El ZIP exacto enviado está en `extensions/AdmiraStudioImporter-v1.0.19.zip`; su recibo y checksum están en `submission-1.0.19.json`. No reconstruir ni sobrescribir ese ZIP.
 
-Este código fuente ya es el de la 1.0.19. Para generar el ZIP de la 1.0.18, usa el commit `2d63e2b7`, el último con esa versión.
+Este código fuente es el de la **1.0.20**. Para probarla, carga su carpeta descomprimida, desactiva la copia anterior y recarga YouTube para que entren los nuevos scripts. El ZIP 1.0.19 enviado y su recibo se conservan intactos. Para generar el ZIP de la 1.0.18, usa el commit `2d63e2b7`, el último con esa versión.
 
 La **1.0.18**, preparada el **11 de diciembre de 2026** y pendiente de envío, reúne la candidata 1.0.17 del 6 de diciembre (ES/ENG, logo oficial y recuperación del panel) con LinkedIn dentro del panel, la adaptación básica (siempre vertical y horizontal) y el botón **Importar** que explica qué falta cuando está bloqueado. Salta a 1.0.18 porque la 1.0.17 ya se envió a la Chrome Web Store. Conserva los permisos y el servicio de Stock de la 1.0.16. Sus mejoras se han incluido en el envío de la 1.0.19 del 26-dic-2026; en esa actualización no se envió un paquete 1.0.18 separado.
 
@@ -19,7 +21,7 @@ Junto a la versión, **ENG** cambia la interfaz a inglés y **ES** vuelve al esp
 Para preparar el paquete de esta versión, sin instalarlo ni enviarlo a Google:
 
 ```sh
-python3 scripts/package-importer.py /ruta/de/salida/AdmiraStudioImporter-v1.0.19.zip
+python3 scripts/package-importer.py /ruta/de/salida/AdmiraStudioImporter-v1.0.20.zip
 ```
 
 Extensión Chrome Manifest V3 para importar imágenes, vídeos y audios desde enlaces públicos al Stock. La 1.0.8 añade prioridades 0, 1 y 2 y selección de pantalla en Studio. La 1.0.7 permite pegar un enlace de LinkedIn en el panel y conserva las opciones de YouTube.

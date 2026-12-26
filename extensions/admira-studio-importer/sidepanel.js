@@ -537,7 +537,7 @@ function updateDelivery(){
 }
 priorityInput.onchange=queueInput.onchange=updateDelivery;
 
-async function runPanelImport(target) {
+async function runPanelImport(target, openerTabId) {
   const importLanguage = globalThis.AdmiraI18n?.getLanguage() || 'es';
   const view = document.getElementById('panelImport');
   const message = document.getElementById('panelImportMessage');
@@ -594,6 +594,10 @@ async function runPanelImport(target) {
       function receive(event) {
         if (event.source !== frame.contentWindow || !['https://admira.studio', 'https://www.admira.studio'].includes(event.origin)) return;
         const data = event.data;
+        if (data?.type === 'IMPORT_PANEL_CLIP' && Number.isInteger(openerTabId)) {
+          const selection = globalThis.AdmiraClipMarks.selection(data.selection);
+          if (selection) chrome.tabs.sendMessage(openerTabId, {type:'ADMIRA_CLIP_SELECTION', selection}).catch(() => {});
+        }
         if (data?.type === 'IMPORT_PANEL_READY') {
           clearTimeout(loadTimer);
           frame.hidden = false;
@@ -629,6 +633,10 @@ async function runPanelImport(target) {
     } else showStatus('Has salido de la importación.', '');
   } finally {
     cleanup();
+    if (Number.isInteger(openerTabId)) {
+      const videoId = AdmiraImporter.videoId(url.searchParams.get('importUrl'));
+      if (videoId) chrome.tabs.sendMessage(openerTabId, {type:'ADMIRA_CLIP_SELECTION',selection:{videoId,enabled:false}}).catch(() => {});
+    }
     frame.remove();
     view.close();
   }
@@ -674,7 +682,7 @@ ui.form.addEventListener('submit', async event => {
     if (!response || !response.ok) throw new Error(response && response.error || 'No se pudo abrir Admira Studio');
     resetDelivery();
     if (openerTabId && importingActiveVideo) chrome.tabs.sendMessage(openerTabId, { type: 'IMPORT_STARTED' }).catch(() => {});
-    await runPanelImport(response.target);
+    await runPanelImport(response.target, openerTabId);
   } catch (error) {
     showStatus(`No se pudo abrir: ${String(error && error.message || error)}`, 'error');
     void refreshProjectSession();

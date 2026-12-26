@@ -11,6 +11,14 @@ Ejemplo de Carlos: `https://youtu.be/ly7cXmnB1-Y?t=837`, entrada **13:57**, sali
 
 Las marcas son opcionales. Desactivarlas conserva la importación completa y los lotes. Para un recorte se usa un solo vídeo; audio y vídeo pueden seleccionarse por separado. Sin soporte de recortes, con marcas inválidas o si el archivo final no tiene la duración pedida, se avisa: nunca se sustituye por el vídeo completo.
 
+## Ver el recorte sobre YouTube
+
+Con Admira Importer **1.0.20**, la barra de YouTube muestra la **entrada en verde**, la **salida en ámbar** y una **franja verde** entre ambas, con sus tiempos. Se actualiza al escribir las marcas o mover los deslizadores. Funciona en la página de YouTube de origen y en el reproductor incrustado del formulario. La web ofrece también una pista de selección junto al reproductor, aunque no esté instalada la extensión.
+
+La ampliación entra al cargar la carpeta 1.0.20 y recargar la pestaña de YouTube. Conserva los permisos de la 1.0.19. No se ha reenviado ni reemplazado su paquete pendiente de revisión en Google. El contenido original no se modifica al marcarlo.
+
+El script incrustado usa `all_frames` sólo para URLs `/embed/` de YouTube, con el mismo origen ya autorizado. Sólo acepta mensajes de su padre en Admira Studio; el panel sólo comunica marcas al vídeo de origen y elimina las marcas al cerrarse. La barra conserva sus clics y controles. Referencia: [scripts de contenido y marcos de Chrome](https://developer.chrome.com/docs/extensions/develop/concepts/content-scripts#specify_frames).
+
 ## Contrato y despliegue
 
 - Campo `clip: {start, end}` en segundos, normalizado a milisegundos, validado en navegador, relay, Tube y Stock.
