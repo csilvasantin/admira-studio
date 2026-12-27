@@ -6,7 +6,7 @@
 - Sincronización con tiempos escritos, marcas y deslizadores; pista resumida en la web para ver la selección sin la extensión.
 - Las marcas no capturan clics de reproducción. Se ocultan durante anuncios, al desactivar el recorte, cerrar el panel o cambiar de vídeo.
 - ES/EN, anchuras móviles y escritorio; mensajes limitados al formulario y al vídeo correspondientes. Sin permisos nuevos.
-- Enviada a revisión el 26-dic-2026 con publicación automática, pública y gratuita en todas las regiones. Sustituye la revisión 1.0.19 cancelada para incorporar las marcas; se conservan ambos ZIP exactos.
+- Publicada en Chrome Web Store, comprobado el 27-dic-2026 en la ficha pública (1.0.20) y en el panel de Google («Publicado - público»). Gratuita y disponible en todas las regiones. Se envió el 26-dic-2026 con publicación automática; sustituye la revisión 1.0.19 cancelada. Se conservan ambos ZIP y los recibos originales.
 
 ## 1.0.19 · Exportar a redes
 
