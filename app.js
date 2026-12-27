@@ -3834,6 +3834,18 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
     const openers = [document.getElementById('openImport'), ...document.querySelectorAll('.js-open-import')]
       .filter((el, i, a) => el && a.indexOf(el) === i);
     openers.forEach(o => o.addEventListener('click', openFn));
+    dlg.addEventListener('stock:open-import', event => {
+      if (importInFlight) { dlg.showModal(); return; }
+      const field = document.getElementById('import-url');
+      if (event.detail) {
+        field.value = event.detail;
+        field.dispatchEvent(new Event('input', {bubbles:true}));
+      }
+      lastImportArgs = null;
+      openFn();
+      dlg.scrollTop = 0;
+      if (!field.value) field.focus();
+    });
     document.getElementById('closeImport')?.addEventListener('click', () => dlg.close());
     // Helpers para la barra de progreso del modal
     function importProgressStart(fmt) {
