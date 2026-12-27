@@ -1,0 +1,17 @@
+{
+  "kind": "canonical-domain-change",
+  "domain": "admira.studio",
+  "canonicalBase": "655286cdf8cf2b853ae8950042d8ad3a6f0874aa",
+  "reason": "Abrir el importador al pegar enlaces o pulsar Intro en Stock y reconocer vídeos ya guardados desde Telegram.",
+  "files": [
+    "stock.html",
+    "en/stock.html",
+    "marca.json",
+    "app.js",
+    "assets/import-clip.mjs",
+    "assets/stock-link-import.mjs",
+    "test/stock-link-import.browser.cjs",
+    "test/stock-link-import.test.mjs"
+  ],
+  "rollback": "vuelta-studio-r7-pre-importar-buscador-20261227"
+}

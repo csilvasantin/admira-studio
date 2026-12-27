@@ -1,22 +1,22 @@
 {
-  "version": "v.27.12.2026.r6.20:47",
-  "deployedAt": "2026-12-27T19:47:45.125580+00:00",
+  "version": "v.27.12.2026.r7.21:04",
+  "deployedAt": "2026-12-27T20:04:36.491608+00:00",
   "author": "DeepAgent Trinity",
   "agent": "DeepAgent Trinity",
   "deployer": "DeepAgent Trinity",
   "machine": "MacStudio",
   "signature": "DeepAgent Trinity · MacStudio",
-  "git": "ed91578bd3a9842e3fa3ab473ef84f81d129cc4e",
-  "gitFull": "ed91578bd3a9842e3fa3ab473ef84f81d129cc4e",
-  "gitShort": "ed91578",
+  "git": "655286cdf8cf2b853ae8950042d8ad3a6f0874aa",
+  "gitFull": "655286cdf8cf2b853ae8950042d8ad3a6f0874aa",
+  "gitShort": "655286c",
   "dirty": false,
   "novedades": [
-    "Stock sustituye Motor por Duración y ordena las piezas de menor a mayor o al revés."
+    "Pega un enlace en el buscador de Stock o pulsa Intro para abrir el importador. Si ya tienes el vídeo, puedes abrir su ficha."
   ],
   "rollback": {
-    "git": "ed91578bd3a9842e3fa3ab473ef84f81d129cc4e",
-    "tag": "vuelta-studio-r6-pre-duracion-20261227",
-    "deployment": "929eb665-4840-4756-a878-d5b15b5a0816"
+    "git": "655286cdf8cf2b853ae8950042d8ad3a6f0874aa",
+    "tag": "vuelta-studio-r7-pre-importar-buscador-20261227",
+    "deployment": "38dfcfb8-6d9a-4692-9b1c-a605b19c546e"
   },
   "sourcePatches": [
     ".source-patches/stock-pairs.json",
@@ -90,7 +90,8 @@
     ".source-patches/creativito-ainimation.json",
     ".source-patches/stock-capsule-covers.json",
     ".source-patches/stock-capsule-tracks.json",
-    ".source-patches/stock-duration.json"
+    ".source-patches/stock-duration.json",
+    ".source-patches/stock-importar-buscador.json"
   ],
   "recoverySource": "35ccb1d1ba295273679828c5deafdee6b17fb4b3",
   "preflightSource": "d8ee131ba84151533cb08ec004b2e43bd35849e5",

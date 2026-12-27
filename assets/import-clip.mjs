@@ -65,7 +65,7 @@ export function formatClipTime(seconds) {
 export function youtubeVideoId(raw) {
   try {
     const u = new URL(raw), host = u.hostname.replace(/^(www|m|music)\./,'');
-    const id = host === 'youtu.be' ? u.pathname.split('/')[1] : host === 'youtube.com' ? u.searchParams.get('v') || u.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]{11})/)?.[1] : '';
+    const id = host === 'youtu.be' ? u.pathname.split('/')[1] : host === 'youtube.com' ? u.searchParams.get('v') || u.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]{11})(?:\/|$)/)?.[1] : '';
     return /^[\w-]{11}$/.test(id || '') ? id : '';
   } catch { return ''; }
 }
