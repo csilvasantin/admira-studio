@@ -1,0 +1,14 @@
+{
+  "kind": "canonical-domain-change",
+  "domain": "admira.studio",
+  "canonicalBase": "46039a5f9b78d11aff9ab6f23b503ec37cf09d8f",
+  "reason": "Reconocer las portadas musicales por el enlace original o por artista y canción de Stock.",
+  "files": [
+    "stock.html",
+    "en/stock.html",
+    "marca.json",
+    "assets/stock-capsule-covers.mjs",
+    "test/stock-capsule-covers.test.mjs"
+  ],
+  "rollback": "vuelta-studio-r5-pre-portadas-artista-20261227"
+}

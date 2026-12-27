@@ -277,7 +277,7 @@
     ],
     [
       "    import {mountStockPairs} from '/assets/stock-pairs.mjs';",
-      "    import {mountStockPairs} from '/assets/stock-pairs.mjs';\n    import {capsuleIndex,capsuleCover,bindCovers} from '/assets/stock-capsule-covers.mjs';\n    let capsuleViews=new Map();"
+      "    import {mountStockPairs} from '/assets/stock-pairs.mjs';\n    import {capsuleIndex,capsuleCover,bindCovers} from '/assets/stock-capsule-covers.mjs?v=20261227-tracks';\n    let capsuleViews=new Map();"
     ],
     [
       "      // CÁPSULA: la columna enseña la CARA DEL VÍDEO que explica. La miniatura la\n      // hereda al publicarse (pixer-eleven la copia del asset que declara en\n      // externalRef). Si no la tiene —activos antiguos o sin externalRef— se cae al\n      // texto con el estilo .stock-capsula.\n      if (isCapsule(it) && it.thumbnail) {\n        return `<img class=\"stock-cover\" src=\"${escAttr(it.thumbnail)}\" alt=\"\" loading=\"lazy\">\n                <span class=\"stock-orientation landscape\" data-role=\"orientation\" title=\"Cápsula de formación\">✦ cápsula</span>`;\n      }\n",
