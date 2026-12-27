@@ -1,22 +1,22 @@
 {
-  "version": "v.27.12.2026.r5.20:17",
-  "deployedAt": "2026-12-27T19:17:54.283927+00:00",
+  "version": "v.27.12.2026.r6.20:47",
+  "deployedAt": "2026-12-27T19:47:45.125580+00:00",
   "author": "DeepAgent Trinity",
   "agent": "DeepAgent Trinity",
   "deployer": "DeepAgent Trinity",
   "machine": "MacStudio",
   "signature": "DeepAgent Trinity · MacStudio",
-  "git": "46039a5f9b78d11aff9ab6f23b503ec37cf09d8f",
-  "gitFull": "46039a5f9b78d11aff9ab6f23b503ec37cf09d8f",
-  "gitShort": "46039a5",
+  "git": "ed91578bd3a9842e3fa3ab473ef84f81d129cc4e",
+  "gitFull": "ed91578bd3a9842e3fa3ab473ef84f81d129cc4e",
+  "gitShort": "ed91578",
   "dirty": false,
   "novedades": [
-    "Las cápsulas del Musicólogo reutilizan la portada de Stock al coincidir artista y canción."
+    "Stock sustituye Motor por Duración y ordena las piezas de menor a mayor o al revés."
   ],
   "rollback": {
-    "git": "46039a5f9b78d11aff9ab6f23b503ec37cf09d8f",
-    "tag": "vuelta-studio-r5-pre-portadas-artista-20261227",
-    "deployment": "666ea7b7-3262-4320-a5f5-86a9cd0c6b6a"
+    "git": "ed91578bd3a9842e3fa3ab473ef84f81d129cc4e",
+    "tag": "vuelta-studio-r6-pre-duracion-20261227",
+    "deployment": "929eb665-4840-4756-a878-d5b15b5a0816"
   },
   "sourcePatches": [
     ".source-patches/stock-pairs.json",
@@ -89,7 +89,8 @@
     ".source-patches/importer-montaje-1021.json",
     ".source-patches/creativito-ainimation.json",
     ".source-patches/stock-capsule-covers.json",
-    ".source-patches/stock-capsule-tracks.json"
+    ".source-patches/stock-capsule-tracks.json",
+    ".source-patches/stock-duration.json"
   ],
   "recoverySource": "35ccb1d1ba295273679828c5deafdee6b17fb4b3",
   "preflightSource": "d8ee131ba84151533cb08ec004b2e43bd35849e5",

@@ -1,0 +1,18 @@
+{
+  "kind": "canonical-domain-change",
+  "domain": "admira.studio",
+  "canonicalBase": "ed91578bd3a9842e3fa3ab473ef84f81d129cc4e",
+  "reason": "Ordenar las piezas visibles de Stock por su duración real y distinguir el tiempo de importación.",
+  "files": [
+    "stock.html",
+    "en/stock.html",
+    "marca.json",
+    "assets/stock-navigation-state.mjs",
+    "assets/stock-duration.mjs",
+    "assets/stock-movie-times.mjs",
+    "scripts/update-stock-movie-times.mjs",
+    "test/stock-sort-head.test.mjs",
+    "test/stock-duration.test.mjs"
+  ],
+  "rollback": "vuelta-studio-r6-pre-duracion-20261227"
+}

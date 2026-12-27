@@ -1,6 +1,6 @@
 export const NAVIGATION_KEY = 'admira:stock:state:v1';
 const types = new Set(['', 'video', 'image', 'audio', 'locucion', 'music', 'twin-npc', 'digital-twin', 'xpaces', 'catalogo', 'animation', 'tiktok', 'furni', 'capsula', 'fallidos']);
-const sorts = new Set(['date-desc', 'date-asc', 'name-asc', 'name-desc']);
+const sorts = new Set(['date-desc', 'date-asc', 'name-asc', 'name-desc', 'duration-asc', 'duration-desc']);
 const text = (value, max = 200) => typeof value === 'string' ? value.slice(0, max) : '';
 const integer = (value, fallback, min, max) => Number.isInteger(Number(value)) && Number(value) >= min && Number(value) <= max ? Number(value) : fallback;
 
