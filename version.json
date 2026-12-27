@@ -1,23 +1,23 @@
 {
-  "version": "v.26.12.2026.r5.23:20",
-  "deployedAt": "2026-12-26T22:20:58.115341+00:00",
+  "version": "v.27.12.2026.r1.12:23",
+  "deployedAt": "2026-12-27T11:23:43.308049+00:00",
   "author": "DeepAgent Trinity",
   "agent": "DeepAgent Trinity",
   "deployer": "DeepAgent Trinity",
   "machine": "MacStudio",
   "signature": "DeepAgent Trinity · MacStudio",
-  "git": "71a68d3ca15aee4b582b72272891f2badcb3140f",
-  "gitFull": "71a68d3ca15aee4b582b72272891f2badcb3140f",
-  "gitShort": "71a68d3",
+  "git": "d10322d654e2bdf8c76814769730179ff7bc5f62",
+  "gitFull": "d10322d654e2bdf8c76814769730179ff7bc5f62",
+  "gitShort": "d10322d",
   "dirty": false,
   "novedades": [
-    "Admira Importer 1.0.20 enviada a revisión con publicación automática, pública y gratuita.",
-    "Google confirmó el envío; la ayuda distingue la versión en revisión de la versión disponible en la tienda."
+    "Admira Importer 1.0.20 publicada en Chrome Web Store, gratuita y disponible para todos.",
+    "La ayuda y el aviso de actualización enlazan la versión aprobada, con marcas de entrada y salida sobre YouTube."
   ],
   "rollback": {
-    "git": "71a68d3ca15aee4b582b72272891f2badcb3140f",
-    "tag": "vuelta-studio-pre-envio-google-1020-20261226",
-    "deployment": "d5c38bd3-9ed2-4756-a004-3b01e83d9299"
+    "git": "d10322d654e2bdf8c76814769730179ff7bc5f62",
+    "tag": "vuelta-studio-pre-publicacion-google-1020-20261227",
+    "deployment": "d2a7d3e5-efec-4bf4-9a9f-5a82bed6027c"
   },
   "sourcePatches": [
     ".source-patches/stock-pairs.json",
@@ -85,7 +85,8 @@
     ".source-patches/assets-generator-move.json",
     ".source-patches/import-video-clip.json",
     ".source-patches/import-youtube-clip-marks.json",
-    ".source-patches/importer-submission-1020.json"
+    ".source-patches/importer-submission-1020.json",
+    ".source-patches/importer-publication-1020.json"
   ],
   "recoverySource": "35ccb1d1ba295273679828c5deafdee6b17fb4b3",
   "preflightSource": "d8ee131ba84151533cb08ec004b2e43bd35849e5",

@@ -1,6 +1,7 @@
 {
-  "version": "1.0.16",
-  "note": "La versión pública comprobada sigue siendo la 1.0.16. La 1.0.20 está enviada a revisión con publicación automática, distribución pública, gratuita y todas las regiones. Sustituye la revisión 1.0.19 cancelada para incorporar las marcas de recorte.",
+  "version": "1.0.20",
+  "note": "La 1.0.20 está publicada en Chrome Web Store: pública, gratuita y disponible en todas las regiones. Incluye las marcas de entrada y salida sobre la barra de YouTube. Instala o actualiza desde la tienda y recarga YouTube; las copias descomprimidas no se actualizan automáticamente.",
   "store": "https://chromewebstore.google.com/detail/admirastudioimporter/empmdckpifcmhnlalcmkpceanaehedhl",
-  "checkedAt": "2026-12-26T22:20:58.115341+00:00"
+  "checkedAt": "2026-12-27T11:23:43.308049+00:00",
+  "publication": "publication-1.0.20.json"
 }

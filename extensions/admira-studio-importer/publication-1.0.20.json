@@ -1,0 +1,18 @@
+{
+  "version": "1.0.20",
+  "status": "published",
+  "checkedAt": "2026-12-27T11:23:43.308049+00:00",
+  "storeUpdatedDate": "2026-12-27",
+  "publicListing": "https://chromewebstore.google.com/detail/admirastudioimporter/empmdckpifcmhnlalcmkpceanaehedhl",
+  "publicListingVersion": "1.0.20",
+  "publicListingAction": "Añadir a Chrome",
+  "developerConsoleStatus": "Publicado - público",
+  "visibility": "public",
+  "regions": "all",
+  "price": "free",
+  "zip": "../AdmiraStudioImporter-v1.0.20.zip",
+  "sha256": "5e9545d7e6d22375ecde1dcedade461cffd9cbc3d1baab3d85b6871d13c3e3ee",
+  "files": 23,
+  "submission": "submission-1.0.20.json",
+  "note": "Fecha de publicación indicada por la ficha y comprobación real; Google no muestra aquí la hora exacta de publicación."
+}
