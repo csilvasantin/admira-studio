@@ -96,9 +96,9 @@
 
         <label class="field" for="subtitleLanguage" id="subtitleField">SUBTÍTULOS / SUBTITLES
           <select id="subtitleLanguage">
-            <option value="none">Sin subtítulos</option>
-            <option value="es">Castellano</option>
-            <option value="en">English</option>
+            <option value="none">Originales · CC</option>
+            <option value="es">Generar en castellano</option>
+            <option value="en">Generar en inglés</option>
           </select>
         </label>
         <label class="field" for="targetFormat">FORMATOS
@@ -109,7 +109,7 @@
             <option value="both">Vertical y horizontal</option>
             <option value="all">Todos los formatos del proyecto</option>
           </select>
-          <small id="formatHelp"></small>
+          <details><summary>Ayuda de formatos</summary><small id="formatHelp"></small></details>
         </label>
 
         </div>
@@ -118,6 +118,7 @@
           IMPORTAR EN ADMIRA STUDIO
           <b aria-hidden="true">↗</b>
         </button>
+        <button id="trimButton" type="submit" disabled hidden>✂ Recortar y unir</button>
         <p class="import-blocked" id="importBlocked" role="status" aria-live="polite" hidden></p>
 
         <label class="field" for="priority">Prioridad de emisión
@@ -128,7 +129,7 @@
           </select>
         </label>
         <label id="queue-option"><input type="checkbox" id="queue"> Añadir al final de una playlist</label>
-        <small id="priority-help">Sin destino, se guarda en Stock.</small>
+        <details><summary>Ayuda de envío</summary><small id="priority-help">Sin destino, se guarda en Stock.</small></details>
         <label class="field">COMENTARIO <small>opcional</small>
           <textarea id="comment" maxlength="500" rows="3" placeholder="Título o notas para encontrarlo en Stock"></textarea>
         </label>

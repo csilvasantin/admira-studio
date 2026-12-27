@@ -118,7 +118,7 @@ export function mountStockImportActions({item, header, detailRoot, stockBase = '
       brand: {...state.brand, ...(state.brand.mode === 'admira' ? {name: 'Admira', logo: ''} : {})}, cards: {...state.cards}};
     setBusy(true); result.replaceChildren(); say(t('Preparando la nueva versión…', 'Preparing the new version…'));
     try {
-      const run = execute || (await import('./stock-import-render.mjs?v=20261028-7185')).executeStockGesture;
+      const run = execute || (await import('./stock-import-render.mjs?v=20261227-cc')).executeStockGesture;
       const answer = await run(item, request, {onStatus: say, signal: controller.signal});
       if (destroyed) return;
       if (!answer?.ok) throw Error(answer?.error || 'action-failed');

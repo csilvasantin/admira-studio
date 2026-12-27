@@ -1,4 +1,5 @@
-import {normalizeClip, sameClip} from './import-clip.mjs';
+import {normalizeClip, sameClip} from './import-clip.mjs?v=21';
+import {cleanCaptions} from './import-captions.mjs';
 // Downloads only. Publishing and paid generation never belong to this retry loop.
 export const IMPORT_NODES = Object.freeze([
   {id:2,kind:'admira-tube-studio',base:'https://macstudio.tail48b61c.ts.net/admira/tube'},
@@ -48,10 +49,13 @@ export async function readImportMedia(response,{maxBytes=100000000,idleMs=15000,
     return new Blob(chunks,{type});
   }catch(error){void reader.cancel().catch(()=>{});throw error;}
 }
-export async function downloadWithFailover({url,format='video',clip=null,nodes=IMPORT_NODES,resume=null,
+export async function downloadWithFailover({url,format='video',clip=null,captions=false,nodes=IMPORT_NODES,resume=null,
   fetcher=fetch,save=async()=>{},onProgress=()=>{},wait=ms=>new Promise(r=>setTimeout(r,ms)),now=()=>Date.now(),
   healthMs=4500,requestMs=12000,idleMs=15000,pollMs=1500,jobMs=210000,statusFailures=3,maxBytes=100000000}={}){
   clip = normalizeClip(clip);
+  if (clip?.segments) jobMs=Math.max(jobMs,31*60*1000);
+  const wantsCC=captions && format==='video';
+  if (resume && (clip?.segments||wantsCC) && (!resume.montage21||!!resume.captions!==!!wantsCC)) resume=null;
   if (resume && !sameClip(clip,resume.clip)) resume=null;
   if (format === 'video') maxBytes = Math.min(maxBytes, 1_000_000_000);
   // A saved node means an existing remote job, not a new preference decision.
@@ -59,7 +63,7 @@ export async function downloadWithFailover({url,format='video',clip=null,nodes=I
   // A machine rejected before a reload may now be healthy. Exclusions belong
   // to this bounded attempt only, never permanently to a saved user job.
   const failed=new Set();let lastError, jobError;
-  async function persist(value){try{await save({...value,...(clip?{clip}:{})});}catch{throw new ImportFailure('import-storage',{terminal:true});}}
+  async function persist(value){try{await save({...value,...(clip?.segments||wantsCC?{montage21:true,captions:wantsCC}:{}),...(clip?{clip}:{})});}catch{throw new ImportFailure('import-storage',{terminal:true});}}
   for(const node of order){
     if(failed.has(node.id))continue;
     let jobId=previous?.id===node.id?resume?.jobId:null;
@@ -69,23 +73,30 @@ export async function downloadWithFailover({url,format='video',clip=null,nodes=I
         const health=await requestJSON(fetcher,target(node,'health'),{},healthMs);
         if(health.ok===false||health.available===false)throw new ImportFailure('import-offline');
         if(clip && health.capabilities?.clip!==true)throw new ImportFailure('import-clip-unavailable');
+        if(clip?.segments && !health.capabilities?.montage)throw new ImportFailure('import-clip-unavailable');
+        if(wantsCC && !health.capabilities?.captions)throw new ImportFailure('import-captions-unavailable');
         await persist({node:node.id,jobId:null,failedNodes:[...failed]});
-        const started=await requestJSON(fetcher,target(node,'start'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url,format,...(clip?{clip}:{})})},requestMs);
+        const started=await requestJSON(fetcher,target(node,'start'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url,format,...(wantsCC?{captions:true}:{}),...(clip?{clip}:{})})},requestMs);
         if(clip && !sameClip(clip,started.clip))throw new ImportFailure('import-clip-mismatch',{terminal:true});
         if(!/^[a-z0-9_-]{1,160}$/i.test(started.jobId||''))throw new ImportFailure('import-invalid-job');
         jobId=started.jobId;await persist({node:node.id,jobId,failedNodes:[...failed]});
       }
-      const begun=now();let misses=0,title='',description='',ready=false;
+      const begun=now();let tracks={},misses=0,title='',description='',ready=false;
       while(now()-begun<jobMs){
         let state;
         try{state=await requestJSON(fetcher,target(node,'status',jobId),{},requestMs);misses=0;}
         catch(error){if(error.terminal||error.status===404||++misses>=statusFailures)throw error;await wait(pollMs);continue;}
         if(state.title)title=String(state.title).slice(0,200);
         onProgress({phase:'downloading',node:node.id,jobId,bytes:state.size||0});
-        if(state.state==='done'){if(clip && !sameClip(clip,state.clip))throw new ImportFailure('import-clip-mismatch',{terminal:true});description=String(state.description||'').slice(0,4000);ready=true;break;}
+        if(state.state==='done'){
+          if(wantsCC){
+            if(!state.captions)throw new ImportFailure('import-captions-unavailable',{terminal:true});
+            tracks=cleanCaptions(state.captions);
+          }
+          if(clip && !sameClip(clip,state.clip))throw new ImportFailure('import-clip-mismatch',{terminal:true});description=String(state.description||'').slice(0,4000);ready=true;break;}
         if(!['running','queued'].includes(state.state)){
           const reason = String(state.error || '');
-          if (reason === 'import-too-large') throw new ImportFailure(reason,{terminal:true});
+          if (reason === 'import-too-large'||reason==='import-edit-failed'||reason==='import-clip-duration-mismatch') throw new ImportFailure(reason,{terminal:true});
           // 10-dic-2026: el nodo manda el motivo real de yt-dlp (detail); se conserva para enseñarlo y decidir si reintentar.
           const failure = new ImportFailure(/timeout/i.test(reason) ? 'import-timeout' : 'import-download');
           failure.detail = String(state.detail || '').slice(0, 240);
@@ -98,7 +109,7 @@ export async function downloadWithFailover({url,format='video',clip=null,nodes=I
       if([401,403].includes(response.status))throw new ImportFailure('import-session',{terminal:true});
       if(!title)try{title=decodeURIComponent(response.headers.get('X-Tube-Title')||'');}catch{}
       const blob=await readImportMedia(response,{maxBytes,idleMs,onProgress:(bytes,total)=>onProgress({phase:'receiving',node:node.id,jobId,bytes,total})});
-      return {blob,title,description,node:node.id,kind:node.kind,jobId,...(clip?{clip}:{})};
+      return {blob,title,description,...(wantsCC?{captions:tracks}:{}),node:node.id,kind:node.kind,jobId,...(clip?{clip}:{})};
     }catch(error){
       if(error.terminal)throw error;
       if(jobId && error instanceof ImportFailure)jobError=error;
@@ -109,5 +120,5 @@ export async function downloadWithFailover({url,format='video',clip=null,nodes=I
   }
   await persist({node:resume?.node??nodes[0]?.id,jobId:null,failedNodes:[...failed],exhausted:true});
   if(jobError)throw jobError;
-  const error=new ImportFailure(clip?'import-clip-unavailable':'import-offline',{terminal:!!clip});error.cause=lastError;throw error;
+  const error=new ImportFailure(wantsCC&&!clip?'import-captions-unavailable':clip?'import-clip-unavailable':'import-offline',{terminal:!!clip});error.cause=lastError;throw error;
 }

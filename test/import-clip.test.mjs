@@ -52,3 +52,35 @@ test('no compatible node never starts a full import',async()=>{
   const h=backend();await assert.rejects(downloadWithFailover({...h.options,nodes:[nodes[1]]}),/import-clip-unavailable/);
   assert.equal(h.starts.length,0);
 });
+test('multiple segments, transitions and original captions round trip without falling back',async()=>{
+ const edit={segments:[{start:1,end:3},{start:10,end:15},{start:50,end:53}],transition:'fade'};
+ const {clipPlan}=await import('../assets/import-clip.mjs');
+ assert.equal(clipPlan(edit).duration,9);
+ assert(!sameClip(edit,{...edit,transition:'cut'}));
+ for(const segments of [[],[clip],[clip,clip],[clip,{start:860,end:900}],Array(33).fill(clip)])assert.throws(()=>normalizeClip({...edit,segments}));
+ const cc={en:'WEBVTT\n\n00:00:00.100 --> 00:00:01.100\nTest\n'};
+ const harness=backend({legacyFirst:true}),payloads=[];
+ const fetcher=async(url,init)=>{
+   if(url.includes('old.test'))return Response.json({ok:true,capabilities:{clip:true}});
+   if(url.endsWith('/health'))return Response.json({ok:true,capabilities:{clip:true,montage:true,captions:true}});
+   if(url.endsWith('/start')){payloads.push(JSON.parse(init.body));return Response.json({jobId:'one',clip:edit});}
+   if(url.includes('/status'))return Response.json({state:'done',clip:edit,captions:cc});
+   return new Response('fixture',{headers:{'Content-Type':'video/mp4'}});
+ };
+ const out=await downloadWithFailover({...harness.options,clip:edit,captions:true,fetcher});
+ assert.deepEqual(out.captions,cc);assert.equal(payloads.length,1);assert.deepEqual(payloads[0].clip,edit);assert.equal(payloads[0].captions,true);
+ const {qualifiesTranslation}=await import('../assets/capsula-traduce.mjs');
+ assert.equal(qualifiesTranslation({type:'video',tags:['capsula','subtitles','subtitulos'],captionLanguages:['es','en']}),false);
+});
+
+test('Stock keeps CC languages distinct and hides retired negative labels in both locales',async()=>{
+  for(const lang of ['en','es']){
+    globalThis.document={documentElement:{lang}};
+    try{
+      const tags=await import('../assets/stock-tag-language.mjs?cc-test='+lang);
+      const old=['sin-subtitulos','subtitles','no-subtitles','subtitulos'];
+      assert.deepEqual(tags.visible(old).map(tags.label),['subtitles','subtitulos']);
+      assert.equal(old.length,4);
+    }finally{delete globalThis.document;}
+  }
+});

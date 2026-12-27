@@ -12,6 +12,11 @@
     return;
   }
   if (params.get('importPanel') !== '1' || params.get('importSource') !== 'chrome') return;
+  window.addEventListener?.('message',event=>{
+    if(event.source!==parent||event.origin!==extensionOrigin||event.data?.type!=='IMPORT_PANEL_EDIT')return;
+    const edit=globalThis.AdmiraClipMarks.edit(event.data.edit);
+    if(edit)document.dispatchEvent(new CustomEvent('admira:clip-edit',{detail:{edit,videoId:event.data.videoId}}));
+  });
   document.addEventListener('admira:clip-selection', event => {
     const selection = globalThis.AdmiraClipMarks.selection(event.detail);
     if (selection) notify('IMPORT_PANEL_CLIP', {selection});

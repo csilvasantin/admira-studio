@@ -159,3 +159,8 @@ footer a:hover { color: var(--green); }
 #panelImport[open] { position: fixed; inset: 0; margin: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; padding: 0; border: 0; background: #020806; color: inherit; display: flex; flex-direction: column; }
 .panel-import-head { display: flex; align-items: center; gap: 12px; padding: 8px; }
 #panelImport iframe { width: 100%; flex: 1; border: 0; }
+
+#trimButton {width:100%;margin-top:7px;min-height:36px;border-radius:8px;color:#83ffc3;background:#061b10;border:1px solid #278556;cursor:pointer;font:600 13px system-ui}
+#trimButton:enabled:hover {background:#0b4224}
+#trimButton:disabled {opacity:.55;cursor:default}
+details summary {color:#78c698;cursor:pointer;font-size:12px}

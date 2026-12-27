@@ -10,12 +10,20 @@
     const url = new URL(location.href);
     return url.searchParams.get('v') || url.pathname.match(/^\/(?:embed|shorts)\/([\w-]{11})/)?.[1] || '';
   };
+  function onEdit(edit) {
+    if(!state?.enabled||state.videoId!==videoId())return;
+    const data={type:'ADMIRA_CLIP_EDIT',videoId:state.videoId,edit};
+    if(embedded){
+      const origin=location.ancestorOrigins?.[0];
+      if(api.origins.has(origin))parent.postMessage({...data,source:'admira-studio-trim'},origin);
+    }else chrome.runtime.sendMessage(data).catch(()=>{});
+  }
   function render() {
     queued = false;
     const player = document.querySelector('.html5-video-player');
     const next = player?.querySelector('.ytp-progress-bar');
     if (track !== next || !layer?.element.isConnected) {
-      layer?.destroy(); track = next; layer = next ? api.mount(next, {en:document.documentElement.lang?.startsWith('en')}) : null;
+      layer?.destroy(); track = next; layer = next ? api.mount(next, {onEdit,en:document.documentElement.lang?.startsWith('en')}) : null;
     }
     const video = player?.querySelector('video');
     const visible = state?.videoId === videoId() && !player?.classList.contains('ad-showing');

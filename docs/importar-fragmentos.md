@@ -1,11 +1,16 @@
-# Importar sólo un fragmento de vídeo
+# Recortar y unir fragmentos de un vídeo
 
-En Stock, pega el enlace en el buscador y pulsa Importar (📥). También funciona en el diálogo del importador y en Importar enlace.
+En Stock, abre el importador, pega el enlace, activa **Recortar vídeo** y pulsa **Ver selección**. Con la extensión 1.0.21 abre **Recortar y unir** desde YouTube. El editor espera a que confirmes la importación aunque uses el modo automático.
 
-1. Activa «Importar sólo un fragmento».
-2. Define **Entrada** y **Salida**. Se admiten segundos, `mm:ss`, `hh:mm:ss` y enlaces de YouTube con `t=`.
-3. La duración aparece debajo de las marcas. «Ver selección» abre la vista previa de YouTube; los botones ⟦ y ⟧ toman el instante actual y las dos barras permiten afinarlo.
-4. Pulsa Importar. El archivo que llega a Stock contiene sólo el intervalo, con su origen y sus marcas. Reimportar ese mismo intervalo reutiliza su pieza; otros intervalos y el vídeo completo tienen identidades diferentes.
+Arrastra las marcas de entrada y salida. Mantén Alt (⌥) y arrastra en un hueco para añadir otro tramo. También puedes pulsar + Tramo. El botón Corte / Fundido elige cómo unirlos. Abre ⛶ junto a Salida para trabajar a pantalla completa.
+
+- Para ajustar una marca puedes escribir segundos, `mm:ss`, `hh:mm:ss` o pegar el enlace con el instante. Con las flechas avanzas una décima y con Mayús y flecha un segundo.
+- Selecciona un número para editar ese tramo. El botón **−** quita el tramo seleccionado. Se admiten hasta 32 tramos por vídeo, ordenados y sin solaparse, de al menos 0,1 s en montajes.
+- La vista previa salta de un tramo al siguiente. En el archivo final el fundido cruza imagen y sonido durante un máximo de medio segundo por unión, limitado a la mitad del tramo más corto de cada par. El total ya descuenta los solapamientos.
+
+El vídeo conserva las pistas WebVTT disponibles de YouTube. En Stock puedes activar o apagar los subtítulos desde el reproductor. El inglés añade #subtitles y el castellano #subtitulos. Los textos ya grabados en la imagen forman parte del vídeo.
+
+Se guardan hasta cuatro pistas VTT, con prioridad para inglés y castellano y preferencia por pistas manuales sobre automáticas. Los tiempos se ajustan al montaje. La opción de generar traducciones es independiente. Las etiquetas negativas antiguas se ocultan en las fichas sin reescribir los datos anteriores.
 
 Ejemplo de Carlos: `https://youtu.be/ly7cXmnB1-Y?t=837`, entrada **13:57**, salida **14:27**, duración **30 s**. Puedes pegar `https://youtu.be/ly7cXmnB1-Y?t=867` en Salida. La vista previa se carga sólo al pulsar su botón.
 
@@ -19,7 +24,14 @@ La **1.0.20 está publicada en [Chrome Web Store](https://chromewebstore.google.
 
 El script incrustado usa `all_frames` sólo para URLs `/embed/` de YouTube, con el mismo origen ya autorizado. Sólo acepta mensajes de su padre en Admira Studio; el panel sólo comunica marcas al vídeo de origen y elimina las marcas al cerrarse. La barra conserva sus clics y controles. Referencia: [scripts de contenido y marcos de Chrome](https://developer.chrome.com/docs/extensions/develop/concepts/content-scripts#specify_frames).
 
-## Contrato y despliegue
+## Despliegue del editor 1.0.21
+
+- Un intervalo conserva el formato original. Varios se envían como `clip: {segments: [{start,end},…], transition: "cut"|"fade"}`. Solo se usan nodos con las capacidades pedidas. Si falla la validación se detiene la importación.
+- El servicio instalado con `scripts/install-tube-montage.py` requiere la base con recortes. En una actualización, comprobar primero los anclajes sin `--apply`, esperar a que el nodo quede libre y reiniciar tras aplicar el cambio.
+- Para volver atrás, restaurar primero Studio desde `vuelta-studio-pre-importador-1021-20261227`, luego Stock desde `vuelta-stock-pre-importador-1021-20261227` y, con el nodo libre, los dos ficheros de Tube guardados con sufijo `.pre-1021-20261227T175116Z`. Reiniciar el servicio y comprobar su disponibilidad.
+- Pruebas con vídeo sintético de 3 tramos, cortes, fundidos, dos pistas y reproducción de subtítulos en Chrome. Sin escrituras de prueba en el Stock público.
+
+## Historial del primer recorte individual
 
 - Campo `clip: {start, end}` en segundos, normalizado a milisegundos, validado en navegador, relay, Tube y Stock.
 - Tube anuncia `capabilities.clip`, devuelve el intervalo en start/status y verifica el archivo final con ffprobe (tolerancia de 0,3 s). Se usa `--download-sections` con `--force-keyframes-at-cuts`.
