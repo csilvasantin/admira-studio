@@ -321,7 +321,7 @@
     ],
     [
       "  import {readNavigation,normalizeNavigation,navigationUrl,saveNavigation} from \"/assets/stock-navigation-state.mjs\";",
-      "  import {readNavigation,normalizeNavigation,navigationUrl,saveNavigation} from \"/assets/stock-navigation-state.mjs?v=20261227-duration\";\n  import {contentSeconds, durationLabel, durationOrder, displayCost} from \"/assets/stock-duration.mjs?v=20261227\";"
+      "  import {readNavigation,normalizeNavigation,navigationUrl,saveNavigation} from \"/assets/stock-navigation-state.mjs?v=20261227-duration\";\n  import {contentSeconds, durationLabel, durationOrder, displayCost} from \"/assets/stock-duration.mjs?v=20261227-r8\";"
     ],
     [
       "    .stock-num{ font-family:ui-monospace,monospace;",
@@ -498,7 +498,10 @@
     "scripts/update-stock-movie-times.mjs",
     "assets/stock-link-import.mjs",
     "test/stock-link-import.test.mjs",
-    "test/stock-link-import.browser.cjs"
+    "test/stock-link-import.browser.cjs",
+    "scripts/install-tube-duration.py",
+    "scripts/tube-duration.cjs",
+    "test/tube-duration.test.cjs"
   ],
   "_por_que_propios": [
     "Existen solo en admira.studio y no tienen equivalente en Pixeria. El sync no los toca",

@@ -1,5 +1,5 @@
 import {clipPlan, formatClipTime, parseClipTime} from './import-clip.mjs?v=21';
-import {movieTimes} from './stock-movie-times.mjs?v=20261227';
+import {movieTimes} from './stock-movie-times.mjs?v=20261227-r8';
 
 // Keep the exact, positive playback time in seconds. costEst records job time.
 function seconds(value) {

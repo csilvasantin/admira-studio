@@ -1,22 +1,22 @@
 {
-  "version": "v.27.12.2026.r7.21:04",
-  "deployedAt": "2026-12-27T20:04:36.491608+00:00",
+  "version": "v.27.12.2026.r8.21:47",
+  "deployedAt": "2026-12-27T20:47:12.992493+00:00",
   "author": "DeepAgent Trinity",
   "agent": "DeepAgent Trinity",
   "deployer": "DeepAgent Trinity",
   "machine": "MacStudio",
   "signature": "DeepAgent Trinity · MacStudio",
-  "git": "655286cdf8cf2b853ae8950042d8ad3a6f0874aa",
-  "gitFull": "655286cdf8cf2b853ae8950042d8ad3a6f0874aa",
-  "gitShort": "655286c",
+  "git": "8b3127d5feea30a870b038eddcc2d1dbd8a162fc",
+  "gitFull": "8b3127d5feea30a870b038eddcc2d1dbd8a162fc",
+  "gitShort": "8b3127d",
   "dirty": false,
   "novedades": [
-    "Pega un enlace en el buscador de Stock o pulsa Intro para abrir el importador. Si ya tienes el vídeo, puedes abrir su ficha."
+    "Stock muestra la duración de los vídeos importados desde Telegram."
   ],
   "rollback": {
-    "git": "655286cdf8cf2b853ae8950042d8ad3a6f0874aa",
-    "tag": "vuelta-studio-r7-pre-importar-buscador-20261227",
-    "deployment": "38dfcfb8-6d9a-4692-9b1c-a605b19c546e"
+    "git": "8b3127d5feea30a870b038eddcc2d1dbd8a162fc",
+    "tag": "vuelta-studio-r8-pre-duracion-telegram-20261227",
+    "deployment": "1bee1a8a-a5a9-4879-bbb9-85b0bae0eb89"
   },
   "sourcePatches": [
     ".source-patches/stock-pairs.json",
@@ -91,7 +91,8 @@
     ".source-patches/stock-capsule-covers.json",
     ".source-patches/stock-capsule-tracks.json",
     ".source-patches/stock-duration.json",
-    ".source-patches/stock-importar-buscador.json"
+    ".source-patches/stock-importar-buscador.json",
+    ".source-patches/stock-telegram-duracion.json"
   ],
   "recoverySource": "35ccb1d1ba295273679828c5deafdee6b17fb4b3",
   "preflightSource": "d8ee131ba84151533cb08ec004b2e43bd35849e5",
