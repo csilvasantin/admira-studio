@@ -20,7 +20,7 @@
       if(q==='on'||q==='off') on = q;              // escape puntual, solo esta carga
     }catch(e){}
     if(on!=='on') return;                          // sitio normal SOLO con ?gate=off explícito
-    var s=document.createElement('script'); s.src='/auth-gate.js?v=27.12.2026.r3.1938';
+    var s=document.createElement('script'); s.src='/auth-gate.js?v=27.12.2026.r4.2013';
     (document.head||document.documentElement).appendChild(s);
   })();
   </script>
@@ -37,7 +37,7 @@
 
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="admiranext-version" content="Admira Studio v.27.12.2026.r3.19:38">
+  <meta name="admiranext-version" content="Admira Studio v.27.12.2026.r4.20:13">
   <link rel="canonical" href="https://www.admira.studio/stock.html">
   <link rel="alternate" hreflang="es" href="https://www.admira.studio/stock.html">
   <link rel="alternate" hreflang="en" href="https://www.admira.studio/en/stock.html">
@@ -52,7 +52,7 @@
   <link rel="stylesheet" href="/assets/admira-design/nav.css" media="print" onload="this.media='all'">
   <link rel="preload" as="style" href="/assets/admira-design/contact-panel.css" onload="this.rel='stylesheet'"><noscript><link rel="stylesheet" href="/assets/admira-design/contact-panel.css"></noscript>
   <script defer src="/assets/admira-design/contact-panel.js"></script>
-  <link rel="stylesheet" href="/workspace.css?v=27.12.2026.r3.1938">
+  <link rel="stylesheet" href="/workspace.css?v=27.12.2026.r4.2013">
   <style>
     /* Contador de elementos en stock (en el título), con flash al crecer */
     .stock-count{ font-variant-numeric:tabular-nums; display:inline-block; }
@@ -259,12 +259,6 @@
     .dist-source{ display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); }
     .dist-source select{ flex:1; background:var(--bg); border:1px solid var(--line-bright); color:var(--matrix); border-radius:6px; padding:6px 8px; font-family:inherit; font-size:12px; }
 
-    /* Una cápsula no tiene portada que enseñar: su contenido ES el texto. La tarjeta
-       lo muestra legible y con scroll propio, que es lo que se va a hacer con él. */
-    .stock-capsula{ width:100%; height:100%; min-height:120px; max-height:260px; overflow:auto;
-      padding:10px 12px; background:#0a140a; color:var(--matrix); font-size:12px; line-height:1.5;
-      white-space:pre-wrap; overflow-wrap:anywhere; text-align:left; }
-
     /* Alta fácil de cápsula Blinkist (Cafebrería) — solo texto, sin DevTools */
 
 
@@ -356,18 +350,18 @@
     .cat-result.sum{ color:var(--muted); border-style:dashed; }
     .cat-result a{ color:var(--matrix); }
   </style>
-  <script defer src="/assets/site-nav.js?v=27.12.2026.r3.1938"></script>
-  <script defer src="/assets/descarga-local.js?v=27.12.2026.r3.1938"></script>
-  <script defer src="/assets/youtube-compartir.js?v=27.12.2026.r3.1938"></script>
-  <script defer src="/assets/capsula-fuente-interactiva.js?v=27.12.2026.r3.1938"></script>
-  <link rel="stylesheet" href="/assets/xpaces/viewer.css?v=27.12.2026.r3.1938">
+  <script defer src="/assets/site-nav.js?v=27.12.2026.r4.2013"></script>
+  <script defer src="/assets/descarga-local.js?v=27.12.2026.r4.2013"></script>
+  <script defer src="/assets/youtube-compartir.js?v=27.12.2026.r4.2013"></script>
+  <script defer src="/assets/capsula-fuente-interactiva.js?v=27.12.2026.r4.2013"></script>
+  <link rel="stylesheet" href="/assets/xpaces/viewer.css?v=27.12.2026.r4.2013">
 <link rel="stylesheet" href="/assets/furniture/editor.css">
-  <link rel="stylesheet" href="/assets/cuadratura.css?v=27.12.2026.r3.1938">
-<script defer src="/assets/ui-locale.js?v=27.12.2026.r3.1938"></script>
-  <link rel="stylesheet" href="/assets/music/cards.css?v=27.12.2026.r3.1938">
-<link rel="stylesheet" href="/assets/stock-capsule-editor.css?v=27.12.2026.r3.1938">
-<link rel="stylesheet" href="/assets/stock-import-actions.css?v=27.12.2026.r3.1938">
-<link rel="stylesheet" href="/assets/stock-detail-shell.css?v=27.12.2026.r3.1938">
+  <link rel="stylesheet" href="/assets/cuadratura.css?v=27.12.2026.r4.2013">
+<script defer src="/assets/ui-locale.js?v=27.12.2026.r4.2013"></script>
+  <link rel="stylesheet" href="/assets/music/cards.css?v=27.12.2026.r4.2013">
+<link rel="stylesheet" href="/assets/stock-capsule-editor.css?v=27.12.2026.r4.2013">
+<link rel="stylesheet" href="/assets/stock-import-actions.css?v=27.12.2026.r4.2013">
+<link rel="stylesheet" href="/assets/stock-detail-shell.css?v=27.12.2026.r4.2013">
 </head>
 <body data-page="stock">
   <p class="stock-session-status" role="status">Checking your Admira Studio session… <a href="">Retry</a></p>
@@ -747,22 +741,25 @@
     </form>
   </dialog>
 
-  <script defer src="/matrix-rain.js?v=27.12.2026.r3.1938"></script>
-  <script src="/app.js?v=27.12.2026.r3.1938"></script>
+  <script defer src="/matrix-rain.js?v=27.12.2026.r4.2013"></script>
+  <script src="/app.js?v=27.12.2026.r4.2013"></script>
   <script src="/assets/content-title.js"></script>
-  <script src="/assets/stock-search.js?v=27.12.2026.r3.1938"></script>
-  <link rel="stylesheet" href="/assets/stock-sync-creative.css?v=27.12.2026.r3.1938">
-  <script src="/assets/stock-sync-core.js?v=27.12.2026.r3.1938"></script>
+  <script src="/assets/stock-search.js?v=27.12.2026.r4.2013"></script>
+  <link rel="stylesheet" href="/assets/stock-sync-creative.css?v=27.12.2026.r4.2013">
+  <script src="/assets/stock-sync-core.js?v=27.12.2026.r4.2013"></script>
   <script type="module" src="/assets/stock-sync-preview.mjs?v=atlas-2"></script>
   <link rel="stylesheet" href="/assets/stock-pairs.css">
-  <script src="/assets/stock-formats.js?v=27.12.2026.r3.1938"></script>
-  <script src="/assets/stock-counts.js?v=27.12.2026.r3.1938"></script>
-  <script src="/assets/stock-destinations.js?v=27.12.2026.r3.1938"></script>
-  <script src="/assets/stock-playlist-progress.js?v=27.12.2026.r3.1938"></script>
-  <script src="/assets/stock-playlist-data.js?v=27.12.2026.r3.1938"></script>
+  <link rel="stylesheet" href="/assets/stock-capsule-covers.css">
+  <script src="/assets/stock-formats.js?v=27.12.2026.r4.2013"></script>
+  <script src="/assets/stock-counts.js?v=27.12.2026.r4.2013"></script>
+  <script src="/assets/stock-destinations.js?v=27.12.2026.r4.2013"></script>
+  <script src="/assets/stock-playlist-progress.js?v=27.12.2026.r4.2013"></script>
+  <script src="/assets/stock-playlist-data.js?v=27.12.2026.r4.2013"></script>
   <script type="module">
     import * as tagLanguage from '/assets/stock-tag-language.mjs?v=20261227-cc';
     import {mountStockPairs} from '/assets/stock-pairs.mjs';
+    import {capsuleIndex,capsuleCover,bindCovers} from '/assets/stock-capsule-covers.mjs';
+    let capsuleViews=new Map();
     import {formatTags,orientation,counterpart,restorePairLabels} from '/assets/stock-pair-core.mjs?v=20261222-index';
   import {durationText,normalizeMusic,isMusic,hasMusicCards,matchesMusicType,cardHtml,bindMusicCards} from "/assets/music/cards.mjs?v=stock-music-20261127";
   import {isXpace, blendFor, xpacePoster} from "/assets/xpaces/catalog.mjs";
@@ -992,14 +989,7 @@
       if (hasMusicCards(it)) return musicPreview(it);
       if (isFurniture3D(it)) return `<img src="${escAttr(it.poster || it.thumbnail)}" alt="${escAttr(it.title)}" loading="lazy"><span class="xpace-badge">Mueble · 3D</span>`;
       if (isXpace(it)) return `<img src="${escAttr(xpacePoster(it, allItems))}" alt="${escAttr(it.title)}" loading="lazy"><span class="xpace-badge">◈ Xpaces · 3D</span>`;
-      // CÁPSULA: la columna enseña la CARA DEL VÍDEO que explica. La miniatura la
-      // hereda al publicarse (pixer-eleven la copia del asset que declara en
-      // externalRef). Si no la tiene —activos antiguos o sin externalRef— se cae al
-      // texto con el estilo .stock-capsula.
-      if (isCapsule(it) && it.thumbnail) {
-        return `<img class="stock-cover" src="${escAttr(it.thumbnail)}" alt="" loading="lazy">
-                <span class="stock-orientation landscape" data-role="orientation" title="Cápsula de formación">✦ cápsula</span>`;
-      }
+      if (isCapsule(it)) return capsuleCover(it,capsuleViews);
       if (isFurni(it)) {
         const fr = it.frames || 1;
         if (fr > 1) {
@@ -1047,13 +1037,6 @@
         const cover = it.thumbnail || '';
         return `${cover ? `<img class="stock-cover" src="${cover}" alt="" loading="lazy">` : '<div class="stock-cover-empty">▶</div>'}
                 ${audioControls(it)}`;
-      }
-      // Una CÁPSULA no se reproduce: se lee. Es el conocimiento que un consejero saca
-      // de una pieza —el cuerpo va en `comment`— y sin este caso caía en el volcado
-      // de JSON de abajo, que es justo lo contrario de poder leerlo.
-      if (isCapsule(it)) {
-        const cuerpo = String(it.comment || it.title || '').trim();
-        return `<div class="stock-capsula">${escText(cuerpo) || '<em>cápsula vacía</em>'}</div>`;
       }
       return `<pre>${JSON.stringify(it).slice(0,200)}</pre>`;
     }
@@ -1411,15 +1394,16 @@
       const idAttr = String(it.id || '').replace(/[^A-Za-z0-9-]/g, '');
       const assetUrl = escAttr(it.url || '');
       const typeLabel = displayType(it);
-      const titleRaw = AdmiraContentTitle(it, 'en');
+      const capsuleView = capsuleViews.get(it.id);
+      const titleRaw = capsuleView?.title || AdmiraContentTitle(it, 'en');
       const titleInline = titleRaw
         ? `<span class="stock-title-inline" title="${escAttr(titleRaw)}">${titleRaw.replace(/</g,'&lt;').slice(0, 90)}${titleRaw.length > 90 ? '…' : ''}</span>`
         : '';
       // Meta de cabecera (sube footer + motor a la línea del badge): motor · coste · fecha
       const headMeta = [verMotor(it.motor), it.costEst, fmtDate(it.createdAt)]
         .filter(Boolean).map(s => String(s).replace(/</g, '&lt;')).join(' · ');
-      const commentRaw = (it.comment || '').trim();
-      const commentSafe = commentRaw.replace(/</g, '&lt;');
+      const commentRaw = capsuleView?.summary ?? (it.comment || '').trim();
+      const commentSafe = escText(commentRaw);
       const commentBlock = commentRaw
         ? `<p class="stock-comment" title="${escAttr(commentRaw)}">💬 ${commentSafe.slice(0, 200)}${commentRaw.length > 200 ? '…' : ''}</p>`
         : '';
@@ -1650,7 +1634,9 @@
       const PC = window.PixeriaCliente, clienteListo = !!(PC && PC.listo && PC.listo());
       if (!clienteListo && clientePendiente() && !clienteEsperaAgotada) { grid.innerHTML = ''; updateStockCount(null); return; }
       if(!window.StockSync.loaded){grid.innerHTML='<p>Cargando creatividades…</p>';return;}
-      formatIndex=StockFormats.index(allItems.filter(it=>!clienteListo||PC.visible(it)));
+      const visibleStock=allItems.filter(it=>!clienteListo||PC.visible(it));
+      formatIndex=StockFormats.index(visibleStock);
+      capsuleViews=capsuleIndex(visibleStock);
       restorePairLabels(formatIndex);
       refreshFormatOptions();
       ADAPT = new Map();
@@ -1706,6 +1692,7 @@
       grid.classList.remove('stock-grid-grouped');
       grid.innerHTML = pageItems.map(pairs.row).join('');
       pairs.hydrate();
+      bindCovers(grid);
       hydrateMediaOrientations();
       observeLazyVideos();
       empty.hidden = items.length > 0;
@@ -1817,20 +1804,21 @@
         media = `${cover ? `<img class="stock-cover" src="${cover}" alt="">` : '<div class="stock-cover-empty">▶</div>'}
                  ${audioControls(it, true)}`;
       } else if (isCapsule(it)) {
-        const cara = it.thumbnail ? `<img class="stock-cover" src="${it.thumbnail}" alt="">` : '';
-        media = `${cara}<pre class="stock-capsula">${String(it.comment || '').trim()}</pre>`;
+        media = capsuleCover(it,capsuleViews,true);
       } else {
         media = `<pre>${JSON.stringify(it, null, 2)}</pre>`;
       }
       lightboxInner.classList.toggle('expanded-media', !hasMusicCards(it) && ['image','audio','music','locucion'].includes(it.type));
       lightboxInner.innerHTML = media;
+      if(isCapsule(it))bindCovers(lightboxInner);
       attachTracks(lightboxInner.querySelector('video'),it);
       // Cápsula desde URL: el tramo del b-roll y el crédito llevan a la fuente (assets/capsula-fuente-interactiva.js).
       try { window.AdmiraCapsulaFuente?.attach(lightboxInner.querySelector('video'), it); } catch (_) {}
-      const titleRaw = AdmiraContentTitle(it, 'en');
+      const capsuleView = capsuleViews.get(it.id);
+      const titleRaw = capsuleView?.title || AdmiraContentTitle(it, 'en');
       const titleBlock = titleRaw ? `<p class="stock-title">${titleRaw.replace(/</g,'&lt;')}</p>` : '';
-      const commentRaw = (it.comment || '').trim();
-      const commentSafe = commentRaw.replace(/</g, '&lt;');
+      const commentRaw = isCapsule(it) ? '' : (capsuleView?.summary ?? (it.comment || '').trim());
+      const commentSafe = escText(commentRaw);
       const commentBlock = commentRaw
         ? `<p class="stock-comment">💬 ${commentSafe}</p>`
         : '';
@@ -3730,7 +3718,7 @@
       .catch(()=>{});
   })();
   </script>
-  <script defer src="/assets/cuadratura.js?v=27.12.2026.r3.1938"></script>
+  <script defer src="/assets/cuadratura.js?v=27.12.2026.r4.2013"></script>
   <script src="/assets/admira-version-watch.js" defer></script>
 </body>
 </html>

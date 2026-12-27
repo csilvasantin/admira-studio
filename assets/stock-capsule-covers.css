@@ -1,0 +1,37 @@
+/* Stock thumbnails use the same frame and crop in list, grid and reader. */
+.capsule-cover {
+  isolation:isolate; position:relative; overflow:hidden; width:100%; aspect-ratio:8/5;
+  color:#fff; font:600 14px/1.2 system-ui,sans-serif; text-align:left;
+  background:#0b211d; container-type:inline-size;
+}
+.stock-card-media > .capsule-cover { position:absolute; inset:0; height:100%; aspect-ratio:auto; }
+.capsule-cover > svg,.capsule-cover > img.capsule-picture {
+  position:absolute; inset:0; width:100%; height:100%; max-height:none; object-fit:cover;
+  object-position:50% 38%; box-shadow:none; border-radius:0; pointer-events:none;
+}
+.capsule-cover > .capsule-picture { opacity:0; }
+.capsule-cover > .capsule-picture.loaded { opacity:1; }
+.capsule-cover:has(.loaded) > svg { visibility:hidden; }
+.capsule-caption {
+  position:absolute; inset:0; display:flex; flex-direction:column; justify-content:end;
+  padding:5%; gap:3px; background:linear-gradient(180deg,transparent 23%,#0004 46%,#000e 100%);
+  text-shadow:0 1px 5px #000; pointer-events:none;
+}
+.capsule-caption strong,.capsule-caption span {
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
+  overflow:hidden; overflow-wrap:anywhere; letter-spacing:normal;
+}
+.capsule-caption strong { font-size:clamp(11px,7cqw,26px); line-height:1.13; }
+.capsule-caption span { color:#b9ffce; font-size:clamp(9px,5.25cqw,15px); line-height:1.2; }
+.stock-lightbox-inner:has(.capsule-reader) { grid-template:minmax(0,1fr)/minmax(0,1fr); }
+.capsule-reader {
+  display:block; min-height:0; width:min(780px,100%); max-height:100%; overflow:auto;
+  border:1px solid var(--line-bright); border-radius:8px; background:#05120b; overscroll-behavior:contain;
+}
+.capsule-reader .capsule-cover {height:clamp(132px,32vh,360px); aspect-ratio:auto}
+.capsule-reader .capsule-caption {padding:16px 5%}
+.capsule-story {
+  font:400 clamp(15px,1.5vw,19px)/1.52 system-ui,sans-serif;
+  color:#ecfff1; white-space:pre-wrap; overflow-wrap:anywhere; text-align:left;
+  user-select:text; padding:22px 5%;
+}
