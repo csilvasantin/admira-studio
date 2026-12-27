@@ -1,0 +1,14 @@
+{
+  "kind": "canonical-domain-change",
+  "domain": "admira.studio",
+  "canonicalBase": "a481ce9737ab3a734b153c7ea48956699f6b27ce",
+  "reason": "Entregar el dibujo de Creativito al editor de interactivos de AInimation con confirmación en Studio.",
+  "files": [
+    "creativito/ainimation.mjs",
+    "creativito/creativito.mjs",
+    "creativito/index.html",
+    "docs/creativito.md",
+    "test/creativito-ainimation.test.mjs"
+  ],
+  "rollback": "vuelta-studio-r3-pre-creativito-ainimation-20261227"
+}

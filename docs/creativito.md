@@ -29,3 +29,9 @@ No hay clave compartida entre los dos sitios. **admira.live se publica antes**: 
 La fila Demo, «Estilo», «Interactuar», «Música», el micrófono, el altavoz del globo y su doble clic para pedir otro consejo pertenecen al escritorio de Win95 y no a la mesa.
 
 `/creativito` con la ventana ya abierta conserva lo que haya en la mesa; en Win95 vuelve a dibujar el logo.
+
+## Interactivos de AInimation
+
+Desde el editor, «Abrir en Admira Studio» abre la mesa en una pestaña con su propia sesión. La dirección solo lleva el sitio de origen, el idioma y un identificador aleatorio. Las dos ventanas verifican el origen, la pestaña y ese identificador. El encargo se rellena en la mesa y espera a que la persona pulse Diseñar. Siguen vigentes los permisos de Studio.
+
+«Usar en AInimation» entrega únicamente una imagen PNG del dibujo actual al editor que abrió la mesa. Si se edita el encargo hay que dibujarlo otra vez. Guardar SVG sigue disponible. El proyecto, la cuenta y los datos del consejero se quedan en sus respectivos sitios.
