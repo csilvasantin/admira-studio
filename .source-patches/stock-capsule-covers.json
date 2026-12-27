@@ -1,0 +1,15 @@
+{
+  "kind": "canonical-domain-change",
+  "domain": "admira.studio",
+  "canonicalBase": "968fe298f25141f35804f04d45b968dc1d5d006e",
+  "reason": "Identificar cada cápsula en Stock por su imagen y leer el guion sin mostrar los datos técnicos.",
+  "files": [
+    "stock.html",
+    "en/stock.html",
+    "marca.json",
+    "assets/stock-capsule-covers.mjs",
+    "assets/stock-capsule-covers.css",
+    "test/stock-capsule-covers.test.mjs"
+  ],
+  "rollback": "vuelta-studio-r4-pre-portadas-capsulas-20261227"
+}
