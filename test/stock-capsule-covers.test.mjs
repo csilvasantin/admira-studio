@@ -34,6 +34,21 @@ test('own artwork wins and the original video ID takes precedence over old Winam
   assert.equal(lookup({...item,comment:JSON.stringify({...data,videoId:'bad/../id'})}).image,'');
 });
 
+test('new tracks use the artist and song together, never a partial or hidden match',()=>{
+  const audio={id:'ab',type:'audio',title:'Grupo and Duo - Muestra (Official Music Video)',thumbnail:poster};
+  assert.equal(lookup(item,audio).image,poster);
+  assert.equal(lookup(item,{...audio,private:true}).image,'');
+  assert.equal(lookup(item,{...audio,title:'Otro autor – Muestra'}).image,'');
+  assert.equal(lookup(item,{...audio,title:'Grupo and Duo – Muestra (Live)'}).image,'');
+  assert.equal(lookup(item,audio,{...audio,id:'cd',thumbnail:poster+'?b'}).image,'');
+  const fromClip=clip=>lookup({...item,comment:JSON.stringify({...data,clip})},audio).image;
+  for(const clip of ['https://youtu.be/123456789ab?t=4','https://www.youtube.com/watch?v=123456789ab'])
+    assert.equal(fromClip(clip),'https://i.ytimg.com/vi/123456789ab/hqdefault.jpg');
+  assert.equal(fromClip('https://www.youtube.com.example.org/watch?v=123456789ab'),poster);
+  assert.equal(lookup({...item,externalRef:'musicologo-cunao:commuter-young-hearts:sabias-que'}).image,
+    'https://i.ytimg.com/vi/ziL-jORBF_M/hqdefault.jpg');
+});
+
 test('never borrow a frame from another song, a hidden item or an ambiguous pair',()=>{
   for(const change of [{title:'Another artist entirely'},{comment:'{"origen":"musicologo-cunao"'},{comment:'x'.repeat(90)},
     {private:true},{oculto:true},{deleted:true},{visibility:'private'},{url:'https://other.invalid/asset.mp4'},{id:'other'}]){

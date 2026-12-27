@@ -71,10 +71,41 @@ function match(it,candidates){
   if(exact.length && scriptKey(exact[0]).length>=32 && exact.every(v=>scriptKey(v)===scriptKey(exact[0])))
     return exact.find(v=>artwork(v) && /horizontal/i.test(v.comment))||exact.find(v=>artwork(v))||exact[0];
 }
+// Winamp can supply a song without its video ID. Reuse an existing cover only
+// if both artist and title match an unambiguous original in this catalogue.
+function trackKey(artist,song){
+  const words=s=>key(s).replace(/&/g,' and ').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  const a=words(artist),t=words(song);
+  return a && t ? a+'|'+t : '';
+}
+function addArtwork(tracks,item){
+  if(isCunao(item))return;
+  const title=titleKey(item.title);
+  const fields=title.split(' · ');
+  if(fields.length!==2)return;
+  const id=trackKey(...fields);
+  if(!id)return;
+  const image=artwork(item);
+  if(!image)return;
+  if(!tracks.has(id))tracks.set(id,image);
+  else if(tracks.get(id)!==image)tracks.set(id,'');
+}
+function sourceId(data){
+  if(typeof data?.videoId==='string' && /^[A-Za-z0-9_-]{11}$/.test(data.videoId))return data.videoId;
+  if(!data?.clip)return;
+  try{
+    const clip=new URL(data.clip);
+    if(clip.protocol!=='https:')return;
+    const id=clip.hostname==='youtu.be'?clip.pathname.slice(1):
+      /^(?:www\.|m\.)?youtube\.com$/.test(clip.hostname)&&clip.pathname==='/watch'?clip.searchParams.get('v'):'';
+    if(id && /^[A-Za-z0-9_-]{11}$/.test(id))return id;
+  }catch{}
+}
 // The first Cuñao scripts made from Winamp had no videoId. Their generated
 // backing clips show turntables, not the artists. These are thumbnail references
 // only, keyed by the exact track, independent of the order and numbers in Stock.
 const trackPosters=new Map([
+  ['commuter-young-hearts','ziL-jORBF_M'],
   ['bill-medley-and-jennifer-warnes-i-ve-had-the-time-of-my-life','4BQLE_RrTSU'],
   ['peter-gabriel-in-your-eyes','kU8OJAOMbPg'],
   ['republica-ready-to-go','1r1zpowRHfo'],
@@ -85,31 +116,32 @@ const trackPosters=new Map([
   ['michael-sembello-maniac','eo-N4HrKE6A'],
   ['michael-jackson-billie-jean','Zi_XLOBDo_Y']
 ]);
-function trackId(it,data){
-  if(typeof data?.videoId==='string' && /^[A-Za-z0-9_-]{11}$/.test(data.videoId))return data.videoId;
+function legacyId(it){
   const slug=/^musicologo-cunao:([a-z0-9-]+):/.exec(it.externalRef||'')?.[1];
   if(slug)return trackPosters.get(slug);
   if(/^capsula-sonora:/.test(it.externalRef||'')){
     return trackPosters.get(titleKey(it.title).replace(/[^a-z0-9]+/g,'-'));
   }
 }
-function describe(it,source){
+function describe(it,source,tracks){
   const data=script(it);
   const title=text(data?.cancion)||text(it.title).replace(/^¿?sabías que[.…? ]*·\s*/i,'');
   const facts=data?.escenas.map(scene=>text(scene?.texto)).filter(Boolean)||[];
   const summary=facts[0]||text(data?.resumenVoz)||(isCunao(it)?'':text(it.comment));
   const body=facts.length ? facts.join('\n\n') : summary;
-  const videoId=trackId(it,data);
-  const yt=videoId ? 'https://i.ytimg.com/vi/'+videoId+'/hqdefault.jpg' : '';
+  const videoPoster=id=>id ? 'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg' : '';
+  const musicImage=videoPoster(sourceId(data)) ||
+    (data && tracks?.get(trackKey(data.artista,data.titulo))) || videoPoster(legacyId(it));
   return {title,summary,body,artist:text(data?.artista),song:text(data?.titulo),isMusic:isCunao(it),
     theme:isCunao(it)?'music':topic(key([it.motor,title,...(Array.isArray(it.tags)?it.tags:[])].join(' '))),
-    image:artwork(it)||yt||artwork(source), frame:videoUrl(source)};
+    image:artwork(it)||musicImage||artwork(source), frame:videoUrl(source)};
 }
 export function capsuleIndex(visible){
-  const byTitle=new Map(), caps=[], index=new Map();
+  const byTitle=new Map(), tracks=new Map(), caps=[], index=new Map();
   for(const item of visible){
     if(!item||item.oculto||item.deleted||item.private||item.visibility==='private')continue;
     if(isCapsule(item)){caps.push(item);continue;}
+    if(['video','audio','music'].includes(item.type) && (item.poster || item.thumbnail))addArtwork(tracks,item);
     if(!['video','image'].includes(item.type))continue;
     if(isCunao(item))index.set(item.id,describe(item));
     const k=titleKey(item.title);
@@ -119,7 +151,7 @@ export function capsuleIndex(visible){
   }
   for(const item of caps){
     const source=match(item,byTitle.get(titleKey(item.title))||[]);
-    const view=describe(item,source);
+    const view=describe(item,source,tracks);
     index.set(item.id,view);
     if(source && view.isMusic)index.set(source.id,view);
   }
