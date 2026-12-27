@@ -314,6 +314,62 @@
     [
       "      const commentRaw = (it.comment || '').trim();\n      const commentSafe = commentRaw.replace(/</g, '&lt;');\n      const commentBlock = commentRaw\n        ? `<p class=\"stock-comment\">",
       "      const commentRaw = isCapsule(it) ? '' : (capsuleView?.summary ?? (it.comment || '').trim());\n      const commentSafe = escText(commentRaw);\n      const commentBlock = commentRaw\n        ? `<p class=\"stock-comment\">"
+    ],
+    [
+      "data-key=\"motor\">Motor <span class=\"stock-sort-arrow\">",
+      "data-key=\"duration\">Duración <span class=\"stock-sort-arrow\">"
+    ],
+    [
+      "  import {readNavigation,normalizeNavigation,navigationUrl,saveNavigation} from \"/assets/stock-navigation-state.mjs\";",
+      "  import {readNavigation,normalizeNavigation,navigationUrl,saveNavigation} from \"/assets/stock-navigation-state.mjs?v=20261227-duration\";\n  import {contentSeconds, durationLabel, durationOrder, displayCost} from \"/assets/stock-duration.mjs?v=20261227\";"
+    ],
+    [
+      "    .stock-num{ font-family:ui-monospace,monospace;",
+      "    .stock-duration { color:var(--ink); font-size:12px; font-variant-numeric:tabular-nums; white-space:nowrap; }\n    .stock-duration:empty { display:none; }\n    #stockSortBar [data-key=\"duration\"] { padding-inline:7px; }\n    @media (max-width:570px) {\n      #stockSortBar { grid-template-columns:repeat(6,minmax(0,1fr)); }\n      #stockSortBar .stock-sort-th { grid-column:span 2; padding-inline:7px; }\n      #stockSortBar .stock-sort-th:nth-last-child(-n+2) { grid-column:span 3; border-top:1px solid var(--line); }\n    }\n    .stock-num{ font-family:ui-monospace,monospace;"
+    ],
+    [
+      "    const trackDurations = new Map();\n    function rememberTrackDuration(event) {\n      const audio = event.target;\n      if (!audio.matches?.('audio[data-track-id]') || !Number.isFinite(audio.duration) || audio.duration <= 0) return;\n      const value = durationText({duration:audio.duration});\n      trackDurations.set(audio.dataset.trackId, value);\n      const badge = audio.parentElement.querySelector('.stock-track-duration');\n      if (badge) { badge.textContent = value; badge.hidden = false; }\n    }",
+      "    const trackDurations = new Map();\n    function stockSeconds(it) {\n      const creative = window.StockSync?.get(it);\n      if (creative) return (creative.adaptations.find(a=>a.id===creative.defaultAdaptation)||creative.adaptations[0])?.seconds;\n      return contentSeconds(it) ?? trackDurations.get(it.url) ?? null;\n    }\n    function rememberTrackDuration(event) {\n      const media = event.target;\n      if (!media.matches?.('audio[data-track-id], video') || !Number.isFinite(media.duration) || media.duration <= 0) return;\n      const card = media.closest('.stock-card');\n      const id = media.dataset.trackId || card?.dataset.id || window.__lightboxItemId;\n      const item = allItems.find(it => it.id === id);\n      if (!item?.url || item.url !== media.getAttribute('src')) return;\n      trackDurations.set(item.url, media.duration);\n      const time = card?.querySelector('.stock-duration');\n      if (time) time.textContent = durationLabel(stockSeconds(item));\n      const badge = media.parentElement.querySelector('.stock-track-duration');\n      if (badge) { badge.textContent = durationText({duration:media.duration}); badge.hidden = false; }\n    }"
+    ],
+    [
+      "const value = trackDurations.get(String(it.id)) || durationText(it);",
+      "const value = durationText({duration:stockSeconds(it)});"
+    ],
+    [
+      "const headMeta = [verMotor(it.motor), it.costEst, fmtDate(it.createdAt)]",
+      "const headMeta = [verMotor(it.motor), displayCost(it), fmtDate(it.createdAt)]"
+    ],
+    [
+      "            <div class=\"stock-card-actions\">",
+      "            <span class=\"stock-duration\" title=\"${language === 'en' ? 'Duration' : 'Duración'}\">${durationLabel(stockSeconds(it))}</span>\n            <div class=\"stock-card-actions\">"
+    ],
+    [
+      "        'motor-asc': (a, b) => String(a.motor || '').localeCompare(String(b.motor || ''), 'es', { sensitivity: 'base' }) || recent(a, b),\n        'motor-desc':(a, b) => String(b.motor || '').localeCompare(String(a.motor || ''), 'es', { sensitivity: 'base' }) || recent(a, b),\n",
+      ""
+    ],
+    [
+      "      const rawSorted = sortItems(items, sortMode);\n      const sorted = filters.origen?rawSorted:StockFormats.representatives(rawSorted,formatIndex,selectedVersions);",
+      "      // Use the duration of the selected rendition before paging.\n      const byDuration = sortMode.startsWith('duration-');\n      const rawSorted = byDuration ? items : sortItems(items, sortMode);\n      const visibleRows = filters.origen ? rawSorted : StockFormats.representatives(rawSorted,formatIndex,selectedVersions);\n      const sorted = byDuration ? durationOrder(visibleRows, sortMode, stockSeconds) : visibleRows;"
+    ],
+    [
+      "format: 'asc', type: 'asc', motor: 'asc'",
+      "format: 'asc', type: 'asc', duration: 'asc'"
+    ],
+    [
+      "        const arrow = b.querySelector('.stock-sort-arrow');",
+      "        b.setAttribute('aria-pressed', String(active));\n        if (b.dataset.key === 'duration') {\n          const descending = active && dir === 'asc';\n          b.title = language === 'en' ? (descending ? 'Longest first' : 'Shortest first') :\n            (descending ? 'De mayor a menor duración' : 'De menor a mayor duración');\n        }\n        const arrow = b.querySelector('.stock-sort-arrow');"
+    ],
+    [
+      "data-key=\"motor\">Engine <span class=\"stock-sort-arrow\">",
+      "data-key=\"duration\">Duration <span class=\"stock-sort-arrow\">"
+    ],
+    [
+      "const sorts = new Set(['date-desc', 'date-asc', 'name-asc', 'name-desc']);",
+      "const sorts = new Set(['date-desc', 'date-asc', 'name-asc', 'name-desc', 'duration-asc', 'duration-desc']);"
+    ],
+    [
+      "['name', 'date', 'format', 'type', 'motor']",
+      "['name', 'date', 'format', 'type', 'duration']"
     ]
   ],
   "_no_se_sustituye": [
@@ -403,7 +459,11 @@
     "docs/creativito.md",
     "assets/stock-capsule-covers.mjs",
     "assets/stock-capsule-covers.css",
-    "test/stock-capsule-covers.test.mjs"
+    "test/stock-capsule-covers.test.mjs",
+    "assets/stock-duration.mjs",
+    "assets/stock-movie-times.mjs",
+    "test/stock-duration.test.mjs",
+    "scripts/update-stock-movie-times.mjs"
   ],
   "_por_que_propios": [
     "Existen solo en admira.studio y no tienen equivalente en Pixeria. El sync no los toca",

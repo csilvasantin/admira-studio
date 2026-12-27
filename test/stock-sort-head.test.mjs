@@ -7,7 +7,7 @@ for (const path of ['stock.html', 'en/stock.html']) {
     const html = readFileSync(new URL('../' + path, import.meta.url), 'utf8');
     assert.equal((html.match(/id="stockSortBar"/g) || []).length, 1);
     assert.match(html, /<\/section>\s*<div class="stock-order-head" id="stockSortBar"/);
-    for (const key of ['name', 'date', 'format', 'type', 'motor']) {
+    for (const key of ['name', 'date', 'format', 'type', 'duration']) {
       assert.match(html, new RegExp(`class="stock-sort-th" data-key="${key}"`));
     }
     assert.match(html, /'format-asc':\s*\(a, b\)/);

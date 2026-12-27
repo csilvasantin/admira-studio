@@ -20,7 +20,7 @@
       if(q==='on'||q==='off') on = q;              // escape puntual, solo esta carga
     }catch(e){}
     if(on!=='on') return;                          // sitio normal SOLO con ?gate=off explícito
-    var s=document.createElement('script'); s.src='/auth-gate.js?v=27.12.2026.r5.2017';
+    var s=document.createElement('script'); s.src='/auth-gate.js?v=27.12.2026.r6.2047';
     (document.head||document.documentElement).appendChild(s);
   })();
   </script>
@@ -37,7 +37,7 @@
 
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="admiranext-version" content="Admira Studio v.27.12.2026.r5.20:17">
+  <meta name="admiranext-version" content="Admira Studio v.27.12.2026.r6.20:47">
   <link rel="canonical" href="https://www.admira.studio/stock.html">
   <link rel="alternate" hreflang="es" href="https://www.admira.studio/stock.html">
   <link rel="alternate" hreflang="en" href="https://www.admira.studio/en/stock.html">
@@ -52,11 +52,19 @@
   <link rel="stylesheet" href="/assets/admira-design/nav.css" media="print" onload="this.media='all'">
   <link rel="preload" as="style" href="/assets/admira-design/contact-panel.css" onload="this.rel='stylesheet'"><noscript><link rel="stylesheet" href="/assets/admira-design/contact-panel.css"></noscript>
   <script defer src="/assets/admira-design/contact-panel.js"></script>
-  <link rel="stylesheet" href="/workspace.css?v=27.12.2026.r5.2017">
+  <link rel="stylesheet" href="/workspace.css?v=27.12.2026.r6.2047">
   <style>
     /* Contador de elementos en stock (en el título), con flash al crecer */
     .stock-count{ font-variant-numeric:tabular-nums; display:inline-block; }
     /* ID único del asset (= /playN en admira.tv) */
+    .stock-duration { color:var(--ink); font-size:12px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .stock-duration:empty { display:none; }
+    #stockSortBar [data-key="duration"] { padding-inline:7px; }
+    @media (max-width:570px) {
+      #stockSortBar { grid-template-columns:repeat(6,minmax(0,1fr)); }
+      #stockSortBar .stock-sort-th { grid-column:span 2; padding-inline:7px; }
+      #stockSortBar .stock-sort-th:nth-last-child(-n+2) { grid-column:span 3; border-top:1px solid var(--line); }
+    }
     .stock-num{ font-family:ui-monospace,monospace; font-size:11px; font-weight:700; color:#9bff6a; border:1px solid rgba(118,185,0,.45); border-radius:6px; padding:1px 6px; background:rgba(40,70,10,.4); letter-spacing:.04em; }
     .stock-count.bump{ animation:stockBump .65s ease; }
     @keyframes stockBump{ 0%{ transform:scale(1) } 30%{ transform:scale(1.22); text-shadow:0 0 22px currentColor } 100%{ transform:scale(1) } }
@@ -350,18 +358,18 @@
     .cat-result.sum{ color:var(--muted); border-style:dashed; }
     .cat-result a{ color:var(--matrix); }
   </style>
-  <script defer src="/assets/site-nav.js?v=27.12.2026.r5.2017"></script>
-  <script defer src="/assets/descarga-local.js?v=27.12.2026.r5.2017"></script>
-  <script defer src="/assets/youtube-compartir.js?v=27.12.2026.r5.2017"></script>
-  <script defer src="/assets/capsula-fuente-interactiva.js?v=27.12.2026.r5.2017"></script>
-  <link rel="stylesheet" href="/assets/xpaces/viewer.css?v=27.12.2026.r5.2017">
+  <script defer src="/assets/site-nav.js?v=27.12.2026.r6.2047"></script>
+  <script defer src="/assets/descarga-local.js?v=27.12.2026.r6.2047"></script>
+  <script defer src="/assets/youtube-compartir.js?v=27.12.2026.r6.2047"></script>
+  <script defer src="/assets/capsula-fuente-interactiva.js?v=27.12.2026.r6.2047"></script>
+  <link rel="stylesheet" href="/assets/xpaces/viewer.css?v=27.12.2026.r6.2047">
 <link rel="stylesheet" href="/assets/furniture/editor.css">
-  <link rel="stylesheet" href="/assets/cuadratura.css?v=27.12.2026.r5.2017">
-<script defer src="/assets/ui-locale.js?v=27.12.2026.r5.2017"></script>
-  <link rel="stylesheet" href="/assets/music/cards.css?v=27.12.2026.r5.2017">
-<link rel="stylesheet" href="/assets/stock-capsule-editor.css?v=27.12.2026.r5.2017">
-<link rel="stylesheet" href="/assets/stock-import-actions.css?v=27.12.2026.r5.2017">
-<link rel="stylesheet" href="/assets/stock-detail-shell.css?v=27.12.2026.r5.2017">
+  <link rel="stylesheet" href="/assets/cuadratura.css?v=27.12.2026.r6.2047">
+<script defer src="/assets/ui-locale.js?v=27.12.2026.r6.2047"></script>
+  <link rel="stylesheet" href="/assets/music/cards.css?v=27.12.2026.r6.2047">
+<link rel="stylesheet" href="/assets/stock-capsule-editor.css?v=27.12.2026.r6.2047">
+<link rel="stylesheet" href="/assets/stock-import-actions.css?v=27.12.2026.r6.2047">
+<link rel="stylesheet" href="/assets/stock-detail-shell.css?v=27.12.2026.r6.2047">
 </head>
 <body data-page="stock">
   <p class="stock-session-status" role="status">Checking your Admira Studio session… <a href="">Retry</a></p>
@@ -472,7 +480,7 @@
       <button type="button" class="stock-sort-th" data-key="date">Date <span class="stock-sort-arrow">⇅</span></button>
       <button type="button" class="stock-sort-th" data-key="format">Format <span class="stock-sort-arrow">⇅</span></button>
       <button type="button" class="stock-sort-th" data-key="type">Type <span class="stock-sort-arrow">⇅</span></button>
-      <button type="button" class="stock-sort-th" data-key="motor">Engine <span class="stock-sort-arrow">⇅</span></button>
+      <button type="button" class="stock-sort-th" data-key="duration">Duration <span class="stock-sort-arrow">⇅</span></button>
     </div>
 
     <section>
@@ -741,20 +749,20 @@
     </form>
   </dialog>
 
-  <script defer src="/matrix-rain.js?v=27.12.2026.r5.2017"></script>
-  <script src="/app.js?v=27.12.2026.r5.2017"></script>
+  <script defer src="/matrix-rain.js?v=27.12.2026.r6.2047"></script>
+  <script src="/app.js?v=27.12.2026.r6.2047"></script>
   <script src="/assets/content-title.js"></script>
-  <script src="/assets/stock-search.js?v=27.12.2026.r5.2017"></script>
-  <link rel="stylesheet" href="/assets/stock-sync-creative.css?v=27.12.2026.r5.2017">
-  <script src="/assets/stock-sync-core.js?v=27.12.2026.r5.2017"></script>
+  <script src="/assets/stock-search.js?v=27.12.2026.r6.2047"></script>
+  <link rel="stylesheet" href="/assets/stock-sync-creative.css?v=27.12.2026.r6.2047">
+  <script src="/assets/stock-sync-core.js?v=27.12.2026.r6.2047"></script>
   <script type="module" src="/assets/stock-sync-preview.mjs?v=atlas-2"></script>
   <link rel="stylesheet" href="/assets/stock-pairs.css">
   <link rel="stylesheet" href="/assets/stock-capsule-covers.css">
-  <script src="/assets/stock-formats.js?v=27.12.2026.r5.2017"></script>
-  <script src="/assets/stock-counts.js?v=27.12.2026.r5.2017"></script>
-  <script src="/assets/stock-destinations.js?v=27.12.2026.r5.2017"></script>
-  <script src="/assets/stock-playlist-progress.js?v=27.12.2026.r5.2017"></script>
-  <script src="/assets/stock-playlist-data.js?v=27.12.2026.r5.2017"></script>
+  <script src="/assets/stock-formats.js?v=27.12.2026.r6.2047"></script>
+  <script src="/assets/stock-counts.js?v=27.12.2026.r6.2047"></script>
+  <script src="/assets/stock-destinations.js?v=27.12.2026.r6.2047"></script>
+  <script src="/assets/stock-playlist-progress.js?v=27.12.2026.r6.2047"></script>
+  <script src="/assets/stock-playlist-data.js?v=27.12.2026.r6.2047"></script>
   <script type="module">
     import * as tagLanguage from '/assets/stock-tag-language.mjs?v=20261227-cc';
     import {mountStockPairs} from '/assets/stock-pairs.mjs';
@@ -764,7 +772,8 @@
   import {durationText,normalizeMusic,isMusic,hasMusicCards,matchesMusicType,cardHtml,bindMusicCards} from "/assets/music/cards.mjs?v=stock-music-20261127";
   import {isXpace, blendFor, xpacePoster} from "/assets/xpaces/catalog.mjs";
   import {isFurniture3D} from "/assets/furniture/catalog.mjs";
-  import {readNavigation,normalizeNavigation,navigationUrl,saveNavigation} from "/assets/stock-navigation-state.mjs";
+  import {readNavigation,normalizeNavigation,navigationUrl,saveNavigation} from "/assets/stock-navigation-state.mjs?v=20261227-duration";
+  import {contentSeconds, durationLabel, durationOrder, displayCost} from "/assets/stock-duration.mjs?v=20261227";
   import {mountStockProcessDock} from "/assets/stock-process-dock.mjs?v=20261024-1";
   import {mountStockImportActions} from "/assets/stock-import-actions.mjs?v=20261227-cc";
   (function () {
@@ -968,20 +977,30 @@
       return `background-image:url('${url}');background-repeat:no-repeat;background-size:${n * 100}% 100%;background-position:${pos}% center;image-rendering:pixelated;`;
     }
     const trackDurations = new Map();
+    function stockSeconds(it) {
+      const creative = window.StockSync?.get(it);
+      if (creative) return (creative.adaptations.find(a=>a.id===creative.defaultAdaptation)||creative.adaptations[0])?.seconds;
+      return contentSeconds(it) ?? trackDurations.get(it.url) ?? null;
+    }
     function rememberTrackDuration(event) {
-      const audio = event.target;
-      if (!audio.matches?.('audio[data-track-id]') || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
-      const value = durationText({duration:audio.duration});
-      trackDurations.set(audio.dataset.trackId, value);
-      const badge = audio.parentElement.querySelector('.stock-track-duration');
-      if (badge) { badge.textContent = value; badge.hidden = false; }
+      const media = event.target;
+      if (!media.matches?.('audio[data-track-id], video') || !Number.isFinite(media.duration) || media.duration <= 0) return;
+      const card = media.closest('.stock-card');
+      const id = media.dataset.trackId || card?.dataset.id || window.__lightboxItemId;
+      const item = allItems.find(it => it.id === id);
+      if (!item?.url || item.url !== media.getAttribute('src')) return;
+      trackDurations.set(item.url, media.duration);
+      const time = card?.querySelector('.stock-duration');
+      if (time) time.textContent = durationLabel(stockSeconds(item));
+      const badge = media.parentElement.querySelector('.stock-track-duration');
+      if (badge) { badge.textContent = durationText({duration:media.duration}); badge.hidden = false; }
     }
     for (const host of [grid, lightboxInner]) {
       host.addEventListener('loadedmetadata', rememberTrackDuration, true);
       host.addEventListener('durationchange', rememberTrackDuration, true);
     }
     function audioControls(it, autoplay = false) {
-      const value = trackDurations.get(String(it.id)) || durationText(it);
+      const value = durationText({duration:stockSeconds(it)});
       return `<audio data-track-id="${escAttr(it.id)}" src="${escAttr(it.url)}" controls preload="metadata" ${autoplay ? 'autoplay' : ''}></audio>
               <span class="stock-track-duration" ${value ? '' : 'hidden'}>${value}</span>`;
     }
@@ -1400,7 +1419,7 @@
         ? `<span class="stock-title-inline" title="${escAttr(titleRaw)}">${titleRaw.replace(/</g,'&lt;').slice(0, 90)}${titleRaw.length > 90 ? '…' : ''}</span>`
         : '';
       // Meta de cabecera (sube footer + motor a la línea del badge): motor · coste · fecha
-      const headMeta = [verMotor(it.motor), it.costEst, fmtDate(it.createdAt)]
+      const headMeta = [verMotor(it.motor), displayCost(it), fmtDate(it.createdAt)]
         .filter(Boolean).map(s => String(s).replace(/</g, '&lt;')).join(' · ');
       const commentRaw = capsuleView?.summary ?? (it.comment || '').trim();
       const commentSafe = escText(commentRaw);
@@ -1423,6 +1442,7 @@
               ${StockFormats.visual(it) ? orientationBadgeHtml(it) : ''}
             </span>
             ${it.num ? `<span class="stock-num" title="ID único del asset · llámalo con /play${it.num} en admira.tv">#${it.num}</span>` : ''}
+            <span class="stock-duration" title="${language === 'en' ? 'Duration' : 'Duración'}">${durationLabel(stockSeconds(it))}</span>
             <div class="stock-card-actions">
               <a class="stock-card-btn" href="${escAttr(ainimationImportHref(it))}" target="_blank" rel="noopener" title="Editar en AInimation" aria-label="Editar en AInimation" data-act="ainimation"><span aria-hidden="true">AI</span></a>
               <button type="button" class="stock-card-btn" data-act="playlist" title="Añadir a una playlist" aria-label="Añadir a playlist"><span aria-hidden="true">🎵</span></button>
@@ -1464,8 +1484,6 @@
         'format-desc': (a, b) => format(b).localeCompare(format(a), 'en', { sensitivity: 'base' }) || recent(a, b),
         'type-asc':  (a, b) => ((TYPE_ORDER[displayType(a)] ?? 99) - (TYPE_ORDER[displayType(b)] ?? 99)) || recent(a, b),
         'type-desc': (a, b) => ((TYPE_ORDER[displayType(b)] ?? 99) - (TYPE_ORDER[displayType(a)] ?? 99)) || recent(a, b),
-        'motor-asc': (a, b) => String(a.motor || '').localeCompare(String(b.motor || ''), 'es', { sensitivity: 'base' }) || recent(a, b),
-        'motor-desc':(a, b) => String(b.motor || '').localeCompare(String(a.motor || ''), 'es', { sensitivity: 'base' }) || recent(a, b),
       };
       sorted.sort(comparators[mode] || recent);
       return sorted;
@@ -1676,8 +1694,11 @@
         if (filters.q && !window.AdmiraStockSearch.matches({...it,tags:tagLanguage.aliases(it.tags)},filters.q)) return false;
         return true;
       });
-      const rawSorted = sortItems(items, sortMode);
-      const sorted = filters.origen?rawSorted:StockFormats.representatives(rawSorted,formatIndex,selectedVersions);
+      // Use the duration of the selected rendition before paging.
+      const byDuration = sortMode.startsWith('duration-');
+      const rawSorted = byDuration ? items : sortItems(items, sortMode);
+      const visibleRows = filters.origen ? rawSorted : StockFormats.representatives(rawSorted,formatIndex,selectedVersions);
+      const sorted = byDuration ? durationOrder(visibleRows, sortMode, stockSeconds) : visibleRows;
       if (filters.origen) sorted.sort((a, b) => (b.id === filters.origen) - (a.id === filters.origen));
       currentView = sorted; // las flechas del lightbox recorren esta lista (cruza páginas)
 
@@ -2446,12 +2467,18 @@
       dlg.showModal();
     });
     // Sortable header: click toggles asc/desc and persists between sessions.
-    const SORT_DEFAULT_DIR = { name: 'asc', date: 'desc', format: 'asc', type: 'asc', motor: 'asc' };
+    const SORT_DEFAULT_DIR = { name: 'asc', date: 'desc', format: 'asc', type: 'asc', duration: 'asc' };
     function applySortIndicators() {
       const [key, dir] = sortMode.split('-');
       sortBar.querySelectorAll('.stock-sort-th').forEach(b => {
         const active = b.dataset.key === key;
         b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', String(active));
+        if (b.dataset.key === 'duration') {
+          const descending = active && dir === 'asc';
+          b.title = language === 'en' ? (descending ? 'Longest first' : 'Shortest first') :
+            (descending ? 'De mayor a menor duración' : 'De menor a mayor duración');
+        }
         const arrow = b.querySelector('.stock-sort-arrow');
         if (arrow) arrow.textContent = active ? (dir === 'asc' ? '▲' : '▼') : '⇅';
       });
@@ -3718,7 +3745,7 @@
       .catch(()=>{});
   })();
   </script>
-  <script defer src="/assets/cuadratura.js?v=27.12.2026.r5.2017"></script>
+  <script defer src="/assets/cuadratura.js?v=27.12.2026.r6.2047"></script>
   <script src="/assets/admira-version-watch.js" defer></script>
 </body>
 </html>
