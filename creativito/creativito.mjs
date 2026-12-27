@@ -45,3 +45,8 @@ addEventListener('message', evento => {
   if (evento.data?.tipo === 'creativito:maximizada') $('#asistf').classList.toggle('max', evento.data.si === true);
 });
 if (parent !== window) parent.postMessage({tipo: 'creativito:lista'}, location.origin);
+
+if (window === top && window.opener && new URLSearchParams(location.search).has('ainimation')) {
+  const {connectEditor} = await import('./ainimation.mjs');
+  connectEditor({preparar, en, ultimo: () => dibujado});
+}
