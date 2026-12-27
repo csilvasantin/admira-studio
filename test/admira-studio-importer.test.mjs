@@ -106,7 +106,8 @@ test('subtítulos EN, ES o ninguno combinados con los cuatro formatos respetan l
   const api = importerApi();
   for (const language of ['none', 'es', 'en']) for (const targetFormat of ['original', 'vertical', 'horizontal', 'both']) {
     const tags = api.tagsForImport({format:'video',subtitleLanguage:language,targetFormat,tags:'#cliente, #subtitulos-es, #adaptar-horizontal'}).split(', ');
-    assert.ok(tags.includes({none:'sin-subtitulos',es:'subtitulos-es',en:'subtitles-en'}[language]));
+    assert.ok(!tags.includes('sin-subtitulos'));
+    if(language!=='none')assert.ok(tags.includes({es:'subtitulos-es',en:'subtitles-en'}[language]));
     assert.ok(tags.includes({original:'formato-original',vertical:'adaptar-vertical',horizontal:'adaptar-horizontal',both:'adaptar-ambos'}[targetFormat]));
     assert.ok(tags.includes('cliente'));
     if (language !== 'es') assert.ok(!tags.includes('subtitulos-es'));
@@ -215,4 +216,10 @@ test('panel: subtítulos y formato son por vídeo, se desactivan en audio y no q
   assert.equal(messages.length, 1); assert.equal(saved.length, 1);
   assert.match(element('status').textContent, /máximo (?:es )?22/);
   assert.equal(element('importButton').disabled, false);
+});
+test('explicit editing bypasses automatic import without adding a negative tag',()=>{
+  const api=importerApi();
+  const url=new URL(api.handoffUrl({url:'https://youtu.be/fixture0001',format:'video',trim:true,autostart:true,tags:'cliente,sin-subtitulos',subtitleLanguage:'none'}));
+  assert.equal(url.searchParams.get('importTrim'),'1');assert.equal(url.searchParams.get('importAutostart'),'0');
+  assert.equal(url.searchParams.get('importTags'),'cliente');
 });

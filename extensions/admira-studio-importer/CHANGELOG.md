@@ -1,5 +1,11 @@
 # Novedades de AdmiraStudioImporter
 
+## 1.0.21 · Recortar y unir
+
+- Arrastra las marcas de entrada y salida. Mantén Alt (⌥) y arrastra en un hueco para añadir otro tramo. También puedes pulsar + Tramo. El botón Corte / Fundido elige cómo unirlos. Abre ⛶ junto a Salida para trabajar a pantalla completa.
+- El vídeo conserva las pistas WebVTT disponibles de YouTube. En Stock puedes activar o apagar los subtítulos desde el reproductor. El inglés añade #subtitles y el castellano #subtitulos. Los textos ya grabados en la imagen forman parte del vídeo.
+- Ayuda plegable y acceso directo desde el panel, incluso si está activa la importación automática. Mismos permisos.
+
 ## 1.0.20 · Marcas de recorte en YouTube
 
 - Entrada verde, salida ámbar y franja del tramo elegido sobre la barra de YouTube y del vídeo incrustado del importador.

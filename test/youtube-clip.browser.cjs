@@ -12,7 +12,7 @@ const fixture=`<!doctype html><html lang="es"><head><style>body{margin:0;backgro
   await page.goto('https://www.youtube.com/watch?v=fixture0001');
   await page.evaluate(()=>{
    Object.defineProperty(document.querySelector('video'),'duration',{value:270,configurable:true});
-   window.chrome={runtime:{id:'test-extension',onMessage:{addListener:fn=>{window.receiveMarks=fn;}}}};
+   window.edits=[];window.chrome={runtime:{id:'test-extension',sendMessage:async msg=>window.edits.push(msg),onMessage:{addListener:fn=>{window.receiveMarks=fn;}}}};
   });
   for(const file of ['clip-marks.js','youtube-clip.js'])await page.addScriptTag({path:path.join(extension,file)});
   const send=async(fields,sender='test-extension')=>page.evaluate(({fields,sender})=>window.receiveMarks({type:'ADMIRA_CLIP_SELECTION',selection:{videoId:'fixture0001',enabled:true,start:42.31,end:223.087,...fields}},{id:sender}),{fields,sender});
@@ -27,7 +27,16 @@ const fixture=`<!doctype html><html lang="es"><head><style>body{margin:0;backgro
   }
   // The drawing never captures clicks intended for YouTube's native seek bar.
   assert.equal(await overlay.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
-  await send({start:60,end:120});
+  const rect=await page.locator('.ytp-progress-bar').boundingBox();
+  const point=await page.locator('.admira-clip-point[data-point=start]').boundingBox();
+  await page.mouse.move(point.x+point.width/2,point.y+point.height/2);
+  await page.mouse.down();await page.mouse.move(rect.x+rect.width/3,rect.y,{steps:4});await page.mouse.up();
+  const edit=await page.evaluate(()=>window.edits.at(-1));
+  assert.equal(edit.type,'ADMIRA_CLIP_EDIT');assert.equal(edit.edit.kind,'start');
+  assert(Math.abs(edit.edit.to-90)<0.2);
+  await send({start:60,end:120,others:[{start:156,end:187}]});
+  await page.locator('.admira-clip-range').waitFor();
+
   await page.waitForFunction(()=>document.querySelector('.admira-clip-label').textContent.includes('1:00'));
   await send({start:0,end:10},'untrusted-extension');
   assert.match(await overlay.getAttribute('aria-label'),/1:00.*2:00/);

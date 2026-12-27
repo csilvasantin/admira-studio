@@ -31,6 +31,6 @@ test('runImport: uno detrás de otro, con hasta 2 reintentos y el motivo real en
   const app = readFileSync('app.js', 'utf8');
   assert.match(app, /for \(let intento = 0; r && !r\.ok && r\.retry && intento < IMPORT_RETRY_DELAYS\.length && importRetryable\(r\.retry\); intento\+\+\)/);
   assert.match(app, /const msg = \(messages\[reason\] \|\| reason\) \+ \(detail \? ' · ' \+ detail : ''\);/);
-  assert.match(app, /import-failover\.mjs\?v=clip-1/);
+  assert.match(app, /import-failover\.mjs\?v=21/);
   assert.doesNotMatch(app, /import-failover\.mjs\?v=long-20261125/);
 });

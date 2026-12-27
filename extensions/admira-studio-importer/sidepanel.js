@@ -107,6 +107,11 @@ function updateImportAvailability() {
   hint.hidden = !project;
   const reason = importBlockReason();
   ui.button.disabled = importing || !!reason;
+  const trimButton=document.getElementById('trimButton');
+  if(trimButton){
+    trimButton.disabled=ui.button.disabled;
+    trimButton.hidden=!AdmiraImporter.videoId(context?.url);
+  }
   ui.button.setAttribute('aria-busy', String(importing || (projectChecking && !projectSession)));
   ui.blocked.textContent = reason;
   ui.blocked.hidden = !reason;
@@ -544,6 +549,8 @@ async function runPanelImport(target, openerTabId) {
   const back = document.getElementById('panelImportBack');
   const frame = document.createElement('iframe');
   frame.title = 'Importación en curso';
+  frame.allow='fullscreen';
+  frame.allowFullscreen=true;
   const url = new URL(target);
   url.hostname = 'admira.studio';
   url.pathname = importLanguage === 'en' ? '/en/stock' : '/stock';
@@ -556,11 +563,20 @@ async function runPanelImport(target, openerTabId) {
   let cleanup = () => {};
   try {
     const destination = await new Promise((resolve, reject) => {
+      let currentVideo='';
+      function editFromTab(msg,sender){
+        if(sender.id!==chrome.runtime.id||sender.tab?.id!==openerTabId||sender.frameId!==0||
+           msg?.type!=='ADMIRA_CLIP_EDIT'||!currentVideo||msg.videoId!==currentVideo)return;
+        const edit=globalThis.AdmiraClipMarks.edit(msg.edit);
+        if(edit)frame.contentWindow?.postMessage({type:'IMPORT_PANEL_EDIT',videoId:currentVideo,edit},url.origin);
+      }
+      chrome.runtime?.onMessage?.addListener(editFromTab);
       let saved = false;
       let settled = false;
       cleanup = () => {
         clearTimeout(loadTimer);
         clearTimeout(resultTimer);
+        chrome.runtime?.onMessage?.removeListener?.(editFromTab);
         window.removeEventListener('message', receive);
         back.removeEventListener('click', cancel);
         frame.removeEventListener('error', failed);
@@ -596,6 +612,7 @@ async function runPanelImport(target, openerTabId) {
         const data = event.data;
         if (data?.type === 'IMPORT_PANEL_CLIP' && Number.isInteger(openerTabId)) {
           const selection = globalThis.AdmiraClipMarks.selection(data.selection);
+          currentVideo=selection?.enabled?selection.videoId:'';
           if (selection) chrome.tabs.sendMessage(openerTabId, {type:'ADMIRA_CLIP_SELECTION', selection}).catch(() => {});
         }
         if (data?.type === 'IMPORT_PANEL_READY') {
@@ -651,6 +668,7 @@ ui.form.addEventListener('submit', async event => {
   const projectId = selectedProject();
   if (!context || importing || projectId === null) return;
   const account = projectSession.account;
+  const trim=event.submitter?.id==='trimButton';
   const format = AdmiraImporter.videoId(context.url) ? selectedMediaFormat() : 'auto';
   if (!format) return;
   const data = {
@@ -663,7 +681,7 @@ ui.form.addEventListener('submit', async event => {
     projectName: projectSession.projects.find(project => project.id === projectId)?.name,
     priority:Number(priorityInput.value || 2),
     queue:queueInput.checked,
-    autostart: ui.autostart.checked,
+    autostart: !trim && ui.autostart.checked, trim,
     subtitleLanguage: ['video', 'both'].includes(format) ? ui.subtitleLanguage.value : '',
     targetFormat: ['video', 'both', 'auto'].includes(format) ? ui.targetFormat.value : '',
   };
@@ -677,7 +695,7 @@ ui.form.addEventListener('submit', async event => {
     // Validate before opening a tab or saving preferences. The background repeats
     // this validation when it builds the handoff.
     AdmiraImporter.tagsForImport(data);
-    await chrome.storage.sync.set({ ...(format !== 'auto' ? {format} : {}), autostart: data.autostart });
+    await chrome.storage.sync.set({ ...(format !== 'auto' ? {format} : {}), autostart: ui.autostart.checked });
     const response = await chrome.runtime.sendMessage({ type: 'OPEN_IMPORT', data, openerTabId, account });
     if (!response || !response.ok) throw new Error(response && response.error || 'No se pudo abrir Admira Studio');
     resetDelivery();

@@ -46,7 +46,10 @@ function clock() {
 
 function panel({ confirmExit = true, openTabFails = false, openerTabId } = {}) {
   const time = clock();
-  const frame = eventTarget({ contentWindow: {}, removed: false, remove() { this.removed = true; } });
+  const edits=[],runtime={id:'extension',onMessage:{
+    addListener(fn){runtime.edit=fn;},removeListener(fn){if(runtime.edit===fn)delete runtime.edit;}
+  }};
+  const frame = eventTarget({ contentWindow: {postMessage:(data,origin)=>edits.push({data,origin})}, removed: false, remove() { this.removed = true; } });
   const window = eventTarget();
   const back = eventTarget();
   const message = { textContent: '' };
@@ -61,7 +64,7 @@ function panel({ confirmExit = true, openTabFails = false, openerTabId } = {}) {
     confirm: () => confirmExit,
     showStatus: (text, kind) => statuses.push({ text, kind }),
     AdmiraImporter:{videoId:()=> 'fixture0001'},
-    chrome: { tabs: { create: async tab => { if (openTabFails) throw new Error('tab unavailable'); tabs.push(tab); },sendMessage:async(tabId,message)=>marks.push({tabId,message}) } },
+    chrome: { runtime,tabs: { create: async tab => { if (openTabFails) throw new Error('tab unavailable'); tabs.push(tab); },sendMessage:async(tabId,message)=>marks.push({tabId,message}) } },
   };
   vm.createContext(context);
   vm.runInContext(readFileSync(new URL('../extensions/admira-studio-importer/clip-marks.js', import.meta.url),'utf8'),context);
@@ -70,7 +73,7 @@ function panel({ confirmExit = true, openTabFails = false, openerTabId } = {}) {
   const done = context.runPanelImport('https://admira.studio/stock?importUrl=video&importSource=chrome&importProject=pa&importCustomFormat=all',openerTabId)
     .then(() => { outcome.state = 'resolved'; }, error => { outcome.state = 'rejected'; outcome.error = error; });
   return {
-    time, frame, window, back, view, message, statuses, tabs, marks, outcome, done,
+    time, frame, window, runtime, edits, back, view, message, statuses, tabs, marks, outcome, done,
     send(type, fields = {}, event = {}) {
       window.emit('message', { source: frame.contentWindow, origin: 'https://admira.studio', data: { type, ...fields }, ...event });
     },
@@ -80,6 +83,7 @@ function panel({ confirmExit = true, openTabFails = false, openerTabId } = {}) {
 
 function assertClean(h) {
   assert.equal(h.frame.removed, true);
+  assert.equal(h.runtime.edit,undefined);
   assert.equal(h.view.opened, false);
   assert.equal(h.window.listenerCount(), 0);
   assert.equal(h.back.listenerCount(), 0);
@@ -97,6 +101,14 @@ test('only the current Studio frame can paint the opener, and closing clears its
   assert.equal(h.marks.length,1);
   assert.equal(h.marks[0].tabId,7);
   assert.equal(h.marks[0].message.selection.end,223.087);
+  const edit={type:'ADMIRA_CLIP_EDIT',videoId:'fixture0001',edit:{kind:'end',from:40,to:120}};
+  const sender={id:'extension',frameId:0,tab:{id:7}};
+  h.runtime.edit(edit,{...sender,tab:{id:8}});
+  h.runtime.edit({...edit,videoId:'fixture0002'},sender);
+  h.runtime.edit({...edit,edit:{kind:'start',to:'x'}},sender);
+  assert.equal(h.edits.length,0);
+  h.runtime.edit(edit,sender);
+  assert.equal(h.edits[0].data.edit.to,120);assert.equal(h.edits[0].origin,'https://admira.studio');
   h.send('IMPORT_PANEL_CLIP',{selection:{videoId:'invalid'}});
   assert.equal(h.marks.length,1);
   h.back.emit('click');await h.done;

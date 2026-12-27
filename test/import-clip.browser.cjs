@@ -51,21 +51,50 @@ const root=path.resolve(__dirname,'..');
    await page.evaluate(()=>{window.fixtureTime=840;});
    await page.locator('[data-clip="mark-start"]').click();
    assert.equal(await page.locator('[data-clip="start"]').inputValue(),'14:00');
-   await page.locator('[data-clip="range-start"]').fill('837');
-   await page.locator('[data-clip="range-start"]').dispatchEvent('input');
-   assert.match(await page.locator('[data-clip="summary"]').innerText(),/30 s/);
+   const bar=page.locator('[data-clip=selection-track]');
+   await bar.scrollIntoViewIfNeeded();
+   const handle=bar.locator('[data-point=start]');
+   await handle.focus();await page.keyboard.press('ArrowLeft');
+   assert.equal(await page.locator('[data-clip=start]').inputValue(),'13:59.9');
+   const rect=await bar.boundingBox();
+   const drag=async (a,b,alt=false)=>{
+     const x=n=>rect.x+n*rect.width,y=rect.y+rect.height/2;
+     if(alt)await page.keyboard.down('Alt');
+     await page.mouse.move(x(a),y);await page.mouse.down();await page.mouse.move(x(b),y,{steps:5});await page.mouse.up();
+     if(alt)await page.keyboard.up('Alt');
+   };
+   await page.locator('[data-clip=start]').fill('2:00');
+   await page.locator('[data-clip=end]').fill('5:00');
+   await drag(120/900,.1);
+   const from=await page.locator('[data-clip=start]').inputValue();
+   assert.match(from,/1:2[7-9]|1:3[0-3]/);
+   await drag(.5,.7,true);
+   await page.locator('[data-clip=transition]').click({timeout:2000});
+   await drag(.8,.95,true);
+   assert.equal(await page.locator('[data-clip=parts] button').count(),3);
+   assert.match(await page.locator('[data-clip=summary]').innerText(),/3 (tramos|clips)/);
+   await page.locator('.import-trim').screenshot({path:'/private/tmp/edit21-'+lang+'.png'});
+   await page.locator('[data-clip=fullscreen]').click();
+   await page.waitForFunction(()=>document.fullscreenElement?.classList.contains('import-trim'));
+   await page.locator('[data-clip=fullscreen]').click();
+   await page.waitForFunction(()=>!document.fullscreenElement);
    // The app submits the exact interval, not a full-video request. The downloader
    // is deliberately stopped before any publication in this isolated fixture.
    const requests=[];
    await page.route('**/tube/**',route=>{
-    if(route.request().url().includes('/health'))return route.fulfill({json:{ok:true,available:true,capabilities:{clip:true}}});
+    if(route.request().url().includes('/health'))return route.fulfill({json:{ok:true,available:true,capabilities:{clip:true,montage:true,captions:true}}});
     if(route.request().url().includes('/start')){requests.push(route.request().postDataJSON());return route.fulfill({status:422,json:{error:'fixture-stop'}});}
     return route.fulfill({status:404});
    });
    // Public relay mode is not used on localhost. Permit only these fake Tube requests.
    await page.locator('#doImport').click();
    await page.waitForFunction(()=>document.querySelector('#importStatus')?.textContent.includes('import-http-422'));
-   assert.equal(requests.length,1);assert.deepEqual(requests[0].clip,{start:837,end:867});
+   assert.equal(requests.length,1);assert.equal(requests[0].clip.segments.length,3);assert.equal(requests[0].clip.transition,'fade');assert.equal(requests[0].captions,true);
+   await page.locator('[data-clip=remove]').click();await page.locator('[data-clip=remove]').click();
+   await page.locator('[data-clip=start]').fill('13:57');await page.locator('[data-clip=end]').fill('14:27');
+   await page.locator('#doImport').click();
+   await page.waitForFunction(()=>document.querySelector('#importStatus')?.textContent.includes('import-http-422'));
+   assert.deepEqual(requests[1].clip,{start:837,end:867});
    await page.locator('[data-clip="end"]').fill('13:50');
    assert.equal(await page.locator('[data-clip="summary"]').getAttribute('data-invalid'),'true');
    assert.equal(await page.locator('[data-clip="selection-track"] .admira-clip-band').isVisible(),false);

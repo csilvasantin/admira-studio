@@ -47,7 +47,7 @@ test('adapt gesture publishes actual encoder output as a new related Stock versi
   assert.equal(result.id,'new-video'); assert.equal(result.item.externalRef,item.id);
   assert.equal(publication.metadata.duration,23); assert.equal(publication.metadata.width,720);
   assert.equal(publication.extra.tags.includes('horizontal'),false);
-  assert.ok(publication.extra.tags.includes('sin-subtitulos'));
+  assert.ok(!publication.extra.tags.includes('sin-subtitulos'));
   assert.ok(worker.jobs[0].extraFiles.some(f=>f.name==='brand.png'));
   assert.equal(await publication.blob.text(),'encoded media');
 });

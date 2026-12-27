@@ -3178,9 +3178,9 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
     }
     return '';
   }
-  function etiquetasImport(type, title) {
+  function etiquetasImport(type, title, originalTracks=false) {
     const campo = (document.getElementById('import-tags') || {}).value, comentario = document.getElementById('import-comment')?.value;
-    const e = destinoImportTags(capsuleImportTags(parseEtiquetas(campo), comentario, type), campo, comentario, title);
+    const e = destinoImportTags(originalTracks ? parseEtiquetas(campo) : capsuleImportTags(parseEtiquetas(campo), comentario, type), campo, comentario, title);
     const extra = entrenoDeImportacion([...(e || []), ...parseEtiquetas(campo)], campo, comentario, title);
     if (extra && !e.some(t => claveEntreno(t) === claveEntreno(extra))) {
       if (e.length >= TOPE_TAGS_STOCK) e.pop();
@@ -3257,6 +3257,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
         quality: meta.quality || motorQuality(meta.motor),  // good/better/best (default good)
         ...(meta.searchContext ? {searchContext:meta.searchContext} : {}),
         ...(meta.clip ? {clip:meta.clip} : {}),
+        ...(meta.captions ? {captions:meta.captions} : {}),
       };
       // All import paths converge here; staged files carry dimensions measured before upload.
       if (meta.type === 'image' || meta.type === 'video') {
@@ -3319,7 +3320,8 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
         return { ok: false, error: `${r.status} ${t.slice(0, 200)}` };
       }
       const data = await r.json();
-      if (meta.clip) { const {sameClip} = await import('/assets/import-clip.mjs'); if (!sameClip(meta.clip, data.clip)) throw Error('Stock no ha confirmado el fragmento solicitado.'); }
+      if (meta.captions && Object.keys(meta.captions).some(lang=>!data.captionLanguages?.includes(lang))) throw Error('Stock no ha confirmado las pistas de subtítulos.');
+      if (meta.clip) { const {sameClip} = await import('/assets/import-clip.mjs?v=21'); if (!sameClip(meta.clip, data.clip)) throw Error('Stock no ha confirmado el fragmento solicitado.'); }
       showToast('✅ Publicado · ' + (data.id || data.url || 'ok'));
       if (meta.type === 'music') updateMusicStage('publish');
       if (btn) {
@@ -3796,7 +3798,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
     // Campo de etiquetas: se crea al cargar y se vacía CADA VEZ que la ventana se abre, la abra quien la abra (el
     // Stock la abre por su cuenta). No se arrastran de una importación a otra: una de pantalla emitiría sola lo siguiente.
     campoEtiquetasImport();
-    const trimReady = import('/assets/import-video-trim.mjs?v=clip-1').then(({mountVideoTrim}) => mountVideoTrim(document.getElementById('import-url'), {en:ETIQ_EN}));
+    const trimReady = import('/assets/import-video-trim.mjs?v=21').then(({mountVideoTrim}) => mountVideoTrim(document.getElementById('import-url'), {en:ETIQ_EN}));
     trimReady.catch(() => {});
     const orientationHelp = document.createElement('p');
     orientationHelp.id = 'import-orientation-help';
@@ -3804,7 +3806,14 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
     orientationHelp.textContent = ETIQ_EN
       ? 'Automatic tags for images and videos: vertical + portrait or horizontal + landscape, based on actual dimensions. Your other tags stay. Square media stays square; unreadable metadata adds no orientation.'
       : 'Etiquetas automáticas en imágenes y vídeos: vertical + portrait u horizontal + landscape, según sus dimensiones. Se conservan tus otras etiquetas. Las piezas cuadradas siguen como cuadrado; sin dimensiones legibles no se añade orientación.';
-    campoEtiquetasImport()?.insertAdjacentElement('afterend', orientationHelp);
+    const details=document.createElement('details'),summary=document.createElement('summary');
+    summary.textContent=ETIQ_EN?'Automatic tags':'Etiquetas automáticas';
+    const ccHelp=document.createElement('p');
+    ccHelp.textContent=ETIQ_EN?'Original English and Spanish tracks add #subtitles and #subtitulos. Use CC in the player.':'Las pistas originales en inglés y castellano añaden #subtitles y #subtitulos. Actívalas con CC en el reproductor.';
+    details.append(summary,orientationHelp,ccHelp);
+    campoEtiquetasImport()?.insertAdjacentElement('afterend',details);
+    const help=dlg.querySelector('.import-services'),intro=dlg.querySelector('h3 ~ p.keys-warn');
+    if(help&&intro)help.append(intro);
     new MutationObserver(() => { if (dlg.open) { const etq = campoEtiquetasImport(); if (etq) etq.value = etiquetasSugeridas(); trimReady.then(trim => trim.fill()).catch(() => {}); } })
       .observe(dlg, { attributes: true, attributeFilter: ['open'] });
     // Abridor del modal: cualquier botón #openImport o .js-open-import (hay uno
@@ -4077,11 +4086,12 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
     // string 'fallback' si el server aún no tiene los endpoints nuevos (404).
     async function importViaJob(ep, url, fmt, progress, stat, clip = null) {
       const began = Date.now();
-      const { downloadWithFailover, IMPORT_NODES, relayNodes } = await import('/assets/import-failover.mjs?v=clip-1');
+      const { downloadWithFailover, IMPORT_NODES, relayNodes } = await import('/assets/import-failover.mjs?v=21');
       const available = useStockImportRelay() ? relayNodes() : IMPORT_NODES;
       const selected = available.find(node => node.base === ep.jobBase);
       const nodes = selected ? [selected, ...available.filter(node => node.id !== selected.id)] : available;
-      return downloadWithFailover({url,format:fmt,clip,nodes,healthMs:useStockImportRelay()?12000:4500,maxBytes:STOCK_PARTES_MAX,jobMs:31*60*1000,onProgress:state=>{
+      const {youtubeVideoId}=await import('/assets/import-clip.mjs?v=21');
+      return downloadWithFailover({url,format:fmt,clip,captions:!!youtubeVideoId(url),nodes,healthMs:useStockImportRelay()?12000:4500,maxBytes:STOCK_PARTES_MAX,jobMs:31*60*1000,onProgress:state=>{
         if(stat)stat.textContent=state.phase==='switching'?(ETIQ_EN?'// Continuing the import automatically…':'// Continuando la importación automáticamente…'):(ETIQ_EN?'// Importing media…':'// Importando contenido…')+(state.bytes?' '+(state.bytes/1048576).toFixed(1)+' MB':'');
         progress?.update(state.bytes||0,state.total||0,(Date.now()-began)/1000);
       }});
@@ -4127,6 +4137,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
         try {
           // El relevo solo repite descargas. La subida y publicación quedan fuera.
           // suno-local conserva el POST único de su API local.
+          if (!ep.jobBase && fmt==='video' && (await import('/assets/import-clip.mjs?v=21')).youtubeVideoId(url)) throw Error('import-captions-unavailable');
           if (clip && !ep.jobBase) throw Error('Este descargador no admite recortes. No se ha importado el vídeo completo.');
           let out = ep.jobBase ? await importViaJob(ep, url, fmt, progress, stat, clip) : 'fallback';
           if (out === 'fallback') { if (clip) throw Error('Recorte no disponible en este descargador.'); out = await importOneShot(ep, url, fmt, progress); }
@@ -4148,12 +4159,13 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
             type: kind,
             motor: 'yt-dlp',
             prompt: url,
-            title: clip ? `${importedTitle || 'Vídeo'} · ${clip.start}–${clip.end} s` : importedTitle || null,
+            title: clip?.segments ? `${importedTitle || 'Vídeo'} · ${clip.segments.length} ${ETIQ_EN?'clips':'tramos'}` : clip ? `${importedTitle || 'Vídeo'} · ${clip.start}–${clip.end} s` : importedTitle || null,
             ...(clip ? {clip} : {}),
+            ...(out.captions ? {captions:out.captions} : {}),
             comment: comment || null,
             tags: kind === 'audio'
               ? ['winamp', ...(etiquetasImport(kind, importedTitle) || []).filter(tag => !/^(?:winamp|adaptar-(?:vertical|horizontal|ambos)|formato-original|sin-subtitulos|subtitulos-es|subtitles-en)$/i.test(tag))].slice(0, TOPE_TAGS_STOCK)
-              : etiquetasImport(kind, importedTitle),
+              : etiquetasImport(kind, importedTitle, !!out.captions),
             searchContext:{version:1,description:typeof out.description==='string' ? out.description : ''},
             costEst: `gratis · ${sizeMB}MB · ${sec}s`,
             url: blobUrl,
@@ -4192,6 +4204,8 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
         } catch (e) {
           const reason = String(e && e.message || e);
           const messages = {
+            'import-edit-failed': ETIQ_EN?'Could not prepare the media or captions. Retry.':'No se pudo preparar el archivo o sus pistas. Reintenta la importación.',
+            'import-captions-unavailable': ETIQ_EN?'Subtitle import is unavailable. Retry.':'El servicio de subtítulos no está disponible. Vuelve a intentarlo.',
             'import-clip-unavailable': ETIQ_EN ? 'Clip cutting is unavailable. The full video has not been imported.' : 'El recorte no está disponible. No se ha importado el vídeo completo.',
             'import-clip-mismatch': ETIQ_EN ? 'The downloader did not confirm the requested clip.' : 'El descargador no ha confirmado el fragmento solicitado.',
             'import-offline': ETIQ_EN ? 'Import nodes unavailable' : 'Los nodos de importación no responden',
@@ -4225,6 +4239,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
       const stat = document.getElementById('importStatus');
       stat.style.display = 'block';
       retryBtn.hidden = true;
+      trimReady.then(t=>t.setDisabled(true)).catch(()=>{});
       importInFlight = true;
       try {
         // Pre-chequeo: ¿hay backend vivo? Evita esperar a un timeout largo.
@@ -4263,7 +4278,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
           // 10-dic-2026: hasta 2 reintentos con espera creciente si el fallo es pasajero (YouTube, nodo); nunca si
           // el vídeo no existe, es privado o es demasiado grande. Un vídeo detrás de otro, nunca a la vez.
           let r = await importarUna(ep, url, fmt, comment, stat, prefijo, clip);
-          const { importRetryable, IMPORT_RETRY_DELAYS } = await import('/assets/import-failover.mjs?v=clip-1');
+          const { importRetryable, IMPORT_RETRY_DELAYS } = await import('/assets/import-failover.mjs?v=21');
           for (let intento = 0; r && !r.ok && r.retry && intento < IMPORT_RETRY_DELAYS.length && importRetryable(r.retry); intento++) {
             const espera = IMPORT_RETRY_DELAYS[intento];
             stat.textContent = `${prefijo}Reintento ${intento + 1} de ${IMPORT_RETRY_DELAYS.length} en ${Math.round(espera / 1000)} s · ${String(r.error).slice(0, 140)}`;
@@ -4301,6 +4316,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
         }
       } finally {
         importInFlight = false;
+        trimReady.then(t=>t.setDisabled(false)).catch(()=>{});
       }
     }
 
@@ -4394,7 +4410,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
       const url = youtubeUrlFromChrome(params.get('importUrl'));
       const format = ['audio', 'both'].includes(params.get('importFormat')) ? params.get('importFormat') : 'video';
       const comment = String(params.get('importComment') || '').slice(0, 500);
-      const tags = String(params.get('importTags') || '').slice(0, 900);
+      const tags = String(params.get('importTags') || '').slice(0, 900).split(',').filter(t=>!/^#?sin-subt[ií]tulos$/i.test(t.trim())).join(',');
       const title = String(params.get('importTitle') || '').slice(0, 180);
       const autostart = params.get('importAutostart') === '1';
       const project=params.get('importProject'),custom=params.get('importCustomFormat');
@@ -4403,7 +4419,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
       // Evita reimportar al recargar o volver atrás, y no deja el título/notas
       // del contenido en la barra de direcciones ni en un marcador compartido.
       const clean = new URL(location.href);
-      ['importSource', 'importUrl', 'importFormat', 'importComment', 'importTags', 'importTitle', 'importAutostart', 'importProject', 'importCustomFormat', 'importStart', 'importEnd']
+      ['importSource', 'importUrl', 'importFormat', 'importComment', 'importTags', 'importTitle', 'importAutostart', 'importProject', 'importCustomFormat', 'importStart', 'importEnd', 'importTrim']
         .forEach(key => clean.searchParams.delete(key));
       history.replaceState({}, '', clean.pathname + clean.search + clean.hash);
       if (!url) return;
@@ -4427,7 +4443,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
         const commentField = document.getElementById('import-comment');
         const tagsField = campoEtiquetasImport();
         if (urlField) urlField.value = url;
-        try { const {parseClipTime} = await import('/assets/import-clip.mjs'); (await trimReady).fill(params.get('importUrl'), {start:parseClipTime(params.get('importStart')),end:parseClipTime(params.get('importEnd'))}); } catch { return; }
+        try { const {parseClipTime} = await import('/assets/import-clip.mjs?v=21'); (await trimReady).fill(params.get('importUrl'), {start:parseClipTime(params.get('importStart')),end:parseClipTime(params.get('importEnd'))}); } catch { return; }
         if (commentField) commentField.value = comment;
         if (tagsField && tags) tagsField.value = tags;
         for (const formatField of document.querySelectorAll('input[name="import-fmt"]')) {
@@ -4441,7 +4457,8 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
             ? '// AdmiraStudioImporter conectado · iniciando importación…'
             : '// AdmiraStudioImporter conectado · revisa los datos y pulsa Importar.';
         }
-        if (autostart) chromeImportButton?.click();
+        if(params.get('importTrim')==='1')(await trimReady).openEditor();
+        else if (autostart) chromeImportButton?.click();
       }, 0);
     }
 

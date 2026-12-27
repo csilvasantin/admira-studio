@@ -1,23 +1,23 @@
 {
-  "version": "v.27.12.2026.r1.12:23",
-  "deployedAt": "2026-12-27T11:23:43.308049+00:00",
+  "version": "v.27.12.2026.r2.18:56",
+  "deployedAt": "2026-12-27T17:56:02.983036+00:00",
   "author": "DeepAgent Trinity",
   "agent": "DeepAgent Trinity",
   "deployer": "DeepAgent Trinity",
   "machine": "MacStudio",
   "signature": "DeepAgent Trinity · MacStudio",
-  "git": "d10322d654e2bdf8c76814769730179ff7bc5f62",
-  "gitFull": "d10322d654e2bdf8c76814769730179ff7bc5f62",
-  "gitShort": "d10322d",
+  "git": "f9bf64b0b5d0a93a7bd71f0919d554bfc6be3afa",
+  "gitFull": "f9bf64b0b5d0a93a7bd71f0919d554bfc6be3afa",
+  "gitShort": "f9bf64b",
   "dirty": false,
   "novedades": [
-    "Admira Importer 1.0.20 publicada en Chrome Web Store, gratuita y disponible para todos.",
-    "La ayuda y el aviso de actualización enlazan la versión aprobada, con marcas de entrada y salida sobre YouTube."
+    "Importador de Stock con marcas arrastrables, varios tramos, corte o fundido y pantalla completa.",
+    "Pistas originales de YouTube seleccionables en el reproductor y etiquetas por idioma. Ayuda plegada."
   ],
   "rollback": {
-    "git": "d10322d654e2bdf8c76814769730179ff7bc5f62",
-    "tag": "vuelta-studio-pre-publicacion-google-1020-20261227",
-    "deployment": "d2a7d3e5-efec-4bf4-9a9f-5a82bed6027c"
+    "git": "f9bf64b0b5d0a93a7bd71f0919d554bfc6be3afa",
+    "tag": "vuelta-studio-pre-importador-1021-20261227",
+    "deployment": "9eea252c-ad54-4a56-8fae-ea7db844f22c"
   },
   "sourcePatches": [
     ".source-patches/stock-pairs.json",
@@ -86,7 +86,8 @@
     ".source-patches/import-video-clip.json",
     ".source-patches/import-youtube-clip-marks.json",
     ".source-patches/importer-submission-1020.json",
-    ".source-patches/importer-publication-1020.json"
+    ".source-patches/importer-publication-1020.json",
+    ".source-patches/importer-montaje-1021.json"
   ],
   "recoverySource": "35ccb1d1ba295273679828c5deafdee6b17fb4b3",
   "preflightSource": "d8ee131ba84151533cb08ec004b2e43bd35849e5",

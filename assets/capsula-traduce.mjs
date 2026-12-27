@@ -36,7 +36,11 @@ export const langOf = it => LANG[norm(String(it?.lang || it?.language || it?.aud
 // Etiquetas efectivas: las del campo Etiquetas + los #hashtags escritos en Comentarios/título al importar.
 export function tagsOf(it) {
   const hash = `${it?.comment || ''} ${it?.title || ''}`.match(/#[\p{L}\p{N}_-]+/gu) || [];
-  return [...(it?.tags || []), ...hash];
+  // Track labels are descriptive. Explicit legacy translation commands still work.
+  const available=it?.captionLanguages||[];
+  return [...(it?.tags || []), ...hash].filter(t=>!(
+    (norm(t)==='subtitles' && available.includes('en')) ||
+    (norm(t)==='subtitulos' && available.includes('es'))));
 }
 // Explicit subtitle-language tags keep their destination. Legacy #traduce /
 // #translate retain the opposite-language behavior when an audio hint is known.

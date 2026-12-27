@@ -114,16 +114,16 @@
     const targetFormat = data.format === 'audio' ? '' : customFormat ? 'original' : data.targetFormat === 'all' ? 'both' : data.targetFormat;
     if (language && !['none', 'es', 'en'].includes(language)) throw new Error(translateImport('Selecciona un idioma de subtítulos válido.'));
     if (targetFormat && !['original', 'vertical', 'horizontal', 'both'].includes(targetFormat)) throw new Error(translateImport('Selecciona un formato válido.'));
-    if (data.format !== 'audio' && !language && !targetFormat && !scoped) return raw;
+    if (data.format !== 'audio' && !language && !targetFormat && !scoped && !/sin-subt[ií]tulos/i.test(raw)) return raw;
     const text = raw.replace(/[\n;]+/g, ',');
     const parts = (text.includes(',') ? text.split(',') : text.split(/\s+/)).flatMap(p => p.split('#'));
     const formatTags = {original: 'formato-original', vertical: 'adaptar-vertical', horizontal: 'adaptar-horizontal', both: 'adaptar-ambos'};
     const tags = [projectTag(projectId, data.projectName), data.format === 'audio' ? 'winamp' : null, projectId ? `proyecto-${projectId}` : null,
       language === 'es' || language === 'en' || ['vertical', 'horizontal', 'both'].includes(targetFormat) ? 'capsula' : null,
-      language === 'es' ? 'subtitulos-es' : language === 'en' ? 'subtitles-en' : language === 'none' ? 'sin-subtitulos' : null,
+      language === 'es' ? 'subtitulos-es' : language === 'en' ? 'subtitles-en' : null,
       formatTags[targetFormat]].filter(Boolean);
     const key = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-    const superseded = [...(language ? ['subtitulos-es', 'subtitular-es', 'subtitles-en', 'subtitle-en', 'sin-subtitulos'] : []),
+    const superseded = ['sin-subtitulos', ...(language ? ['subtitulos-es', 'subtitular-es', 'subtitles-en', 'subtitle-en'] : []),
       ...(targetFormat ? Object.values(formatTags) : [])];
     for (const part of parts) {
       const tag = part.trim().replace(/^[#·.\s]+|[#·.\s]+$/g, '').slice(0, 80);
@@ -145,6 +145,10 @@
     target.searchParams.set('importUrl', sourceUrl);
     target.searchParams.set('importFormat', !youtube ? 'auto' : ['audio', 'both'].includes(data?.format) ? data.format : 'video');
     target.searchParams.set('importAutostart', data && data.autostart === false ? '0' : '1');
+    if(youtube && data?.trim===true){
+      target.searchParams.set('importTrim','1');
+      target.searchParams.set('importAutostart','0');
+    }
     const priority=data?.priority===undefined ? 2 : data.priority;
     if(![0,1,2].includes(priority))throw new Error(translateImport('Prioridad no válida.'));
     if(priority!==2 || data.queue===true){
