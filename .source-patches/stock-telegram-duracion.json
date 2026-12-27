@@ -1,0 +1,19 @@
+{
+  "kind": "canonical-domain-change",
+  "domain": "admira.studio",
+  "canonicalBase": "8b3127d5feea30a870b038eddcc2d1dbd8a162fc",
+  "reason": "Medir la duración de cada vídeo importado por Telegram y mostrar el tiempo de las dos altas anteriores.",
+  "files": [
+    "scripts/install-tube-duration.py",
+    "scripts/tube-duration.cjs",
+    "test/tube-duration.test.cjs",
+    "marca.json",
+    "assets/stock-movie-times.mjs",
+    "assets/stock-duration.mjs",
+    "stock.html",
+    "en/stock.html"
+  ],
+  "rollback": "vuelta-studio-r8-pre-duracion-telegram-20261227",
+  "stockRollback": "vuelta-stock-pre-duracion-telegram-20261227",
+  "stockWorkerVersion": "bb5609f3-df48-4d16-b652-8b27ef8c4724"
+}
