@@ -30,3 +30,8 @@ test('real FFmpeg cut, dissolve, silence, sound and selectable text', async t=>{
   }
  }
 });
+test('original automatic track wins over translated list (Shorts 429)',()=>{
+ const vtt=[{ext:'vtt',url:'https://www.youtube.com/api/timedtext?lang=en'}];
+ assert.deepEqual(tracks({automatic_captions:{en:vtt,'en-orig':vtt,es:vtt,'es-orig':vtt}}).map(t=>t.code),['en-orig','es-orig']);
+ assert.deepEqual(tracks({subtitles:{en:vtt},automatic_captions:{'en-orig':vtt}}),[{lang:'en',code:'en',auto:false}]);
+});

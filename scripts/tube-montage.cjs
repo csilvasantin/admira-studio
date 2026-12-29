@@ -31,12 +31,16 @@ function retime(vtt,clip){
 }
 function tracks(info){
   const chosen=new Map();
+  // 29-dic-2026: YouTube limita (HTTP 429) las pistas traducidas automáticamente; la pista
+  // original (<idioma>-orig) se descarga bien. Se prefiere la manual y, entre automáticas, la original.
+  const rank=t=>(t.auto?0:2)+(/-orig$/i.test(t.code)?1:0);
   for(const [auto,items] of [[false,info.subtitles],[true,info.automatic_captions]]){
     for(const [code,formats] of Object.entries(items||{})){
       if(!/^[a-z]{2,3}([_-][a-zA-Z0-9]+)*$/.test(code)||!Array.isArray(formats))continue;
       const lang=code.split(/[-_]/)[0];
       if(!formats.some(f=>f.ext==='vtt'&&!/[?&]tlang=/.test(f.url||'')))continue;
-      if(!chosen.has(lang)||(!auto&&code===lang))chosen.set(lang,{lang,code,auto});
+      const next={lang,code,auto},prev=chosen.get(lang);
+      if(!prev||rank(next)>rank(prev))chosen.set(lang,next);
     }
   }
   return [...chosen.values()].sort((a,b)=>Number(/^(en|es)$/.test(b.lang))-Number(/^(en|es)$/.test(a.lang))).slice(0,4);
@@ -45,11 +49,18 @@ async function collectTracks({bin,info,dir,clip,signal}){
   const captions={};
   for(const {lang,code,auto} of tracks(info)){
     const stem=path.join(dir,'caption-'+lang);
-    await run(bin,['--ignore-config','--skip-download','--no-playlist','--load-info-json',path.join(dir,'source.info.json'),
-      auto?'--write-auto-subs':'--write-subs','--sub-langs',code,'--sub-format','vtt','-o',stem+'.%(ext)s'],{signal,timeout:60000});
-    const vtt=retime(await fs.readFile(stem+'.'+code+'.vtt','utf8'),clip);
-    if(vtt.length>1200000)throw Error('captions-too-large');
-    if(vtt)captions[lang]=vtt;
+    // Si una pista falla, el vídeo se importa igual (antes tumbaba toda la importación).
+    try{
+      await run(bin,['--ignore-config','--skip-download','--no-playlist','--load-info-json',path.join(dir,'source.info.json'),
+        auto?'--write-auto-subs':'--write-subs','--sub-langs',code,'--sub-format','vtt','-o',stem+'.%(ext)s'],{signal,timeout:60000});
+      const vtt=retime(await fs.readFile(stem+'.'+code+'.vtt','utf8'),clip);
+      if(vtt.length>1200000)throw Error('captions-too-large');
+      if(vtt)captions[lang]=vtt;
+    }catch(error){
+      if(signal?.aborted)throw error;
+      const why=String(error.stderr||error.message||'').trim().split('\n').filter(Boolean).pop()||'';
+      console.error('[tube-montage] pista '+code+' omitida: '+why.slice(0,240));
+    }
   }
   return captions;
 }
@@ -134,7 +145,10 @@ async function processEdit({url,fmt,id,clip,plan,bin,limit}){
     return {file,size,captions,clipDuration:verifyClipFile(file,clip),title:String(info.title||'').slice(0,200)};
   }catch(error){
     await fs.unlink(file).catch(()=>{});
-    throw Error(signal.aborted?'import-timeout':/^import-/.test(error.message)?error.message:'import-edit-failed');
+    const failure=Error(signal.aborted?'import-timeout':/^import-/.test(error.message)?error.message:'import-edit-failed');
+    failure.detail=String(error.stderr||error.message||'').trim().split('\n').filter(Boolean).slice(-2).join(' | ').slice(0,400);
+    console.error('[tube-montage] '+id+' '+failure.message+(failure.detail?' → '+failure.detail:''));
+    throw failure;
   }finally{await fs.rm(dir,{recursive:true,force:true});}
 }
 module.exports={collectTracks,tracks,retime,join,mux,processEdit};
