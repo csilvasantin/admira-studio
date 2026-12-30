@@ -501,7 +501,14 @@
     "test/stock-link-import.browser.cjs",
     "scripts/install-tube-duration.py",
     "scripts/tube-duration.cjs",
-    "test/tube-duration.test.cjs"
+    "test/tube-duration.test.cjs",
+    "pong-proof/",
+    "functions/pong-proof/",
+    "functions/api/pong-proof.js",
+    "docs/pong-proof.md",
+    "test/pong-proof.test.mjs",
+    "functions/_middleware.js",
+    ".github/workflows/pong-proof.yml"
   ],
   "_por_que_propios": [
     "Existen solo en admira.studio y no tienen equivalente en Pixeria. El sync no los toca",
