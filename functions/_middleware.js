@@ -127,6 +127,8 @@ async function guardedRequest(context) {
   if (url.pathname.startsWith('/api/council/')) return context.next();
   if (url.pathname.startsWith('/api/ideas-email/')) return context.next(); // Each endpoint enforces session (401) + Telegram password unlock (403). // Creativito: diseno checks the session; vale only answers whoever holds one.
   if (url.pathname === '/avatar-ask') return context.next();
+  // The proof API owns its JSON 401 and authenticates write-only screen receipts.
+  if (url.pathname === '/api/pong-proof') return context.next();
   if (url.pathname === '/stock-index') return context.next();
 
   // La verja NO puede depender de lo que diga el cliente. Hasta el 1-sep-2026
