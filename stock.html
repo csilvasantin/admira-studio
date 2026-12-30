@@ -366,7 +366,8 @@
   <script defer src="/assets/descarga-local.js?v=27.12.2026.r8.2147"></script>
   <script defer src="/assets/youtube-compartir.js?v=27.12.2026.r8.2147"></script>
   <script defer src="/assets/capsula-fuente-interactiva.js?v=27.12.2026.r8.2147"></script>
-  <link rel="stylesheet" href="assets/xpaces/viewer.css?v=27.12.2026.r8.2147">
+  <link rel="stylesheet" href="assets/stock-idea-email.css?v=20261230-ideas">
+<link rel="stylesheet" href="assets/xpaces/viewer.css?v=27.12.2026.r8.2147">
 <link rel="stylesheet" href="/assets/furniture/editor.css">
   <link rel="stylesheet" href="/assets/cuadratura.css?v=27.12.2026.r8.2147">
   <link rel="stylesheet" href="/assets/music/cards.css?v=27.12.2026.r8.2147">
@@ -452,6 +453,7 @@
             <!-- Las cápsulas no son un medio: son el conocimiento que sale de una
                  pieza. Van al final porque no se reproducen, se leen. -->
             <option value="capsula">Cápsulas</option>
+            <option value="idea">Ideas</option>
             <!-- Importaciones que fallaron («Enlace pendiente»): fuera de todas las
                  vistas salvo esta, para que el Stock no enseñe piezas rotas. -->
             <option value="fallidos" id="stockFailedOpt" hidden>Importaciones fallidas</option>
@@ -761,7 +763,8 @@
   <script type="module" src="/assets/stock-sync-preview.mjs?v=atlas-2"></script>
   <link rel="stylesheet" href="/assets/stock-pairs.css">
   <link rel="stylesheet" href="/assets/stock-capsule-covers.css">
-  <script src="/assets/stock-formats.js?v=27.12.2026.r8.2147"></script>
+  <script type="module" src="/assets/stock-idea-email.mjs?v=20261230-ideas"></script>
+<script src="/assets/stock-formats.js?v=27.12.2026.r8.2147"></script>
   <script src="/assets/stock-counts.js?v=27.12.2026.r8.2147"></script>
   <script src="/assets/stock-destinations.js?v=27.12.2026.r8.2147"></script>
   <script src="/assets/stock-playlist-progress.js?v=27.12.2026.r8.2147"></script>
@@ -916,6 +919,7 @@
         || /tipo:furni|mobiliario creado/i.test(String(it.comment || ''));
     }
     function isCapsule(it) { return it && (it.type === 'capsula' || it.type === 'guion'); }
+    function isIdea(it) { return it && it.type === 'idea'; }
     function ratingVoterId() {
       try {
         let value = localStorage.getItem(RATING_VOTER_KEY);
@@ -962,7 +966,7 @@
       } catch {}
     }
     function displayType(it) {
-      return isMusic(it) ? 'music' : isXpace(it) ? 'xpaces' : isFurni(it) ? 'furni' : (isCapsule(it) ? 'capsula' : it.type);
+      return isIdea(it) ? 'idea' : isMusic(it) ? 'music' : isXpace(it) ? 'xpaces' : isFurni(it) ? 'furni' : (isCapsule(it) ? 'capsula' : it.type);
     }
     function mediaOrientation(it) { return StockFormats.format(it)||{key:'unknown',icon:'◇',label:'Sin formato visual'}; }
     function versionLabel(it){const f=mediaOrientation(it),d=StockFormats.dimensions(it);return f.icon+' '+f.label+(d?' · '+Math.round(d.width)+'×'+Math.round(d.height):'')+(it.num?' · #'+it.num:'')+' · '+String(it.title||it.id).slice(0,80);}
@@ -1012,6 +1016,7 @@
       if (hasMusicCards(it)) return musicPreview(it);
       if (isFurniture3D(it)) return `<img src="${escAttr(it.poster || it.thumbnail)}" alt="${escAttr(it.title)}" loading="lazy"><span class="xpace-badge">Mueble · 3D</span>`;
       if (isXpace(it)) return `<img src="${escAttr(xpacePoster(it, allItems))}" alt="${escAttr(it.title)}" loading="lazy"><span class="xpace-badge">◈ Xpaces · 3D</span>`;
+      if (isIdea(it)) return window.AdmiraStockIdeas ? window.AdmiraStockIdeas.renderIdeaCardPreview(it) : `<img src="${escAttr(it.url)}" alt="${escAttr(it.title)}" loading="lazy">`;
       if (isCapsule(it)) return capsuleCover(it,capsuleViews);
       if (isFurni(it)) {
         const fr = it.frames || 1;
@@ -1573,6 +1578,7 @@
       // (type video con etiqueta 'capsula', p. ej. las «¿Sabías que?»). Las de
       // vídeo siguen pintándose como tarjeta de vídeo reproducible.
       if (t === 'capsula') return isCapsule(it) || isVideoCapsule;
+      if (t === 'idea') return isIdea(it);
       if (t === 'furni') return isFurni(it);
       if (t === 'video') return it.type === 'video' && !isAnim && !isVideoCapsule;
       if (t === 'image') return it.type === 'image' && !isFurni(it) && !isTwinNpc && !isDigitalTwin;
@@ -1833,6 +1839,8 @@
         const cover = it.thumbnail || '';
         media = `${cover ? `<img class="stock-cover" src="${cover}" alt="">` : '<div class="stock-cover-empty">▶</div>'}
                  ${audioControls(it, true)}`;
+      } else if (isIdea(it)) {
+        media = window.AdmiraStockIdeas ? window.AdmiraStockIdeas.renderIdeaLightboxHtml(it) : `<img src="${escAttr(it.url)}" alt="">`;
       } else if (isCapsule(it)) {
         media = capsuleCover(it,capsuleViews,true);
       } else {
@@ -1841,6 +1849,7 @@
       lightboxInner.classList.toggle('expanded-media', !hasMusicCards(it) && ['image','audio','music','locucion'].includes(it.type));
       lightboxInner.innerHTML = media;
       if(isCapsule(it))bindCovers(lightboxInner);
+      if(isIdea(it))window.AdmiraStockIdeas?.bindIdeaLightbox(lightboxInner, it);
       attachTracks(lightboxInner.querySelector('video'),it);
       // Cápsula desde URL: el tramo del b-roll y el crédito llevan a la fuente (assets/capsula-fuente-interactiva.js).
       try { window.AdmiraCapsulaFuente?.attach(lightboxInner.querySelector('video'), it); } catch (_) {}
