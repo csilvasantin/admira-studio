@@ -1,0 +1,212 @@
+/* Categoría Ideas + visor protegido por contraseña de Telegram para capturas de email */
+.stock-type.idea {
+  background: rgba(118, 185, 0, 0.16);
+  border: 1px solid rgba(118, 185, 0, 0.55);
+  color: #c8f979;
+}
+.stock-idea-card-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a120d;
+  overflow: hidden;
+}
+.stock-idea-card-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.stock-idea-lock-pill {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  background: rgba(7, 14, 10, 0.88);
+  border: 1px solid rgba(118, 185, 0, 0.6);
+  color: #d6fb9c;
+  pointer-events: none;
+}
+.stock-idea-lightbox {
+  width: min(860px, 92vw);
+  background: #0b140e;
+  border: 1px solid rgba(118, 185, 0, 0.45);
+  border-radius: 14px;
+  padding: 20px 22px;
+  color: #e6f3ea;
+  text-align: left;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+.stock-idea-lb-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.stock-idea-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(118, 185, 0, 0.16);
+  border: 1px solid rgba(118, 185, 0, 0.5);
+  color: #c9f77e;
+}
+.stock-idea-title {
+  margin: 0 0 6px;
+  font-size: 20px;
+  line-height: 1.25;
+  color: #f4fbf6;
+}
+.stock-idea-lema {
+  margin: 0 0 14px;
+  font-size: 14px;
+  color: #9bc8a9;
+  font-style: italic;
+}
+.stock-idea-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.stock-idea-box {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(118, 185, 0, 0.22);
+  border-radius: 10px;
+  padding: 11px 13px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.stock-idea-box h4 {
+  margin: 0 0 5px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: #93d62a;
+}
+.stock-idea-email-gate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(118, 185, 0, 0.12), rgba(14, 28, 18, 0.9));
+  border: 1px dashed rgba(118, 185, 0, 0.55);
+}
+.stock-idea-email-gate p {
+  margin: 0;
+  font-size: 13px;
+  color: #d6eedc;
+}
+.stock-idea-email-gate .btn {
+  white-space: nowrap;
+}
+/* Modal de contraseña de Telegram + visor pantalla completa */
+.idea-email-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(4, 9, 6, 0.92);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+.idea-email-overlay[hidden] { display: none !important; }
+.idea-email-dialog {
+  width: min(440px, 94vw);
+  background: #0d1711;
+  border: 1px solid #76b900;
+  border-radius: 14px;
+  padding: 22px;
+  color: #ebf7ee;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75);
+}
+.idea-email-dialog h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  color: #d0fb86;
+}
+.idea-email-dialog p {
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: #a9cbb4;
+  line-height: 1.45;
+}
+.idea-email-dialog input[type="password"] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(118, 185, 0, 0.55);
+  background: #060c08;
+  color: #fff;
+  font: inherit;
+  margin-bottom: 10px;
+}
+.idea-email-err {
+  min-height: 18px;
+  font-size: 12px;
+  color: #ff8c7a;
+  margin: 0 0 12px;
+}
+.idea-email-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.idea-email-fullscreen {
+  width: min(1240px, 96vw);
+  height: min(92vh, 900px);
+  background: #08100b;
+  border: 1px solid rgba(118, 185, 0, 0.6);
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.85);
+}
+.idea-email-fs-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 16px;
+  background: #0e1a12;
+  border-bottom: 1px solid rgba(118, 185, 0, 0.3);
+  color: #d8f6aa;
+  font-size: 13px;
+}
+.idea-email-fs-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: #050906;
+}
+.idea-email-fs-body img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 6px;
+  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.65);
+}

@@ -1,21 +1,22 @@
 {
-  "version": "v.27.12.2026.r8.21:47",
-  "deployedAt": "2026-12-27T20:47:12.992493+00:00",
-  "author": "DeepAgent Trinity",
-  "agent": "DeepAgent Trinity",
-  "deployer": "DeepAgent Trinity",
-  "machine": "MacStudio",
-  "signature": "DeepAgent Trinity · MacStudio",
+  "version": "v.30.12.2026.r1.13:30",
+  "deployedAt": "2026-12-30T12:26:18.063Z",
+  "author": "Elon Musk (GrokBot)",
+  "agent": "Elon Musk (GrokBot)",
+  "deployer": "Elon Musk (GrokBot)",
+  "machine": "GrokBotBox",
+  "signature": "Elon Musk (GrokBot) · GrokBotBox",
   "git": "8b3127d5feea30a870b038eddcc2d1dbd8a162fc",
   "gitFull": "8b3127d5feea30a870b038eddcc2d1dbd8a162fc",
   "gitShort": "8b3127d",
   "dirty": false,
   "novedades": [
-    "Stock muestra la duración de los vídeos importados desde Telegram."
+    "Nueva categoría «Ideas» en el Stock de admira.studio con soporte para capturas de email enviadas por Telegram.",
+    "Vista previa redactada en listado/miniaturas y pantalla completa protegida con la contraseña de Telegram (sesión corta y límite de intentos)."
   ],
   "rollback": {
     "git": "8b3127d5feea30a870b038eddcc2d1dbd8a162fc",
-    "tag": "vuelta-studio-r8-pre-duracion-telegram-20261227",
+    "tag": "vuelta-studio-pre-ideas-email-20261230",
     "deployment": "1bee1a8a-a5a9-4879-bbb9-85b0bae0eb89"
   },
   "sourcePatches": [
