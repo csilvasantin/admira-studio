@@ -1872,6 +1872,7 @@
         <p class="stock-prompt">${renderPromptHtml(it.prompt)}</p>
         ${commentBlock}
         <div class="stock-lightbox-actions">
+          ${it.id === '1798679267811-iosfxy' ? '<a class="btn" href="https://www.admira.live/demos/microrrelatos" target="_blank" rel="noopener">Guion ilustrado y Blender · #3338 (iniciar sesión en admira.live)</a>' : ''}
           ${/^capsula-url:[a-f0-9]{16}$/.test(it.externalRef || '') ? '<button type="button" class="btn" data-act="edit-capsule" aria-expanded="false">Editar con Ainimation</button>' : ''}
           <a class="btn" href="${escAttr(ainimationImportHref(it))}" target="_blank" rel="noopener">AI Editar en AInimation</a>
           <button type="button" class="btn" data-act="descargar" title="Guarda el fichero en este ordenador con un nombre legible">⬇ Descargar a este ordenador</button>
