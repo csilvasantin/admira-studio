@@ -19,10 +19,10 @@ test('destino en el comentario o en el título se guarda, canónico y delante', 
   assert.deepEqual(destinoImportTags(['musica'], 'sin destino', 'título #pop'), ['musica'], 'otros # del comentario no se añaden');
 });
 
-test('el destino no se pierde con el tope de etiquetas (22)', () => {
-  const muchas = Array.from({length: 26}, (_, i) => 't' + i);
+test('el destino no se pierde con el tope de etiquetas (48)', () => {
+  const muchas = Array.from({length: 56}, (_, i) => 't' + i);
   const out = destinoImportTags(muchas, '#winamp #AdmiraMediaPlayer');
-  assert.equal(out.length, 22);
+  assert.equal(out.length, 48);
   assert.deepEqual(out.slice(0, 2), ['winamp', 'AdmiraMediaPlayer']);
 });
 
@@ -30,9 +30,9 @@ test('Palacio y Fnac: campo, comentario y título conservan los destinos sin con
   assert.deepEqual(destinoImportTags(['cliente','PALACIOPRENSACALLAO']),['palacioPrensaCallao','cliente']);
   assert.deepEqual(destinoImportTags(['cliente'],'Para #FnacCallao'),['FnacCallao','cliente']);
   assert.deepEqual(destinoImportTags(['cliente'],'','Pieza #palacioPrensaCallao #FnacCallao'),['palacioPrensaCallao','FnacCallao','cliente']);
-  const many=Array.from({length:26},(_,i)=>'t'+i);
+  const many=Array.from({length:56},(_,i)=>'t'+i);
   assert.deepEqual(destinoImportTags(many,'#palacioPrensaCallao #FnacCallao').slice(0,2),['palacioPrensaCallao','FnacCallao']);
-  assert.equal(destinoImportTags(many,'#palacioPrensaCallao #FnacCallao').length,22);
+  assert.equal(destinoImportTags(many,'#palacioPrensaCallao #FnacCallao').length,48);
   assert.deepEqual(destinoImportTags(['cliente'],'#FnacCallao2 #palacioPrensaCallaoOtro'),['cliente']);
 });
 
@@ -58,7 +58,7 @@ test('etiquetasImport: campo con más de 10 etiquetas y el destino al final, com
 });
 
 test('cada segmento sobrevive en campo, título y comentario sin extender su destino al grupo',()=>{
- const muchas=Array.from({length:26},(_,i)=>'t'+i);
+ const muchas=Array.from({length:56},(_,i)=>'t'+i);
  for(let n=1;n<=5;n++){
   const t='palacioPrensaCallao0'+n;
   assert.deepEqual(destinoImportTags(['cliente',t.toUpperCase()]),[t,'cliente']);

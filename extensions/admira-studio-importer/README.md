@@ -1,6 +1,6 @@
 # AdmiraStudioImporter
 
-El código fuente corresponde a la **1.0.23**. Consulta `candidate-1.0.23.json` para comprobar la huella del paquete y `release.json` para la última versión verificada en [Chrome Web Store](https://chromewebstore.google.com/detail/admirastudioimporter/empmdckpifcmhnlalcmkpceanaehedhl).
+El código fuente corresponde a la **1.0.24**. Consulta `candidate-1.0.24.json` para comprobar la huella del paquete y `release.json` para la última versión verificada en [Chrome Web Store](https://chromewebstore.google.com/detail/admirastudioimporter/empmdckpifcmhnlalcmkpceanaehedhl).
 
 En **Etiquetas**, pulsa + para elegir o × para quitar. Con Intro o coma puedes añadir las tuyas. Abre **Por qué estas etiquetas** para ver el origen de cada una. Las ideas parten del título, la descripción, las palabras clave y los subtítulos visibles. **Analizar vídeo** usa hasta tres imágenes del instante actual con la IA local de Chrome, si está disponible. Con el vídeo en pausa se analiza solo ese fotograma. Las sugerencias requieren selección y los destinos se conservan por separado.
 
