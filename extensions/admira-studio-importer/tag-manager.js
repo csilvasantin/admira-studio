@@ -4,7 +4,7 @@
 // The extension keeps suggestions, pending text and accepted tags separate.
 // Only the last two are included in the existing import handoff.
 (function (root) {
-  const {videoId, canonicalUrl, suggestTags} = AdmiraImporter;
+  const {videoId, canonicalUrl, topicIdeas} = AdmiraImporter;
   const translate = (text, args) => root.AdmiraI18n?.t?.(text, args) ?? text.replace(/\{(\w+)\}/g,(m,k)=>args?.[k] ?? m);
   const key = value => AdmiraImporter.topicKey(value) || String(value);
   const split = text => AdmiraImporter.joinFanTags(text).split(/[,;#\n]+/).map(x => x.trim().replace(/\s+/g,'-')).filter(Boolean);
@@ -14,23 +14,54 @@
     return [...byKey.values()];
   }
 
+  // Read just the public videoDetails JSON object. No page code is evaluated.
+  function publicDescription(page, expectedId) {
+    const start = /"videoDetails"\s*:\s*\{/.exec(page);
+    if (!start) return null;
+    const pos = start.index+start[0].length-1;
+    let depth=0, quoted=false;
+    for (let i=pos; i<Math.min(page.length,pos+65536); i++) {
+      const c=page[i];
+      if (quoted && c==='\\') { i++;continue; }
+      if (c==='"') quoted=!quoted;
+      if (quoted) continue;
+      if (c==='{') depth++;
+      if (c==='}' && --depth===0) {
+        try {
+          const info=JSON.parse(page.slice(pos,i+1));
+          if (info.videoId!==expectedId) return null;
+          return {
+            description:typeof info.shortDescription==='string'?info.shortDescription.slice(0,5000):'',
+            keywords:Array.isArray(info.keywords)?info.keywords.filter(k=>typeof k==='string').join(', ').slice(0,1000):'',
+            channel:typeof info.author==='string'?info.author.slice(0,100):''
+          };
+        } catch { return null; }
+      }
+    }
+    return null;
+  }
+
   // Single-page YouTube navigation may leave the preceding Short's metadata in <head>.
-  // Request only the canonical video's public page, without cookies, if the panel lacks keywords.
+  // Request only the canonical video's public page, without cookies, for incomplete descriptions and generic keywords.
   async function metadata(url, signal) {
     const response = await fetch(canonicalUrl(url),{credentials:'omit',cache:'no-store',signal,redirect:'error'});
     if (!response.ok || !response.body) return {};
     const reader = response.body.getReader(), decoder = new TextDecoder();
     // YouTube often places og:url and keywords after >800 KiB of player configuration.
     const maxBytes = 2 * 1024 * 1024;
-    let head = '', bytes = 0;
+    let head = '', bytes = 0, details = null, detailsIndex = -1;
     try {
       while (bytes < maxBytes) {
         const {done,value} = await reader.read();
         if (done) break;
-        const start = Math.max(0,head.length-7);
+        const start = Math.max(0,head.length-18);
         head += decoder.decode(value.subarray(0,maxBytes-bytes),{stream:true});
         bytes += value.byteLength;
-        if (head.indexOf('</head>',start)!==-1) break;
+        if (detailsIndex<0) detailsIndex=head.indexOf('"videoDetails"',start);
+        if (detailsIndex>=0) {
+          details=publicDescription(head.slice(detailsIndex),videoId(url));
+          if (details || head.length-detailsIndex>66000) break;
+        }
       }
     } finally { await reader.cancel().catch(()=>{}); }
     // Parse only isolated meta tags. Never inject page HTML into the extension.
@@ -38,8 +69,10 @@
     const doc = new DOMParser().parseFromString(tags.join(''),'text/html');
     const get = selector => doc.querySelector(selector)?.content || '';
     const id = videoId(get('meta[property="og:url"]')) || get('meta[itemprop="videoId"]');
-    if (!id || id !== videoId(url)) return {};
-    return {keywords:get('meta[name="keywords"]').slice(0,1000),description:get('meta[property="og:description"]').slice(0,1500)};
+    if (!id || id!==videoId(url)) return details || {};
+    return {keywords:details?.keywords || get('meta[name="keywords"]').slice(0,1000),
+      description:details?.description || get('meta[property="og:description"]').slice(0,1500),
+      channel:details?.channel || ''};
   }
 
   function jpegBlob(data) {
@@ -72,12 +105,14 @@
     let lookup = null, analysis = null, install = false;
     const value = () => unique([...accepted,...split(input.value)]).join(', ');
     const say = (text, vars) => { status.textContent = translate(text,vars); };
-    const merged = () => ({...current, keywords:current?.keywords || fromPage.keywords,
-      description:current?.description || fromPage.description, ...extra});
+    const merged = () => ({...current, channel:current?.channel || fromPage.channel,
+      keywords:fromPage.keywords || current?.keywords,
+      description:fromPage.description || current?.description, ...extra});
 
-    function chip(tag, selected) {
+    function chip(tag, selected, why) {
       const button = document.createElement('button');
       button.type = 'button';
+      if (why) button.title = why;
       button.textContent = selected ? '#' + tag + ' ×' : '+ ' + tag;
       button.setAttribute('aria-label',translate(selected ? 'Quitar {tag}' : 'Añadir {tag}',{tag}));
       button.addEventListener('click', () => {
@@ -90,17 +125,22 @@
       return button;
     }
 
-    function proposals() {
+    function proposals(ideas=topicIdeas(merged())) {
       const active = new Set(accepted.map(key));
-      return suggestTags(merged()).filter(tag => !active.has(key(tag)));
+      return ideas.filter(idea => !active.has(key(idea.tag)));
     }
+    const reason = idea => translate(idea.source)+' · '+idea.detail;
     function render() {
       chosen.replaceChildren(...accepted.map(tag=>chip(tag,true)));
-      const pending = proposals();
+      const topics = topicIdeas(merged());
+      const pending = proposals(topics);
+      const reasons = element('tagReasons');
+      reasons.textContent = topics.map(idea=>'#'+idea.tag+' — '+reason(idea)).join('\n');
+      reasons.hidden = !topics.length;
       ideas.hidden = pending.length===0;
       const limit = expanded ? pending.length : 5;
       all.hidden = pending.length > limit;
-      suggested.replaceChildren(...pending.slice(0,limit).map(tag=>chip(tag,false)));
+      suggested.replaceChildren(...pending.slice(0,limit).map(idea=>chip(idea.tag,false,reason(idea))));
       if (pending.length>5) {
         const more=document.createElement('button');
         more.type='button';
@@ -137,7 +177,7 @@
     });
     input.addEventListener('input',()=>{ if (/[,;\n]$/.test(input.value)) commit(); });
     element('tagAdd').onclick=()=>{commit();input.focus();};
-    all.onclick=()=>commit(proposals());
+    all.onclick=()=>commit(proposals().map(idea=>idea.tag));
 
     function cancel() {
       analysis?.abort();
@@ -152,7 +192,8 @@
         cancel();
         input.value='';
         accepted=[]; extra={}; fromPage={}; expanded=false; say('');
-        if (videoId(next?.url) && !next.keywords?.trim()) {
+        const sparse = !next?.keywords?.split(/[,;|]/).some(label=>AdmiraImporter.cleanTopic(label,next.channel));
+        if (videoId(next?.url) && (sparse || next.short || /(?:\.{3}|…)\s*$/.test(next.description || ''))) {
           const controller=lookup=new AbortController();
           const timer=setTimeout(()=>controller.abort(),8000);
           metadata(next.url,controller.signal).then(result=>{

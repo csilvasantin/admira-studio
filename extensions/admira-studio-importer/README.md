@@ -1,8 +1,8 @@
 # AdmiraStudioImporter
 
-El código fuente corresponde a la **1.0.22**. Consulta `candidate-1.0.22.json` para comprobar la huella del paquete y `release.json` para la última versión verificada en [Chrome Web Store](https://chromewebstore.google.com/detail/admirastudioimporter/empmdckpifcmhnlalcmkpceanaehedhl).
+El código fuente corresponde a la **1.0.23**. Consulta `candidate-1.0.23.json` para comprobar la huella del paquete y `release.json` para la última versión verificada en [Chrome Web Store](https://chromewebstore.google.com/detail/admirastudioimporter/empmdckpifcmhnlalcmkpceanaehedhl).
 
-En **Etiquetas**, pulsa + para elegir o × para quitar. Con Intro o coma puedes añadir las tuyas. Las ideas parten del título, la descripción, las palabras clave y los subtítulos visibles. **Analizar vídeo** usa hasta tres imágenes del instante actual con la IA local de Chrome, si está disponible. Con el vídeo en pausa se analiza solo ese fotograma. Las sugerencias requieren selección y los destinos se conservan por separado.
+En **Etiquetas**, pulsa + para elegir o × para quitar. Con Intro o coma puedes añadir las tuyas. Abre **Por qué estas etiquetas** para ver el origen de cada una. Las ideas parten del título, la descripción, las palabras clave y los subtítulos visibles. **Analizar vídeo** usa hasta tres imágenes del instante actual con la IA local de Chrome, si está disponible. Con el vídeo en pausa se analiza solo ese fotograma. Las sugerencias requieren selección y los destinos se conservan por separado.
 
 La **1.0.19**, preparada el **19 de diciembre de 2026** y enviada a revisión el **26 de diciembre de 2026**, añade al panel el botón **Exportar a redes**: abre `https://admira.studio/publicar/` en una pestaña nueva, en el idioma del panel. No pide permisos nuevos y la extensión no interviene en la publicación. Su revisión se canceló para enviar la 1.0.20, que incluye esas mejoras y las candidatas 1.0.17 y 1.0.18; `/publicar/` ya está desplegada. Guía del exportador: [docs/exportador-redes.md](../../docs/exportador-redes.md).
 

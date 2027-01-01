@@ -56,59 +56,103 @@
     return key;
   }
 
-  function suggestTags(context) {
+  // Match a topic only when its vocabulary is present. No n-grams from prose or
+  // fallback made of title words. Explicit names, works and hashtags stay intact.
+  const concepts = [
+    ['programacion', /\b(?:programmers?|programming|coding|write code|programacion|programador(?:a|es|as)?|escribir codigo)\b/],
+    ['inteligencia-artificial', /\b(?:ai|ia|artificial intelligence|inteligencia artificial|generative ai|genai)\b/],
+    ['ciberseguridad', /\b(?:cyber ?security|ciberseguridad|seguridad informatica)\b/],
+    ['aprendizaje-automatico', /\b(?:machine learning|aprendizaje automatico)\b/],
+    ['robotica', /\b(?:robotics|robotica|humanoid robots?|robots? humanoides?)\b/],
+    ['realidad-aumentada', /\b(?:augmented reality|realidad aumentada)\b/],
+    ['realidad-virtual', /\b(?:virtual reality|realidad virtual)\b/],
+    ['carteleria-digital', /\b(?:digital signage|carteleria digital)\b/],
+    ['videojuegos', /\b(?:video ?games?|videojuegos?|retro ?gaming)\b/],
+    ['fotografia', /\b(?:photography|fotografia)\b/],
+    ['arquitectura', /\b(?:architecture|arquitectura)\b/],
+    ['animacion', /\b(?:animated films?|animation|animacion)\b/],
+    ['cine', /\b(?:film making|filmmaking|cinema|cine|peliculas?)\b/],
+    ['musica', /\b(?:musica|music|cancion|videoclip|album|vevo)\b|℗/],
+    ['baloncesto', /\b(?:basketball|baloncesto)\b/],
+    ['futbol', /\b(?:soccer|futbol)\b/],
+    ['gastronomia', /\b(?:gastronomia|cooking|recetas?|recipes?)\b/],
+    ['energia-solar', /\b(?:solar (?:power|energy|panels?)|energia solar|paneles solares)\b/]
+  ];
+  const aliases = new Map([
+    ['ai','inteligencia-artificial'],['ia','inteligencia-artificial'],['artificial-intelligence','inteligencia-artificial'],
+    ['programming','programacion'],['coding','programacion'],['programmer','programacion'],['programmers','programacion'],
+    ['cyber-security','ciberseguridad'],['cybersecurity','ciberseguridad'],['future-of-technology','futuro-de-la-tecnologia'],
+    ['machine-learning','aprendizaje-automatico'],['digital-signage','carteleria-digital'],['music','musica']
+  ]);
+  const expandWords = value => String(value).replace(/([a-záéíóúñ0-9])([A-ZÁÉÍÓÚÑ])/g,'$1 $2').replace(/([A-Z])([A-Z][a-z])/g,'$1 $2');
+  const filler = /^(?:and|the|this|that|your|you|are|has|was|were|have|had|can|will|been|born|last|already|just|how|what|when|who|why|our|here|more|here-is|watch|for-you|must-watch|follow|comparte|shorts-feed|sigueme|trending-shorts|shorts-viral|videos-virales|para|con|del|las|los|que|como|una|por|esto|este|todos|solo|mas|nuevo|shorts-video|sin-titulo)$/;
+  function topicIdeas(context) {
     if (!videoId(context?.url)) return [];
     const title = String(context.title || '').slice(0,200).replace(/^\(\d+\)\s*/, '');
-    const description = String(context.description || '').slice(0,1500);
+    const description = String(context.description || '').slice(0,5000);
     const captions = String(context.captions || '').slice(0,1000);
     const keywords = String(context.keywords || '').slice(0,1000).split(/[,;|]/);
-    const text = fold([title,description,captions].join(' ')).replace(/https?:\/\/\S+/g, ' ');
+    const withoutLinks = value => value.replace(/https?:\/\/\S+|@[\w.-]+/gi,' ');
+    const sources = [['Título',title,14],['Subtítulos',captions,13],['Descripción',description,11]];
+    const text = fold(withoutLinks([title,description,captions].join(' ')));
     const ranked = new Map();
-    function add(label, score) {
-      const tag = cleanTopic(label, String(context.channel || ''));
-      if (tag) ranked.set(tag,Math.max(score,ranked.get(tag) || 0));
+    function add(label,score,source,detail=label) {
+      const key = cleanTopic(label, String(context.channel || ''));
+      const tag = aliases.get(key) || key;
+      if (!tag || filler.test(tag) || /\b(?:has-been|have-been|already-been|this-is|how-to|you-wont|no-te-pierdas|como-hacer|dale-like)\b/.test(tag)) return;
+      if (!ranked.has(tag) || score > ranked.get(tag).score) ranked.set(tag,{tag,score,source,detail:String(detail).trim().slice(0,65)});
     }
-    for (const tag of context.visualTags || []) add(tag,12);
+    for (const tag of context.visualTags || []) add(tag,16,'Fotogramas');
+    for (const [source,raw,score] of sources) {
+      const words = fold(withoutLinks(raw).replace(/#\S+/g,' '));
+      for (const [tag,pattern] of concepts) {
+        const match = words.match(pattern);
+        if (match) add(tag,score,source,match[0]);
+      }
+    }
+    // Attribution is valuable only with an explicit label. Ignore generic prompts and links.
+    for (const m of description.matchAll(/^(?:[^\p{L}\d\n]*)(speaker|ponente|orador|invitad[oa]|guest|presenter|artista|artist|director|source|fuente)\s*[:：]\s*([^\n|#]{2,64})$/gimu)) {
+      const isSource=/^(source|fuente)$/i.test(m[1]);
+      const name=m[2].trim();
+      if (/^[\p{L}\d][\p{L}\d.’' &-]*$/u.test(name) && name.split(/\s+/).length<=4) add(name,isSource?10:12,isSource?'Fuente':'Créditos');
+    }
     for (const keyword of keywords) {
       const phrase = fold(keyword).trim();
       const supported = phrase.split(/\s+/).some(word => word.length >= 4 && text.includes(word));
-      add(keyword, supported ? 9 : 6);
+      add(keyword,supported?9:6,'Palabras clave');
     }
-    for (const match of [title,description].join(' ').matchAll(/(?:^|\s)#([\p{L}\p{N}-]+)/gu)) add(match[1],7);
-    // Keep named works, artists and release dates. Avoid turning a sentence into a slug.
+    for (const m of withoutLinks([title,description].join(' ')).matchAll(/(?:^|[\s.,!?])#([\p{L}\p{N}-]+)/gu)) {
+      add(expandWords(m[1]),7,'Etiqueta original','#'+m[1]);
+    }
     const name = title.replace(/#\S+/g,'').replace(/\s*(?:\[[^\]]+\]|\((?:video|audio|oficial|official|live|tve|hd|4k|remaster)[^)]*\))\s*$/gi,'').trim();
     const parts = name.match(/^(.+?)\s+["“]([^"”]+)["”]$/)?.slice(1) || name.split(/\s+[-–—·]\s+/);
     const mix = name.match(/\b(radio (?:edit|mix)|extended (?:mix|version)|album version)\b/i)?.[1];
-    if (parts.length >= 2) {
-      for (const part of parts.slice(0,2)) add(part.replace(mix || '', '').replace(/\s+(?:HQ|HD|4K)\s*$/i,''),8);
-      if (mix) add(mix,7);
+    if (parts.length >= 2 && !functional.test(topicKey(name))) {
+      for (const part of parts.slice(0,2)) add(part.replace(mix || '', '').replace(/\s+(?:HQ|HD|4K)\s*$/i,''),8,'Título');
+      if (mix) { add(mix,7,'Título'); add('musica',6,'Título',mix); }
     }
-    for (const year of new Set(text.match(/\b(?:19|20)\d{2}\b/g) || [])) add(year,6);
     const decade = text.match(/\b(?:anos|los|decada (?:de )?(?:los )?)\s*([2-9]0)\b|\b(?:19)?([2-9]0)'?s\b/);
-    if (decade) add('años '+(decade[1] || decade[2]),9);
-    if (/\b(?:musica|music|cancion|videoclip|album|vevo)\b|℗/.test(text) || mix) add('musica',6);
-    if (/\b(?:en|idioma) (?:castellano|espanol)\b/.test(text)) add('castellano',5);
-    // For sparse pages, promote recurring words and proper names, not generic title fragments.
-    for (const match of captions.matchAll(/\b[A-ZÁÉÍÓÚÑ][\p{L}\d]+(?:\s+(?:[A-ZÁÉÍÓÚÑ][\p{L}\d]+|\d{1,4})){1,2}\b/gu)) add(match[0],8);
-    const words = fold([name.replace(/#\S+/g,''),captions].join(' ')).replace(/https?:\/\/\S+/g,' ').match(/[\p{L}]{4,}/gu) || [];
-    const stop = /^(fuimos|hemos|esos|dicho|tenemos|tener|should|hasta|este|esta|estas|estos|esto|todo|todos|para|porque|desde|como|pero|sobre|cuando|donde|tiene|entre|that|with|this|from|what|your|more|have|were|ellos|antes|ahora|algo|cada|nunca|siempre|parte|aqui|mundo|mejor|mejores|otro|otra|puedes|hacer|tienes|nuestro|muy|solo|mira|sabes|nuevo|nueva|primer|primera|puede|quieres|todas|tambien|unos|unas|mas|hace|dice|real|gran|oficial|official|today|will|about|their|they|most|there|then|original|otros|podcast)$/;
-    const counts = new Map();
-    for (const word of words) if (!stop.test(word)) counts.set(word,(counts.get(word) || 0)+1);
-    for (const [word,count] of counts) if (count > 1 || fold(description).includes(word)) add(word,4);
-    if (ranked.size < 3 && !functional.test(topicKey(name))) {
-      for (const match of name.matchAll(/\b[A-ZÁÉÍÓÚÑ][\p{L}\d]+(?:\s+[A-ZÁÉÍÓÚÑ][\p{L}\d]+){1,2}\b/gu)) add(match[0],5);
-      // Do not split publisher names or routing instructions into stray suggestions.
-      if (counts.size <= 5 && cleanTopic(name, context.channel) && !/[?!…]|\.{2,}/.test(name)) {
-        for (const word of counts.keys()) add(word,2);
+    if (decade) add('años '+(decade[1] || decade[2]),9,'Época',decade[0]);
+    for (const year of new Set(withoutLinks(title).match(/\b(?:19|20)\d{2}\b/g) || [])) add(year,6,'Título');
+    // Keep multiword names like "Teatro Real", without treating an all-caps sentence as a name.
+    for (const [source,raw] of sources.slice(0,2)) {
+      if (raw===raw.toUpperCase() || functional.test(topicKey(raw))) continue;
+      for (const m of withoutLinks(raw).matchAll(/\b[A-ZÁÉÍÓÚÑ][\p{L}\d]+(?:\s+(?:[A-ZÁÉÍÓÚÑ][\p{L}\d]+|\d{1,4})){1,2}\b/gu)) {
+        const first=topicKey(m[0].split(/\s+/)[0]);
+        if (!filler.test(first) && !/^(?:el|la|un|una|en|de|es|este|esta|new|from|with|not|artificial)$/.test(first)) add(m[0],8,source);
       }
     }
     const result = [];
-    for (const [tag] of [...ranked].sort((a,b)=>b[1]-a[1])) {
-      if (!tag.includes('-') && result.some(t=>t.split('-').includes(tag))) continue;
-      result.push(tag);
+    for (const idea of [...ranked.values()].sort((a,b)=>b.score-a.score)) {
+      if (!idea.tag.includes('-') && result.some(t=>t.tag.split('-').includes(idea.tag))) continue;
+      result.push(idea);
       if (result.length === 12) break;
     }
     return result;
+  }
+
+  function suggestTags(context) {
+    return topicIdeas(context).map(idea=>idea.tag);
   }
 
   // Adaptación básica (Carlos, 11-dic-2026): siempre las dos versiones, horizontal y vertical, para players
@@ -202,5 +246,5 @@
     return target.toString();
   }
 
-  global.AdmiraImporter = Object.freeze({ videoId, canonicalUrl, thumbnailUrl, topicKey, cleanTopic, suggestTags, suggestedFormat, projectTag, tagsForImport, handoffUrl, joinFanTags, wantsFans });
+  global.AdmiraImporter = Object.freeze({ videoId, canonicalUrl, thumbnailUrl, topicKey, cleanTopic, topicIdeas, suggestTags, suggestedFormat, projectTag, tagsForImport, handoffUrl, joinFanTags, wantsFans });
 })(globalThis);

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "AdmiraStudioImporter",
   "short_name": "Admira Importer",
-  "version": "1.0.22",
+  "version": "1.0.23",
   "description": "Importa contenido público al Stock de Admira Studio y abre la web para publicar tus creaciones en YouTube y LinkedIn.",
   "minimum_chrome_version": "116",
   "icons": {
