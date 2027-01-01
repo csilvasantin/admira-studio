@@ -1,0 +1,14 @@
+{
+  "kind": "canonical-domain-change",
+  "domain": "admira.studio",
+  "canonicalBase": "1e925ab036c3975150e80132f88b67eac43507de",
+  "reason": "Conservar los hashtags originales y reconocer palabras juntas sin cambiar los resultados al abrir una ficha.",
+  "files": [
+    "assets/stock-search.js",
+    "assets/stock-tag-language.mjs",
+    "en/stock.html",
+    "stock.html",
+    "test/stock-search-smart.test.mjs"
+  ],
+  "rollback": "vuelta-studio-pre-etiquetas-estables-1024-20270101"
+}

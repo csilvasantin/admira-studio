@@ -105,6 +105,16 @@ function createStockSearch() {
     const joined=plain.join('');
     const combined=expanded.map(base).join('');
     const supported=terms.map(base).join('');
+    // Match any joined hashtag inside a longer query (e.g. "arte urbano España").
+    // Only whole adjacent words are joined. Never split an address or numeric reference.
+    const groups=[];
+    for(let i=0;i<terms.length-1;i++){
+      let phrase=terms[i];
+      for(let j=i+1;j<Math.min(i+5,terms.length);j++){
+        phrase+=terms[j];
+        if(phrase.length>=6 && /^[a-z]+$/.test(phrase)) groups.push({start:i,end:j,key:phrase});
+      }
+    }
     function score(item,aliases=[]) {
       if(!item || typeof item!=='object') return 0;
       const {exact,words,stems,compact}=index(item,aliases);
@@ -115,7 +125,14 @@ function createStockSearch() {
       for(const code of codes) if(!exact.has(code) && fold(item.catalogo?.id)!==code && !(/^\d{4}-\d{2}-\d{2}$/.test(code) && fold(item.catalogo?.id).endsWith('-'+code))) return 0;
       let total=1+refs.length*40+codes.length*35;
       if(joined && (exact.has(joined) || compact.has(joined) || exact.has(combined) || compact.has(combined) || (supported.length>=5 && compact.has(supported)))) return total+terms.length*14;
-      for(const term of terms) {
+      for(let i=0;i<terms.length;i++) {
+        const term=terms[i];
+        const joinedTag=groups.find(g=>g.start===i && (exact.has(g.key)||compact.has(g.key)));
+        if(joinedTag){
+          total+=11*(joinedTag.end-i+1);
+          i=joinedTag.end;
+          continue;
+        }
         const stem=base(term);
         let best=Math.max(words.get(term)||0,(stems.get(stem)||0)*0.82);
         if(!best && term.length>=4 && /^[a-z]+$/.test(term)) {
