@@ -12,7 +12,7 @@
 </head>
 <body>
   <main>
-    <header><div class="eyebrow">Admira Studio · Chrome Extension</div><h1>Privacidad de AdmiraStudioImporter</h1><p class="updated">Actualizada para la versión 1.0.19</p></header>
+    <header><div class="eyebrow">Admira Studio · Chrome Extension</div><h1>Privacidad de AdmiraStudioImporter</h1><p class="updated">Actualizada para la versión 1.0.22</p></header>
     <p>La extensión <strong>AdmiraStudioImporter</strong> permite pegar un enlace público de imagen, vídeo o audio, o buscar un vídeo de YouTube y preparar su importación al Stock de Admira Studio.</p>
     <p>El buscador integrado y la comprobación de sesión para elegir proyecto se incorporan en la versión 1.0.4. En las versiones anteriores, la extensión prepara la importación a partir de un vídeo abierto en YouTube y la comprobación del acceso se realiza en Admira Studio.</p>
 
@@ -28,6 +28,9 @@
       <tr><td>Comentario y etiquetas introducidos por el usuario</td><td>Añadir contexto al contenido importado en Admira Studio.</td><td>No se guardan de forma permanente dentro de la extensión.</td></tr>
     </tbody></table>
 
+    <h2>Etiquetas de vídeo</h2>
+    <p>Para sugerir etiquetas se usan el título, la descripción, las palabras clave y los subtítulos visibles. Si faltan palabras clave, el panel puede consultar la página pública del vídeo en YouTube sin enviar cookies.</p>
+    <p>Al pulsar <strong>Analizar vídeo</strong>, en equipos compatibles se procesan hasta tres fotogramas del reproductor activo con la IA local de Chrome. Si hace falta descargar el modelo, lo decides tú. La extensión no guarda las imágenes ni las envía a servidores. Puedes cancelar el análisis y revisar cada propuesta. Al importar, el panel entrega a Studio las etiquetas elegidas y las opciones de importación. Stock puede añadir otras etiquetas al procesar el archivo.</p>
     <h2>Cuándo se transmiten datos</h2>
     <p>Al pulsar <strong>Reproducir vídeo</strong>, el panel carga el reproductor integrado de YouTube. YouTube recibe el identificador del vídeo y de la extensión para servir la reproducción y aplica su propia política de privacidad.</p>
     <p>Los enlaces públicos que seleccionas se entregan a Admira Studio al importar. Studio consulta el sitio de origen para recuperar el contenido. Las búsquedas por título se envían a YouTube. Para mostrar el selector de proyectos, consulta la sesión existente en <code>admira.studio</code> y carga el catálogo público de proyectos de Yokup. El inicio de sesión se realiza en Admira Studio con Google. Al pulsar <strong>Importar en Admira Studio</strong>, la extensión abre el Stock mediante HTTPS con la URL y el título del vídeo, el comentario, las etiquetas y las opciones de importación, incluido el destino elegido cuando se indica un proyecto. Admira Studio utiliza esos datos para ejecutar la importación solicitada.</p>

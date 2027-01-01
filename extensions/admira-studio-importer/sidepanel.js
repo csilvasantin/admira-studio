@@ -1,4 +1,4 @@
-/* global AdmiraImporter */
+/* global AdmiraImporter, AdmiraTags */
 'use strict';
 
 const ui = {
@@ -38,7 +38,7 @@ let selectedResult = null;
 let lastYoutubeTabUrl = '';
 let defaultComment = '';
 let searchSequence = 0;
-let tagsEdited = false;
+
 let formatEdited = false;
 let refreshSequence = 0;
 let projectSession = null;
@@ -68,7 +68,7 @@ if (globalThis.AdmiraI18n) {
   AdmiraI18n.subscribe(renderInterfaceLanguage);
   void AdmiraI18n.ready.then(renderInterfaceLanguage);
 }
-ui.tags.addEventListener('input', () => { tagsEdited = true; });
+const tagManager = AdmiraTags.create(ui.tags, () => activeTab, updateFanWarning);
 ui.targetFormat.addEventListener('change', () => { formatEdited = true; updateSubtitleAvailability(); });
 
 function selectedProject() {
@@ -407,10 +407,9 @@ function render(next) {
     closeVideoPreview();
     ui.subtitleLanguage.value = 'none';
     ui.targetFormat.value = 'original';
-    ui.tags.value = '';
-    tagsEdited = false;
     formatEdited = false;
   }
+  tagManager.update(context);
   if (!context) { void showMediaDetails(); return; }
   const external = !AdmiraImporter.videoId(context.url);
   if (!external && context.url !== previousUrl) void resolveYoutubeTitle(context.url);
@@ -433,11 +432,6 @@ function render(next) {
   ui.title.textContent = context.title || (external ? context.url : 'Vídeo de YouTube');
   ui.channel.textContent = context.channel || hostname;
   updateSubtitleAvailability();
-  if (!tagsEdited) {
-    const suggested = AdmiraImporter.suggestTags(context);
-    ui.tags.value = suggested.join(', ');
-
-  }
   showStatus(importBlockReason() ? '' : READY_STATUS, '');
 }
 
@@ -468,16 +462,12 @@ document.querySelectorAll('input[name="format"]').forEach(input => input.addEven
 const fanShortcut = document.getElementById('fanShortcut'), fanWarning = document.getElementById('fanWarning');
 function updateFanWarning() {
   const format = AdmiraImporter.videoId(context?.url) ? selectedMediaFormat() : 'auto';
-  fanWarning.hidden = !(AdmiraImporter.wantsFans(ui.tags.value) && format === 'audio');
+  fanWarning.hidden = !(AdmiraImporter.wantsFans(tagManager.value()) && format === 'audio');
 }
 fanShortcut.addEventListener('change', () => {
   const add = fanShortcut.value; fanShortcut.value = '';
   if (!add) return;
-  const current = ui.tags.value.split(',').map(t => t.trim()).filter(Boolean)
-    .filter(t => !(/^#?ventilador\d{1,2}$/i.test(t) && /ventilador/i.test(add)));
-  for (const t of add.split(',').map(t => t.trim())) if (!current.some(c => c.replace(/^#/, '').toLowerCase() === t.toLowerCase())) current.push(t);
-  ui.tags.value = current.join(', ');
-  updateFanWarning();
+  tagManager.addFan(add);
 });
 ui.tags.addEventListener('input', updateFanWarning);
 document.querySelectorAll('input[name="format"]').forEach(input => input.addEventListener('change', updateFanWarning));
@@ -667,6 +657,7 @@ ui.form.addEventListener('submit', async event => {
   event.preventDefault();
   const projectId = selectedProject();
   if (!context || importing || projectId === null) return;
+  if (!tagManager.commit()) return;
   const account = projectSession.account;
   const trim=event.submitter?.id==='trimButton';
   const format = AdmiraImporter.videoId(context.url) ? selectedMediaFormat() : 'auto';
@@ -675,7 +666,7 @@ ui.form.addEventListener('submit', async event => {
     url: context.url,
     title: context.title,
     comment: ui.comment.value.trim(),
-    tags: ui.tags.value.trim(),
+    tags: tagManager.value(),
     format,
     projectId,
     projectName: projectSession.projects.find(project => project.id === projectId)?.name,

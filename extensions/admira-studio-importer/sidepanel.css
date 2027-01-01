@@ -164,3 +164,23 @@ footer a:hover { color: var(--green); }
 #trimButton:enabled:hover {background:#0b4224}
 #trimButton:disabled {opacity:.55;cursor:default}
 details summary {color:#78c698;cursor:pointer;font-size:12px}
+
+/* Editorial tags stay separate from the destination picker. */
+#tagManager { display:grid; gap:7px; min-width:0; font:12px/1.35 system-ui,sans-serif; }
+#tagManager [hidden],#tagManager :is(.tag-list,p):empty { display:none !important; }
+#tagManager .tag-row { display:flex; gap:6px; justify-content:space-between; align-items:center; }
+#tagManager .tag-list { display:flex; gap:5px; flex-wrap:wrap; }
+#tagManager button { font:600 11px/1.25 system-ui,sans-serif; border-radius:7px; border:1px solid var(--line); color:var(--green-soft); padding:5px 8px; background:#0b2419; cursor:pointer; max-width:100%; overflow-wrap:anywhere; }
+#tagManager #tagAnalyze { color:var(--green); }
+#tagManager .tag-list button { border-radius:16px; }
+#tagManager #tagChosen button { color:#e7fff0; background:#0a492b; border-color:#14ae62; }
+#tagManager #tagAll { padding:3px 0 3px 6px; border:0; background:none; color:var(--green); }
+#tagManager #tagAdd { align-self:stretch; min-width:33px; font-size:17px; }
+#tagManager #tags { flex:1; min-width:0; padding:8px; font-size:12px; }
+#tagManager #tags::placeholder { color:#87ab97; }
+#tagManager #tagIdeas { display:grid; gap:4px; }
+#tagManager p { margin:0; color:#d5ffe3; font-size:11px; }
+#tagManager :is(small,summary,#tagSource) { color:#9dcab1; font-size:11px; }
+#tagManager summary { cursor:pointer; }
+#tagManager button:hover { border-color:var(--green); color:white; }
+#tagManager button:focus-visible { outline:2px solid white; outline-offset:1px; }

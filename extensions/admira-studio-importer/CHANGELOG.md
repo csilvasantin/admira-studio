@@ -1,5 +1,12 @@
 # Novedades de AdmiraStudioImporter
 
+## 1.0.22 · Etiquetas por tema
+
+- Revisa las sugerencias junto al vídeo. Selecciona una o varias, quita las que sobren y añade las tuyas con Intro o coma.
+- Se consideran las palabras clave, el título, la descripción y los subtítulos visibles. El canal y las etiquetas genéricas dejan de rellenar el campo.
+- **Analizar vídeo** usa hasta tres fotogramas locales con la IA de Chrome en equipos compatibles. Si el vídeo está en pausa se usa la imagen actual. El panel indica cuándo solo hay texto.
+- Sin permisos nuevos. Las sugerencias se descartan al cambiar de vídeo.
+
 ## 1.0.21 · Recortar y unir
 
 - Arrastra las marcas de entrada y salida. Mantén Alt (⌥) y arrastra en un hueco para añadir otro tramo. También puedes pulsar + Tramo. El botón Corte / Fundido elige cómo unirlos. Abre ⛶ junto a Salida para trabajar a pantalla completa.

@@ -1,7 +1,7 @@
 {
-  "version": "1.0.20",
-  "note": "La 1.0.20 está publicada en Chrome Web Store: pública, gratuita y disponible en todas las regiones. Incluye las marcas de entrada y salida sobre la barra de YouTube. Instala o actualiza desde la tienda y recarga YouTube; las copias descomprimidas no se actualizan automáticamente.",
+  "version": "1.0.21",
+  "note": "La 1.0.21 está publicada en Chrome Web Store. Incluye Recortar y unir y subtítulos activables en Stock. Tras actualizar, recarga YouTube.",
   "store": "https://chromewebstore.google.com/detail/admirastudioimporter/empmdckpifcmhnlalcmkpceanaehedhl",
-  "checkedAt": "2026-12-27T11:23:43.308049+00:00",
-  "publication": "publication-1.0.20.json"
+  "checkedAt": "2027-01-01T19:31:22.660975+00:00",
+  "publication": "publication-1.0.21.json"
 }

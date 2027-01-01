@@ -92,6 +92,7 @@ async function panel(session, { english = false } = {}) {
   });
   vm.runInContext(read('media-link.js'), context);
   vm.runInContext(read('shared.js'), context);
+  vm.runInContext(read('tag-manager.js'), context);
   vm.runInContext(read('sidepanel.js'), context);
   await settle();
   const fire = async ms => { for (const t of timers.filter(t => t.ms === ms)) t.fn(); await settle(); };
