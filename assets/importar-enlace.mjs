@@ -12,7 +12,7 @@ const supplied=globalThis.AdmiraMediaLink.publicURL(params.get('importUrl'));
 $('source').value=supplied;
 const trim=mountVideoTrim($('source'),{params,after:$('source').closest('label') || $('source')});
 $('notes').value=(params.get('importComment') || '').slice(0,500);
-$('tags').value=(params.get('importTags') || '').slice(0,900);
+$('tags').value=(params.get('importTags') || '').slice(0,2400);
 history.replaceState(null,'',location.pathname);
 
 const priority=$('priority'), assign=$('assign'), destination=$('destination');
@@ -76,7 +76,7 @@ form.addEventListener('submit',async e=>{
   const url=globalThis.AdmiraMediaLink.publicURL($('source').value);
   if (!url || busy) {if(!url)progress.textContent='Introduce una URL pública HTTP o HTTPS.';return;}
   const tags=[...new Set($('tags').value.split(/[,;\n]/).flatMap(t=>t.split('#')).map(t=>t.trim()).filter(Boolean))];
-  if(tags.length>22){progress.textContent='El máximo es de 22 etiquetas.';return;}
+  if(tags.length>48){progress.textContent='El máximo es de 48 etiquetas.';return;}
   const row=wantsScreen() && destination.value!=='' && catalog?.[Number(destination.value)];
   if(wantsScreen()&&!row){progress.textContent='Selecciona la pantalla de destino.';return;}
   const selection=row?{project:row.project,circuit:row.circuit,location:row.location,device:row.screen}:null;

@@ -53,7 +53,7 @@ export function entrenoDeImportacion(tags, ...textos) {
 }
 
 /** Añade la etiqueta de entreno si falta, sin pasar de `tope`. */
-export function conEntreno(tags, extra, tope = 22) {
+export function conEntreno(tags, extra, tope = 48) {
   const lista = Array.isArray(tags) ? tags.slice() : [];
   if (!extra || lista.some(t => clave(t) === clave(extra))) return lista;
   if (lista.length >= tope) lista.pop();

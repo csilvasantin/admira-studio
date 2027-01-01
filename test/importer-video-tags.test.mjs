@@ -50,7 +50,7 @@ function panel(model,options={}) {
 test('Elegir, editar y quitar. Los ajustes de importación y el destino explícito sobreviven',()=>{
   const {manager,input,find,list}=panel();
   assert.equal(manager.value(),'');
-  assert.equal(list().length,6);
+  assert.equal(list().length,5);
   assert.equal(find('tagAll').hidden,true);
   find('tagSuggested').children.at(-1).onclick();
   assert.ok(list().includes('+ zx-spectrum'));
@@ -208,4 +208,23 @@ test('Lee la descripción íntegra del vídeo correcto, justifica los temas y re
 test('No sugiere hashtags técnicos, duplicados ni etiquetas derivadas de la URL',()=>{
   const results=api.suggestTags({url,title:'Singularidad #AI #IA',description:'https://youtube.com/watch?v=robotics #ArtificialIntelligence #ventilador6 #formato-original'});
   assert.deepEqual([...results],['inteligencia-artificial']);
+});
+
+test('32 ideas at most, four visible, selected tags survive collapse and import',()=>{
+  const {manager,find,input,list}=panel();
+  input.maxLength=2400;
+  manager.update({url:'https://youtu.be/ly7cXmnB1-Y',keywords:Array.from({length:39},(_,i)=>'instrumento-'+i).join(',')});
+  assert.equal(list().length,5);
+  assert.equal(list().at(-1),'Ver 28 más');
+  find('tagSuggested').children.at(-1).onclick();
+  assert.equal(list().length,33);
+  find('tagAll').onclick();
+  assert.equal(find('tagChosen').children.length,5);
+  assert.equal(manager.value().split(',').length,32);
+  find('tagChosen').children.at(-1).onclick();
+  assert.equal(find('tagChosen').children.length,33);
+  find('tagChosen').children.at(-1).onclick();
+  const result=api.tagsForImport({format:'video',targetFormat:'both',tags:manager.value()});
+  assert.ok(result.includes('instrumento-31'));
+  assert.ok(!result.includes('instrumento-32'));
 });

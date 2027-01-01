@@ -64,6 +64,7 @@
     ['ciberseguridad', /\b(?:cyber ?security|ciberseguridad|seguridad informatica)\b/],
     ['aprendizaje-automatico', /\b(?:machine learning|aprendizaje automatico)\b/],
     ['robotica', /\b(?:robotics|robotica|humanoid robots?|robots? humanoides?)\b/],
+    ['robot-electrico', /\b(?:electric (?:\w+ ){0,2}robots?|robot(?:s)? electricos?)\b/],
     ['realidad-aumentada', /\b(?:augmented reality|realidad aumentada)\b/],
     ['realidad-virtual', /\b(?:virtual reality|realidad virtual)\b/],
     ['carteleria-digital', /\b(?:digital signage|carteleria digital)\b/],
@@ -82,7 +83,7 @@
     ['ai','inteligencia-artificial'],['ia','inteligencia-artificial'],['artificial-intelligence','inteligencia-artificial'],
     ['programming','programacion'],['coding','programacion'],['programmer','programacion'],['programmers','programacion'],
     ['cyber-security','ciberseguridad'],['cybersecurity','ciberseguridad'],['future-of-technology','futuro-de-la-tecnologia'],
-    ['machine-learning','aprendizaje-automatico'],['digital-signage','carteleria-digital'],['music','musica']
+    ['application','app'],['aplicacion','app'],['apps','app'],['machine-learning','aprendizaje-automatico'],['digital-signage','carteleria-digital'],['music','musica']
   ]);
   const expandWords = value => String(value).replace(/([a-záéíóúñ0-9])([A-ZÁÉÍÓÚÑ])/g,'$1 $2').replace(/([A-Z])([A-Z][a-z])/g,'$1 $2');
   const filler = /^(?:and|the|this|that|your|you|are|has|was|were|have|had|can|will|been|born|last|already|just|how|what|when|who|why|our|here|more|here-is|watch|for-you|must-watch|follow|comparte|shorts-feed|sigueme|trending-shorts|shorts-viral|videos-virales|para|con|del|las|los|que|como|una|por|esto|este|todos|solo|mas|nuevo|shorts-video|sin-titulo)$/;
@@ -91,11 +92,15 @@
     const title = String(context.title || '').slice(0,200).replace(/^\(\d+\)\s*/, '');
     const description = String(context.description || '').slice(0,5000);
     const captions = String(context.captions || '').slice(0,1000);
-    const keywords = String(context.keywords || '').slice(0,1000).split(/[,;|]/);
+    const keywords = String(context.keywords || '').slice(0,2400).split(/[,;|]/);
     const withoutLinks = value => value.replace(/https?:\/\/\S+|@[\w.-]+/gi,' ');
     const sources = [['Título',title,14],['Subtítulos',captions,13],['Descripción',description,11]];
     const text = fold(withoutLinks([title,description,captions].join(' ')));
     const ranked = new Map();
+    const compact = value => fold(value).replace(/[^a-z0-9]/g,'');
+    const heading = compact(withoutLinks(title).replace(/#\S+/g,''));
+    const body = compact(withoutLinks([description,captions].join(' ')).replace(/#\S+/g,''));
+    const publisher = compact(context.channel || '');
     function add(label,score,source,detail=label) {
       const key = cleanTopic(label, String(context.channel || ''));
       const tag = aliases.get(key) || key;
@@ -118,11 +123,22 @@
     }
     for (const keyword of keywords) {
       const phrase = fold(keyword).trim();
+      const key = compact(phrase);
+      if (!key || (publisher.length>=5 && key.includes(publisher)) || /^(meet |watch |all new |facil y rapido$)/.test(phrase)) continue;
       const supported = phrase.split(/\s+/).some(word => word.length >= 4 && text.includes(word));
-      add(keyword,supported?9:6,'Palabras clave');
+      if (!body.includes(key) && !heading.includes(key) &&
+          (/\b(?:whats new|gets? a|picks? |do you|are you|all new)\b/.test(phrase) || (!supported && phrase.split(/\s+/).length>2))) continue;
+      const score = heading.includes(key) ? 12 : body.includes(key) ? 10 : supported ? 7 : 5;
+      add(keyword, score,'Palabras clave');
     }
     for (const m of withoutLinks([title,description].join(' ')).matchAll(/(?:^|[\s.,!?])#([\p{L}\p{N}-]+)/gu)) {
-      add(expandWords(m[1]),7,'Etiqueta original','#'+m[1]);
+      const key=compact(m[1]);
+      // A compound hashtag present in the title is particularly useful for search.
+      const extended=expandWords(m[1]);
+      // Avoid multiple descriptions of the same dish, product or subject in the preview.
+      const linked=/^[a-záéíóúñ]{4,}(?:con|para|de)[a-záéíóúñ]{4,}$/i.test(m[1]);
+      const score=heading.includes(key) ? (key.length>=9 ? 13 : 10) : key.length>=9 && !linked ? 10 : 7;
+      add(extended,score,'Etiqueta original','#'+m[1]);
     }
     const name = title.replace(/#\S+/g,'').replace(/\s*(?:\[[^\]]+\]|\((?:video|audio|oficial|official|live|tve|hd|4k|remaster)[^)]*\))\s*$/gi,'').trim();
     const parts = name.match(/^(.+?)\s+["“]([^"”]+)["”]$/)?.slice(1) || name.split(/\s+[-–—·]\s+/);
@@ -142,11 +158,26 @@
         if (!filler.test(first) && !/^(?:el|la|un|una|en|de|es|este|esta|new|from|with|not|artificial)$/.test(first)) add(m[0],8,source);
       }
     }
-    const result = [];
-    for (const idea of [...ranked.values()].sort((a,b)=>b.score-a.score)) {
-      if (!idea.tag.includes('-') && result.some(t=>t.tag.split('-').includes(idea.tag))) continue;
+    // Rank independent evidence first. Keep related terms available below the fold.
+    const pool = [...ranked.values()].sort((a,b)=>b.score-a.score);
+    const result = [], seen = new Set(), used = new Set();
+    function forms(tag) {
+      return tag.split('-').map(t=>t.length>=5 ? t.replace(/s$/,'') : t);
+    }
+    function weight(idea) {
+      const key=compact(idea.tag);
+      const overlaps=result.some(t=>key.length>=4 && compact(t.tag).includes(key));
+      return idea.score - (overlaps?5:0) - 2*forms(idea.tag).filter(t=>used.has(t)).length;
+    }
+    while (pool.length && result.length<32) {
+      const idea = result.length<4 ? pool.reduce((a,b)=>weight(b)>weight(a)?b:a) : pool[0];
+      pool.splice(pool.indexOf(idea),1);
+      const terms=forms(idea.tag);
+      const id=terms.join('');
+      if (seen.has(id)) continue;
+      seen.add(id);
+      terms.forEach(t=>used.add(t));
       result.push(idea);
-      if (result.length === 12) break;
     }
     return result;
   }
@@ -168,7 +199,7 @@
       .toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 80).replace(/-$/, '') || id;
   }
 
-  // Stock accepts 22 tags. Keep the requested action ahead of optional labels,
+  // Stock accepts 48 tags. Keep the requested action ahead of optional labels,
   // and reject overflow rather than silently losing a client or the subtitle request.
   // Ventiladores de AdmiraNeXT05 (Carlos, 1-dic-2026): «#ventilador 3», «ventilador-3» o «#ventilador #3» es UNA
   // etiqueta, ventilador3. Antes el espacio la partía en «ventilador» y «3» y el número se perdía al enrutar.
@@ -179,7 +210,7 @@
   const wantsFans = text => FAN_TAG.test(joinFanTags(text));
 
   function tagsForImport(data) {
-    const raw = joinFanTags(String((data && data.tags) || '').trim()).slice(0, 900);
+    const raw = joinFanTags(String((data && data.tags) || '').trim());
     if (!data) return raw;
     const scoped = data.projectId !== undefined;
     const projectId = data.projectId || '';
@@ -205,8 +236,8 @@
       if (tag && !(scoped && /^proyecto-[a-z0-9][a-z0-9-]*$/.test(key(tag))) && !superseded.includes(key(tag)) && !tags.some(t => key(t) === key(tag))) tags.push(tag);
     }
     const result = tags.join(', ');
-    if (tags.length > 22 || result.length > 900) {
-      throw new Error(translateImport('Reduce las etiquetas para incluir el proyecto, los subtítulos y el formato elegidos. El máximo es 22 etiquetas y 900 caracteres.'));
+    if (tags.length > 48 || result.length > 2400) {
+      throw new Error(translateImport('Reduce las etiquetas para incluir el proyecto, los subtítulos y el formato elegidos. El máximo es 48 etiquetas y 2400 caracteres.'));
     }
     return result;
   }

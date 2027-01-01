@@ -1,5 +1,10 @@
 # Novedades de AdmiraStudioImporter
 
+## 1.0.24 · Etiquetas prioritarias
+
+- Se muestran cuatro sugerencias por vídeo. «Ver más» despliega hasta 32 temas respaldados por el contenido.
+- Las etiquetas elegidas se conservan al plegar. Stock admite hasta 48, incluidas las de proyecto, formato y subtítulos.
+
 ## 1.0.23 · Etiquetas con contexto
 
 - El panel reconoce temas en español e inglés y agrupa equivalencias. Descarta las palabras sueltas de las frases del título.

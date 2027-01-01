@@ -3076,7 +3076,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
       const e = p.trim().replace(/^[#·.\s]+|[#·.\s]+$/g, '').slice(0, 80);
       if (e && !out.some(x => x.toLowerCase() === e.toLowerCase())) out.push(e);
     }
-    return out.slice(0, 22);
+    return out.slice(0, 48);
   }
   // Con un cliente activo (cuenta asignada, «ver como» o /marca) su etiqueta va por delante: lo que sube es suyo.
   function etiquetasSugeridas() {
@@ -3093,7 +3093,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
     ? 'Tags for this piece, separated by commas or spaces. The client tag (#starbucks) decides who sees it; a venue or screen tag (#starbucks_paseodegracia_103_pantalla1) airs it there automatically.'
     : 'Etiquetas de esta pieza, separadas por comas o espacios. La del cliente (#starbucks) decide quién la ve; la de un centro o una pantalla (#starbucks_paseodegracia_103_pantalla1) la emite sola allí.';
   function pubTagsHTML(compacto) {
-    return `<input type="text" class="pub-tags" maxlength="400" autocomplete="off" spellcheck="false" value="${escAttr(etiquetasSugeridas())}" placeholder="${escAttr(ETIQ_PISTA)}" title="${escAttr(ETIQ_AYUDA)}" aria-label="${ETIQ_EN ? 'Tags' : 'Etiquetas'}" style="display:block;width:100%;box-sizing:border-box;margin:6px 0 4px;padding:${compacto ? '5px 7px' : '8px 10px'};border:1px solid var(--line-bright);border-radius:0;background:rgba(0,0,0,.55);color:var(--ink);font:inherit;font-size:${compacto ? 11 : 12}px">`;
+    return `<input type="text" class="pub-tags" maxlength="2400" autocomplete="off" spellcheck="false" value="${escAttr(etiquetasSugeridas())}" placeholder="${escAttr(ETIQ_PISTA)}" title="${escAttr(ETIQ_AYUDA)}" aria-label="${ETIQ_EN ? 'Tags' : 'Etiquetas'}" style="display:block;width:100%;box-sizing:border-box;margin:6px 0 4px;padding:${compacto ? '5px 7px' : '8px 10px'};border:1px solid var(--line-bright);border-radius:0;background:rgba(0,0,0,.55);color:var(--ink);font:inherit;font-size:${compacto ? 11 : 12}px">`;
   }
   // El campo de etiquetas de la ventana de importar se crea aquí: la ventana está copiada en 16 páginas.
   function campoEtiquetasImport() {
@@ -3102,7 +3102,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
     if (!campo && comentario) {
       const caja = document.createElement('div');
       caja.className = 'field';
-      caja.innerHTML = `<label for="import-tags">${ETIQ_EN ? 'Tags' : 'Etiquetas'} <small style="color:var(--muted);font-weight:400;letter-spacing:0;text-transform:none">(${ETIQ_EN ? 'optional · client, venue or screen' : 'opcional · cliente, centro o pantalla'})</small></label><input type="text" id="import-tags" maxlength="400" autocomplete="off" spellcheck="false" placeholder="${escAttr(ETIQ_PISTA)}" title="${escAttr(ETIQ_AYUDA)}">`;
+      caja.innerHTML = `<label for="import-tags">${ETIQ_EN ? 'Tags' : 'Etiquetas'} <small style="color:var(--muted);font-weight:400;letter-spacing:0;text-transform:none">(${ETIQ_EN ? 'optional · client, venue or screen' : 'opcional · cliente, centro o pantalla'})</small></label><input type="text" id="import-tags" maxlength="2400" autocomplete="off" spellcheck="false" placeholder="${escAttr(ETIQ_PISTA)}" title="${escAttr(ETIQ_AYUDA)}">`;
       (comentario.closest('.field') || comentario).insertAdjacentElement('afterend', caja);
       campo = caja.querySelector('input');
       // Vista previa: las etiquetas que hacen algo (traducir, cápsula, pilar, clasificar) salen en negrita.
@@ -3139,7 +3139,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
     palacioprensacallao03: 'palacioPrensaCallao03',
     palacioprensacallao04: 'palacioPrensaCallao04',
     palacioprensacallao05: 'palacioPrensaCallao05' };
-  const TOPE_TAGS_STOCK = 22; // 12 → 22 (Carlos, 14-dic-2026)
+  const TOPE_TAGS_STOCK = 48;
   function destinoImportTags(tags, ...textos) {
     const key = t => String(t || '').trim().replace(/^#+/, '').toLowerCase();
     const dest = [];
@@ -4422,7 +4422,7 @@ title: ${(first.title || titleHint || '').replace(/</g,'&lt;')}</pre>
       const url = youtubeUrlFromChrome(params.get('importUrl'));
       const format = ['audio', 'both'].includes(params.get('importFormat')) ? params.get('importFormat') : 'video';
       const comment = String(params.get('importComment') || '').slice(0, 500);
-      const tags = String(params.get('importTags') || '').slice(0, 900).split(',').filter(t=>!/^#?sin-subt[ií]tulos$/i.test(t.trim())).join(',');
+      const tags = String(params.get('importTags') || '').slice(0, 2400).split(',').filter(t=>!/^#?sin-subt[ií]tulos$/i.test(t.trim())).join(',');
       const title = String(params.get('importTitle') || '').slice(0, 180);
       const autostart = params.get('importAutostart') === '1';
       const project=params.get('importProject'),custom=params.get('importCustomFormat');

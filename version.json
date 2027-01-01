@@ -1,22 +1,22 @@
 {
-  "version": "v.01.01.2027.r2.20:42",
-  "deployedAt": "2027-01-01T19:42:49.928521+00:00",
+  "version": "v.01.01.2027.r3.21:30",
+  "deployedAt": "2027-01-01T20:30:02.909272+00:00",
   "author": "DeepAgent Trinity",
   "agent": "DeepAgent Trinity",
   "deployer": "DeepAgent Trinity",
   "machine": "MacStudio",
   "signature": "DeepAgent Trinity · MacStudio",
-  "git": "05fd1567f34f3bd403a1b918db74f1c69d155f4b",
-  "gitFull": "05fd1567f34f3bd403a1b918db74f1c69d155f4b",
-  "gitShort": "05fd156",
+  "git": "be150a3b817ca3c2778784cb39b6afb8101c1fa3",
+  "gitFull": "be150a3b817ca3c2778784cb39b6afb8101c1fa3",
+  "gitShort": "be150a3",
   "dirty": false,
   "novedades": [
-    "Importador 1.0.23 preparado con detección de temas, ponentes y fuentes. Se puede consultar el motivo de cada etiqueta."
+    "Stock admite hasta 48 etiquetas por pieza. Las cuatro más relevantes aparecen en la ficha y las demás también sirven para buscar. Importador 1.0.24 preparado."
   ],
   "rollback": {
-    "git": "05fd1567f34f3bd403a1b918db74f1c69d155f4b",
-    "tag": "vuelta-studio-pre-importer-1023-temas-20270101",
-    "deployment": "94a02031-2e9a-4f72-86a5-5f27741eb21d"
+    "git": "be150a3b817ca3c2778784cb39b6afb8101c1fa3",
+    "tag": "vuelta-studio-pre-busqueda-tags-1024-20270101",
+    "deployment": "d3141b9c-3f7b-4542-b40c-ac8f7366ba5f"
   },
   "sourcePatches": [
     ".source-patches/stock-pairs.json",
@@ -94,7 +94,8 @@
     ".source-patches/stock-importar-buscador.json",
     ".source-patches/stock-telegram-duracion.json",
     ".source-patches/importer-1022-etiquetas.json",
-    ".source-patches/importer-1023-temas.json"
+    ".source-patches/importer-1023-temas.json",
+    ".source-patches/importer-1024-busqueda.json"
   ],
   "recoverySource": "35ccb1d1ba295273679828c5deafdee6b17fb4b3",
   "preflightSource": "d8ee131ba84151533cb08ec004b2e43bd35849e5",

@@ -51,8 +51,8 @@ test('isolated families, valid links, selection and filters',()=>{
   assert.notEqual(copyTitle(original,'portrait'),copyTitle({...similar,num:200},'portrait'));
 });
 test('no looping, no delivery instructions, no false orientation on audio, square or sprite sheets',()=>{
-  const tags=copyTags({...original,tags:[...original.tags,'tecla1','admiranext02',...Array(35).fill(0).map((_,i)=>'t'+i)]},'landscape');
-  assert.equal(tags.length,22);
+  const tags=copyTags({...original,tags:[...original.tags,'tecla1','admiranext02',...Array(56).fill(0).map((_,i)=>'t'+i)]},'landscape');
+  assert.equal(tags.length,48);
   for(const t of ['horizontal','landscape','par-a','formato-alterno','callao'])assert.ok(tags.includes(t));
   for(const t of ['tecla1','admiranext02','vertical','portrait','callaofnac','formato-original'])assert.ok(!tags.includes(t));
   assert.equal(targets(alt,F.index([alt])),false);

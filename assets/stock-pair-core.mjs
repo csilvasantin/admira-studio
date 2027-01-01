@@ -75,7 +75,7 @@ export function copyTags(it,key) {
   const neutral=(it.tags||[]).map(clean).filter(t=>t&&!controls.test(t)&&!routes.test(t));
   const required=['formato-alterno','par-'+clean(it.id),...labels[key],key==='portrait'?'9:16':'16:9'];
   const first=neutral.filter(t=>/^(?:content-language:|cliente:|client:|capsul|business$|creativ|technolog|tecnolog|negocio)/.test(t));
-  return [...new Set([...required,...first,...neutral])].slice(0,22);
+  return [...new Set([...required,...first,...neutral])].slice(0,48);
 }
 export function copyTitle(item,key) {
   // The publish API also deduplicates recent titles, so keep distinct sources distinct.

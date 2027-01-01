@@ -88,7 +88,7 @@ export function mountStockPairs({grid,index,render,refresh,insert,asset,verify,s
     if(!item){refresh();return;}
     if(!index().byId.has(id))return;
     const updated=formatTags(it.tags,orientation(it));
-    if(updated.length<=22 && [...updated].sort().join()!==[...(it.tags||[])].sort().join())await save(id,updated);
+    if(updated.length<=48 && [...updated].sort().join()!==[...(it.tags||[])].sort().join())await save(id,updated);
     if(!index().byId.has(item.id))insert(item);
     else refresh();
     notes.delete(id);

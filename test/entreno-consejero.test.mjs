@@ -24,10 +24,10 @@ test('un vídeo cualquiera no recibe etiqueta de entreno', () => {
   assert.equal(entrenoDeImportacion(['formacion', 'stevejobs'], ''), '');
 });
 
-test('conEntreno no duplica y respeta el tope de 22', () => {
+test('conEntreno no duplica y respeta el tope de 48', () => {
   assert.deepEqual(conEntreno(['a', 'entrenojobs'], 'entrenoJobs'), ['a', 'entrenojobs']);
-  const lleno = Array.from({ length: 22 }, (_, i) => 't' + i);
+  const lleno = Array.from({ length: 48 }, (_, i) => 't' + i);
   const r = conEntreno(lleno, 'entrenoJobs');
-  assert.equal(r.length, 22);
+  assert.equal(r.length, 48);
   assert.equal(r.at(-1), 'entrenoJobs');
 });
