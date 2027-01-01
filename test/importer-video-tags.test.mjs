@@ -168,3 +168,44 @@ test('Short sin metadatos de pestaña: cabecera tardía, sin cookies, ignorando 
     assert.equal(list().includes('+ paisaje-lunar'),match);
   }
 });
+
+const talk={
+  url:'https://www.youtube.com/shorts/D7ZzV3Spjq4', short:true,channel:'The OddThink',
+  title:'The last programmer has already been born.',
+  keywords:'vídeo, compartir, teléfono con cámara, teléfono con vídeo, gratis, subida',
+  description:'The last programmer has already been born. What happens when future generations no longer need to write code line by line?'
+};
+test('Título y palabras vacías de YouTube: sin relleno aunque coincidan con los subtítulos',()=>{
+  assert.deepEqual([...api.suggestTags({...talk,captions:talk.title})],['programacion']);
+  for (const title of ['It has already been done.','No te lo vas a creer…','You have to see this #shorts']) {
+    assert.deepEqual([...api.suggestTags({url,title,description:title,captions:title})],[]);
+  }
+  assert.deepEqual([...api.suggestTags({url,title:'Cómo generar energía solar con paneles solares',description:'Source: Laboratorio Norte'})],['energia-solar','laboratorio-norte']);
+});
+test('Lee la descripción íntegra del vídeo correcto, justifica los temas y respeta las etiquetas ya elegidas',async()=>{
+  for (const match of [true,false]) {
+    const details={videoId:match?'D7ZzV3Spjq4':'ly7cXmnB1-Y',author:talk.channel,
+      shortDescription:'AI could change programming. Example {"code":"}"}.\n🎤 Speaker: Mikko Hypponen\nSource: TED\n#AI #Programming #CyberSecurity #FutureOfTechnology'};
+    const body='<head></head><body><script>var data={"videoDetails":'+JSON.stringify(details)+'};</script>';
+    const {manager,find,input}=panel(null,{TextDecoder,fetch:async()=>new Response(body),
+      DOMParser:class {parseFromString(){return {querySelector:()=>null};}}});
+    manager.update(talk);
+    input.value='mi-seleccion';
+    manager.commit();
+    await new Promise(resolve=>setImmediate(resolve));
+    const reasons=find('tagReasons').textContent;
+    assert.equal(manager.value(),'mi-seleccion');
+    assert.doesNotMatch(reasons,/#(?:last|the-odd|already|been|born|subida|video|compartir)/);
+    if(!match){assert.match(reasons,/^#programacion — Título · programmer$/);continue;}
+    assert.match(reasons,/#mikko-hypponen — Créditos · Mikko Hypponen/);
+    assert.match(reasons,/#ted — Fuente · TED/);
+    for(const label of ['programacion','inteligencia-artificial','ciberseguridad','futuro-de-la-tecnologia']) {
+      assert.equal(reasons.split('#'+label+' —').length,2,label);
+    }
+    assert.equal(find('tagSuggested').children[0].title,'Título · programmer');
+  }
+});
+test('No sugiere hashtags técnicos, duplicados ni etiquetas derivadas de la URL',()=>{
+  const results=api.suggestTags({url,title:'Singularidad #AI #IA',description:'https://youtube.com/watch?v=robotics #ArtificialIntelligence #ventilador6 #formato-original'});
+  assert.deepEqual([...results],['inteligencia-artificial']);
+});

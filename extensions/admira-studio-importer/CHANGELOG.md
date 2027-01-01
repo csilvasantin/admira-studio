@@ -1,5 +1,11 @@
 # Novedades de AdmiraStudioImporter
 
+## 1.0.23 · Etiquetas con contexto
+
+- El panel reconoce temas en español e inglés y agrupa equivalencias. Descarta las palabras sueltas de las frases del título.
+- Las descripciones públicas completas permiten identificar ponentes, fuentes y hashtags cuando YouTube recorta la vista previa.
+- Abre **Por qué estas etiquetas** para consultar la pista que respalda cada propuesta. Se incluyen las mejoras de la candidata 1.0.22.
+
 ## 1.0.22 · Etiquetas por tema
 
 - Revisa las sugerencias junto al vídeo. Selecciona una o varias, quita las que sobren y añade las tuyas con Intro o coma.

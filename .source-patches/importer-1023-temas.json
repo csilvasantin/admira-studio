@@ -1,0 +1,24 @@
+{
+  "kind": "canonical-domain-change",
+  "domain": "admira.studio",
+  "canonicalBase": "05fd1567f34f3bd403a1b918db74f1c69d155f4b",
+  "reason": "Reconocer temas con la descripción pública completa y mostrar la fuente de las sugerencias del importador.",
+  "files": [
+    "extensions/AdmiraStudioImporter-v1.0.23.zip",
+    "extensions/admira-studio-importer/CHANGELOG.md",
+    "extensions/admira-studio-importer/README.md",
+    "extensions/admira-studio-importer/candidate-1.0.23.json",
+    "extensions/admira-studio-importer/i18n.js",
+    "extensions/admira-studio-importer/manifest.json",
+    "extensions/admira-studio-importer/privacy.html",
+    "extensions/admira-studio-importer/shared.js",
+    "extensions/admira-studio-importer/sidepanel.css",
+    "extensions/admira-studio-importer/sidepanel.html",
+    "extensions/admira-studio-importer/support.html",
+    "extensions/admira-studio-importer/tag-manager.js",
+    "scripts/package-importer.py",
+    "test/importer-update.test.mjs",
+    "test/importer-video-tags.test.mjs"
+  ],
+  "rollback": "vuelta-studio-pre-importer-1023-temas-20270101"
+}
