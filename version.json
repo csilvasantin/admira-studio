@@ -1,22 +1,22 @@
 {
-  "version": "v.01.01.2027.r3.21:30",
-  "deployedAt": "2027-01-01T20:30:02.909272+00:00",
+  "version": "v.01.01.2027.r4.21:36",
+  "deployedAt": "2027-01-01T20:36:41.811311+00:00",
   "author": "DeepAgent Trinity",
   "agent": "DeepAgent Trinity",
   "deployer": "DeepAgent Trinity",
   "machine": "MacStudio",
   "signature": "DeepAgent Trinity · MacStudio",
-  "git": "be150a3b817ca3c2778784cb39b6afb8101c1fa3",
-  "gitFull": "be150a3b817ca3c2778784cb39b6afb8101c1fa3",
-  "gitShort": "be150a3",
+  "git": "1e925ab036c3975150e80132f88b67eac43507de",
+  "gitFull": "1e925ab036c3975150e80132f88b67eac43507de",
+  "gitShort": "1e925ab",
   "dirty": false,
   "novedades": [
-    "Stock admite hasta 48 etiquetas por pieza. Las cuatro más relevantes aparecen en la ficha y las demás también sirven para buscar. Importador 1.0.24 preparado."
+    "Stock busca en las 48 etiquetas y destaca cuatro. Los hashtags originales se mantienen estables al navegar entre páginas."
   ],
   "rollback": {
-    "git": "be150a3b817ca3c2778784cb39b6afb8101c1fa3",
-    "tag": "vuelta-studio-pre-busqueda-tags-1024-20270101",
-    "deployment": "d3141b9c-3f7b-4542-b40c-ac8f7366ba5f"
+    "git": "1e925ab036c3975150e80132f88b67eac43507de",
+    "tag": "vuelta-studio-pre-etiquetas-estables-1024-20270101",
+    "deployment": "9624386f-0c9b-4a5b-bdbb-d9da715220e0"
   },
   "sourcePatches": [
     ".source-patches/stock-pairs.json",
@@ -95,7 +95,8 @@
     ".source-patches/stock-telegram-duracion.json",
     ".source-patches/importer-1022-etiquetas.json",
     ".source-patches/importer-1023-temas.json",
-    ".source-patches/importer-1024-busqueda.json"
+    ".source-patches/importer-1024-busqueda.json",
+    ".source-patches/stock-1024-etiquetas-estables.json"
   ],
   "recoverySource": "35ccb1d1ba295273679828c5deafdee6b17fb4b3",
   "preflightSource": "d8ee131ba84151533cb08ec004b2e43bd35849e5",

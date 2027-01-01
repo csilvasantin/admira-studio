@@ -24,6 +24,16 @@ for (const brand of ['streamdeck','corsair','iphone','elgato','iphoneduo','iphon
 const orientationTag = tag => /^(vertical|portrait|horizontal|landscape|subtitles|subtitulos)$/.test(norm(tag));
 export const label = tag => orientationTag(tag) ? norm(tag) : invariant(norm(tag)) ? tag : (pairs.get(norm(tag))?.[lang] || tag);
 export const identity = tag => orientationTag(tag) ? norm(tag) : pairs.get(norm(tag))?.es || norm(tag);
+// Search-only equivalents for joined tags. Filtering by destination never uses these.
+const compoundTerms=new Map([
+  ['truestory',['true story','historia real']], ['cocinacasera',['home cooking']],
+  ['inteligenciaartificial',['inteligencia artificial']], ['digitalsignage',['digital signage']],
+  ['carteleriadigital',['cartelería digital']], ['machinelearning',['machine learning']]
+]);
+export function searchTerms(tags){
+  if(!Array.isArray(tags)) return [];
+  return [...aliases(tags), ...tags.flatMap(t=>compoundTerms.get(norm(t))||[])];
+}
 export function aliases(tags){
   return (tags||[]).flatMap(t=>{const p=pairs.get(norm(t));return p?[norm(t),p.es,p.en]:[norm(t)];});
 }
@@ -31,35 +41,21 @@ export function unique(tags) {
   const seen=new Set();
   return (Array.isArray(tags)?tags:[]).filter(t=>{const key=identity(t); if(seen.has(key))return false; seen.add(key); return true;});
 }
-const waiting=new Set(), attempted=new Set();
-let timer;
-// prefijo:valor (campaign:tecla1, pantalla:x) es una etiqueta de control: no se traduce.
+// Keep imported hashtags stable. A lazy translation of the visible page must not
+// change the search index, rename a hashtag or merge it with an unrelated tag.
 export function invariant(tag){return MARCA.test(tag) || !/\p{L}/u.test(tag) || /^(?:https?:|@|[a-f\d]{12,}$)/i.test(tag) || /^[a-z][\w-]*:[^/]/i.test(tag);}
-async function resolve(tags, source) {
-  const res=await fetch('/api/stock-tag-labels',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tags,source})});
-  if(!res.ok) throw Error(es?'Traducción no disponible':'Translation unavailable');
-  const {pairs:rows}=await res.json();
-  rows.forEach(remember);
-  if(tags.some(t=>!pairs.has(norm(t)))) throw Error(es?'Falta la traducción':'Missing translation');
-}
-async function flush(){
-  const batch=Array.from(waiting).slice(0,12);
-  batch.forEach(t=>waiting.delete(t));
-  try {await resolve(batch,'auto'); document.dispatchEvent(new Event('stock:tag-labels'));} catch {}
-  timer=waiting.size?setTimeout(flush,200):null;
-}
 export function visible(tags){
-  for(const raw of tags||[]) {
-    const t=norm(raw);
-    if(!pairs.has(t)&&!attempted.has(t)&&!invariant(t)&&t.length<=120){attempted.add(t);waiting.add(t);}
-  }
-  if(waiting.size&&!timer) timer=setTimeout(flush,100);
-  // Omit retired labels from older cards without rewriting their stored metadata.
   return unique(tags).filter(t=>!/^(?:sin-subt[ií]tulos|no-subtitles)$/.test(norm(t)));
 }
+// Manual edits still register translations for other consumers. Never promote
+// a remote guess to a canonical Stock identity, even when reusing an old row.
 export async function prepare(tags){
   const unknown=Array.from(new Set(tags.map(norm))).filter(t=>!pairs.has(t)&&!invariant(t));
-  for(let i=0;i<unknown.length;i+=12) await resolve(unknown.slice(i,i+12),lang);
+  for(let i=0;i<unknown.length;i+=12){
+    const res=await fetch('/api/stock-tag-labels',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({tags:unknown.slice(i,i+12),source:lang})});
+    if(!res.ok) throw Error(es?'Traducción no disponible':'Translation unavailable');
+  }
 }
 export function askTags(multiple=true){
   const dialog=document.createElement('dialog');

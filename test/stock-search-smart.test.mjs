@@ -44,3 +44,26 @@ test('all 48 searchable while collapsed, promotion on match, original order reta
  assert.ok(matches(item,'viajes')===false);
  assert.ok(prepare('travel').score(item,['travel'])>0);
 });
+
+test('opening a card cannot change a later search, even with old mistranslations',async()=>{
+ const record={tags:['mercadochino','truestory','story','fyp','bueno']};
+ const before=globalThis.fetch;
+ globalThis.fetch=async()=>({ok:true,json:async()=>({pairs:[{raw:'truestory',es:'trujillo',en:'truestory'},{raw:'fyp',es:'fip',en:'fyp'}]})});
+ try{
+  for(const lang of ['es','en']){
+   globalThis.document={documentElement:{lang}};
+   const ui=await import('../assets/stock-tag-language.mjs?stable='+lang);
+   const cold=ui.searchTerms(record.tags);
+   assert.ok(prepare('mercado chino good').score(record,cold));
+   assert.ok(prepare('Madrid arte urbano').score({title:'Madrid',tags:['arteurbano']}));
+   assert.ok(!prepare('Madrid arte urbano').score({title:'Madrid',tags:['arteurbanosocial']}));
+   assert.ok(prepare('historia real').score(record,cold));
+   assert.equal(prepare('trujillo').score(record,cold),0);
+   ui.visible(record.tags);
+   await ui.prepare(record.tags);
+   assert.deepEqual(ui.searchTerms(record.tags),cold);
+   assert.deepEqual(ui.visible(record.tags).slice(0,4).map(ui.label),record.tags.slice(0,4));
+   assert.ok(!ui.aliases(record.tags).includes('historia real'));
+  }
+ }finally{globalThis.fetch=before;delete globalThis.document;}
+});
