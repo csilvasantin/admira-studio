@@ -1,0 +1,10 @@
+{
+  "version": "1.0.22",
+  "status": "prepared",
+  "sourceBase": "315f910d001f3b7c674fa00efe818fa2a1762e55",
+  "createdAt": "2027-01-01T19:31:31.831157+00:00",
+  "zip": "../AdmiraStudioImporter-v1.0.22.zip",
+  "sha256": "862b63c15a4f2bc9d3af90a8caf31e8d75f3e6e21d244fba7711379615786fed",
+  "files": 24,
+  "newPermissions": false
+}

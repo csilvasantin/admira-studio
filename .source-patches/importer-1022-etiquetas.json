@@ -1,0 +1,32 @@
+{
+  "kind": "canonical-domain-change",
+  "domain": "admira.studio",
+  "canonicalBase": "315f910d001f3b7c674fa00efe818fa2a1762e55",
+  "reason": "Gestionar etiquetas y analizar el vídeo en el panel de Chrome sin permisos nuevos.",
+  "files": [
+    "extensions/AdmiraStudioImporter-v1.0.22.zip",
+    "extensions/admira-studio-importer/CHANGELOG.md",
+    "extensions/admira-studio-importer/README.md",
+    "extensions/admira-studio-importer/candidate-1.0.22.json",
+    "extensions/admira-studio-importer/content.js",
+    "extensions/admira-studio-importer/i18n.js",
+    "extensions/admira-studio-importer/manifest.json",
+    "extensions/admira-studio-importer/privacy.html",
+    "extensions/admira-studio-importer/publication-1.0.21.json",
+    "extensions/admira-studio-importer/release.json",
+    "extensions/admira-studio-importer/shared.js",
+    "extensions/admira-studio-importer/sidepanel.css",
+    "extensions/admira-studio-importer/sidepanel.html",
+    "extensions/admira-studio-importer/sidepanel.js",
+    "extensions/admira-studio-importer/support.html",
+    "extensions/admira-studio-importer/tag-manager.js",
+    "scripts/package-importer.py",
+    "test/admira-studio-importer.test.mjs",
+    "test/importer-boton-bloqueado.test.mjs",
+    "test/importer-linkedin-panel.test.mjs",
+    "test/importer-update.test.mjs",
+    "test/importer-ventiladores.test.mjs",
+    "test/importer-video-tags.test.mjs"
+  ],
+  "rollback": "vuelta-studio-pre-importer-1022-etiquetas-20270101"
+}

@@ -5,6 +5,54 @@ const ROOT_ID = 'admira-studio-importer-root';
 const translateContent = (text, vars) => globalThis.AdmiraI18n?.t?.(text, vars)
   ?? text.replace(/\{(\w+)\}/g, (match, key) => vars?.[key] ?? match);
 
+// Never move, pause, unmute or seek the page player. Sample only the active video.
+function matchingPlayer(id) {
+  if (!id || AdmiraImporter.videoId(location.href) !== id || document.hidden) return null;
+  const shorts = location.pathname.startsWith('/shorts/');
+  const player = document.querySelector(shorts ? 'ytd-reel-video-renderer[is-active]' : 'ytd-watch-flexy[video-id]');
+  const owner = player?.getAttribute('video-id') || player?.getAttribute('videoid');
+  const linked = shorts && player?.querySelector('a[href^="/shorts/"]')?.href;
+  if (owner ? owner !== id : linked && AdmiraImporter.videoId(linked) !== id) return null;
+  if (shorts && !player) return null;
+  const video = (player || document).querySelector('video.html5-main-video') || player?.querySelector('video');
+  if (!video || video.closest('.ad-showing, .ad-interrupting') || !video.videoWidth || video.readyState < 2) return null;
+  return video;
+}
+
+function readCaptions(video) {
+  if (!video) return '';
+  const player = video.closest('.html5-video-player') || video.parentElement;
+  const visible = Array.from(player?.querySelectorAll('.ytp-caption-segment') || [], el => el.textContent);
+  for (const track of Array.from(video.textTracks || [])) {
+    if (track.mode === 'showing') for (const cue of Array.from(track.activeCues || [])) visible.push(cue.text);
+  }
+  return [...new Set(visible)].join(' ').trim().slice(0,400);
+}
+
+async function samplePlayingVideo(id, images) {
+  const video = matchingPlayer(id);
+  if (!video) return null;
+  const frames = [], lines = new Set();
+  const canvas = document.createElement('canvas');
+  const scale = Math.min(1, 512 / Math.max(video.videoWidth,video.videoHeight));
+  canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+  canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+  for (let i=0; i<3; i++) {
+    if (i) await new Promise(resolve => setTimeout(resolve,1150));
+    if (matchingPlayer(id) !== video) return null;
+    lines.add(readCaptions(video));
+    if (images) {
+      try {
+        canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
+        const jpeg = canvas.toDataURL('image/jpeg',.78);
+        if (jpeg.length < 240000 && !frames.includes(jpeg)) frames.push(jpeg);
+      } catch { images = false; } // CORS or protected playback. Keep the text evidence.
+    }
+    if (video.paused || video.ended) break;
+  }
+  return {id, frames, captions:[...lines].join(' ').trim().slice(0,1000)};
+}
+
 function pageContext() {
   const url = AdmiraImporter.canonicalUrl(location.href);
   const meta = selector => document.querySelector(selector)?.content || '';
@@ -21,7 +69,7 @@ function pageContext() {
   const video = (!short || player) && (!playerId || playerId === id)
     ? (player || document).querySelector(short ? 'video' : 'video.html5-main-video') : null;
   const original = video && !video.closest('.ad-showing') ? video : null;
-  return { url, title, channel, short, duration: Number.isFinite(original?.duration) ? original.duration : null, width: original?.videoWidth, height: original?.videoHeight, thumbnail: AdmiraImporter.thumbnailUrl(url),
+  return { url, title, channel, short, captions: readCaptions(matchingPlayer(id)), duration: Number.isFinite(original?.duration) ? original.duration : null, width: original?.videoWidth, height: original?.videoHeight, thumbnail: AdmiraImporter.thumbnailUrl(url),
     keywords: matchingMetadata ? meta('meta[name="keywords"]').slice(0, 800) : '',
     description: matchingMetadata ? meta('meta[property="og:description"]').slice(0, 600) : '' };
 }
@@ -90,6 +138,10 @@ function mountButton() {
 }
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (message?.type === 'ADMIRA_SAMPLE_VIDEO' && _sender.url === chrome.runtime.getURL('sidepanel.html')) {
+    samplePlayingVideo(message.id, message.images === true).then(sendResponse, () => sendResponse(null));
+    return true;
+  }
   if (message && message.type === 'GET_CONTEXT') {
     sendResponse(pageContext());
     return false;

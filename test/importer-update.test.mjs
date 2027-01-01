@@ -35,13 +35,13 @@ test('aviso: Web Store, lista para aplicar y copia descomprimida', () => {
   assert.equal(u.STORE_URL, 'https://chromewebstore.google.com/detail/admirastudioimporter/empmdckpifcmhnlalcmkpceanaehedhl');
 });
 
-test('manifest 1.0.21: alarms, sin permisos de host nuevos y el panel carga update-check.js', () => {
+test('manifest 1.0.22: alarms, sin permisos de host nuevos y el panel carga update-check.js', () => {
   const manifest = JSON.parse(read('manifest.json'));
-  assert.equal(manifest.version, '1.0.21');
+  assert.equal(manifest.version, '1.0.22');
   assert.ok(manifest.permissions.includes('alarms'));
   assert.ok(!manifest.permissions.includes('management'));
   assert.ok(manifest.host_permissions.every(h => h === 'https://admira.studio/*' || /youtu/.test(h)));
-  assert.match(read('sidepanel.html'), /<script src="update-check.js"><\/script>\s*<script src="clip-marks.js"><\/script>\s*<script src="sidepanel.js">/);
+  assert.match(read('sidepanel.html'), /<script src="update-check.js"><\/script>\s*<script src="clip-marks.js"><\/script>\s*<script src="tag-manager.js"><\/script>\s*<script src="sidepanel.js">/);
   assert.match(read('sidepanel.html'), /id="updateBanner"[^>]*hidden/);
   assert.match(read('sidepanel.js'), /getManifest\(\)/);
   const release = JSON.parse(readFileSync(resolve(root, 'release.json'), 'utf8'));

@@ -174,13 +174,13 @@ test('panel: subtítulos y formato son por vídeo, se desactivan en audio y no q
       data: {type: 'IMPORT_PANEL_RESULT', highlight: 'fixture-stock-id'} });
   });
   const document = {getElementById: element,
-    createElement: tag => eventTarget({ tagName: tag, contentWindow: {}, remove() {} }),
+    createElement: tag => eventTarget({ tagName: tag, contentWindow: {}, setAttribute() {}, remove() {} }),
     querySelectorAll: selector => selector.endsWith(':checked') ? radios.filter(r => r.checked) : radios,
     querySelector(selector) {
     const value = /value="(audio|video)"/.exec(selector)?.[1];
     return value ? radios.find(r => r.value === value) : selected();
   }};
-  vm.runInNewContext(read('sidepanel.js'), {
+  vm.runInNewContext(read('tag-manager.js') + '\n' + read('sidepanel.js'), {
     document, chrome, window, URL, AbortController, AbortSignal, setTimeout, clearTimeout,
     fetch: async () => ({ok: true, json: async () => ({duration: 60, bytes: 1024})}),
     Option: function(text, value) { this.textContent = text; this.value = value; },

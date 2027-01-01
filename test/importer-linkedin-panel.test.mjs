@@ -176,6 +176,7 @@ async function linkedinPanel(savedFormat = 'video') {
     AdmiraProjectFormats: { label: p => p.name } });
   vm.runInContext(read('media-link.js'), ctx);
   vm.runInContext(read('shared.js'), ctx);
+  vm.runInContext(read('tag-manager.js'), ctx);
   vm.runInContext(read('sidepanel.js'), ctx);
   const settle = async () => { for (let i = 0; i < 12; i++) await new Promise(r => setImmediate(r)); };
   await settle();

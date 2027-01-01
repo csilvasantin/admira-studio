@@ -29,7 +29,7 @@ test('el panel ofrece el atajo y avisa del audio', () => {
   const html = read('sidepanel.html'), js = read('sidepanel.js');
   assert.match(html, /id="fanShortcut"/); assert.match(html, /value="AdmiraNeXT05, ventilador7"/);
   assert.match(html, /id="fanWarning"[^>]*hidden/);
-  assert.match(js, /fanWarning\.hidden = !\(AdmiraImporter\.wantsFans\(ui\.tags\.value\) && format === 'audio'\)/);
+  assert.match(js, /fanWarning\.hidden = !\(AdmiraImporter\.wantsFans\(tagManager\.value\(\)\) && format === 'audio'\)/);
 });
 
 test('los destinos de ventilador no pasan por el traductor', () => {
